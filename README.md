@@ -20,7 +20,8 @@ Le script est enregistré dans Webflow (script hébergé, avec son empreinte SRI
 
 ## Pour le développeur du site
 
-- Les choix du visiteur sont dans le formulaire « Ajouter à mon devis » (champs cachés `Finition`, `Tissu`, `Stratifie`), dans `window.kapamFiche.choix()`, et diffusés par l'évènement `kapam:fiche-choix` (detail : kit, finition, tissu, stratifie, prix).
+- Les choix du visiteur sont dans le formulaire « Ajouter à mon devis » (champs cachés `Finition`, `Tissu`, `Stratifie`), dans `window.kapamFiche.choix()`, et diffusés par l'évènement `kapam:fiche-choix` (detail : kit, finition, tissu, stratifie, bicolore, prix).
+- v1.1.0 (07/12/2026) : en Best, « Mobilier bicolore » (+249 €, prix L1 du configurateur) ouvre un deuxième stratifié. `choix().bicolore` vaut `null` ou `{ supplement, stratifie2 }` ; le champ `Stratifie` contient alors les deux décors, suivis de « mobilier bicolore ».
 - Les boutons radio d'origine du formulaire sont masqués (classe `k3f-masque`), pas supprimés.
 - Le moteur expose `window.kapamFiche3d` (et non `window.kapam3d`, réservé au configurateur).
 - Tout le style est préfixé `k3f-`.
