@@ -1,0 +1,71 @@
+{
+ "_lisez_moi": "Modèles 3D de la vue des fiches kit : versions allégées des modèles du configurateur v11 (nœuds d'options retirés, sauf la trappe du caisson D offerte). Longueur L1, Combi T3, Triply pour Travel et Combi seulement.",
+ "modeles": [
+  {
+   "id": "travel_l1",
+   "titre": "Travel L1",
+   "kit": "Travel",
+   "longueur": "L1",
+   "modes": [
+    "jour",
+    "nuit"
+   ]
+  },
+  {
+   "id": "mado_l1",
+   "titre": "Mado L1",
+   "kit": "Mado",
+   "longueur": "L1",
+   "modes": [
+    "jour",
+    "repas",
+    "nuit"
+   ]
+  },
+  {
+   "id": "madel_l1",
+   "titre": "Madel L1",
+   "kit": "Madel",
+   "longueur": "L1",
+   "modes": [
+    "jour",
+    "apero",
+    "nuit"
+   ]
+  },
+  {
+   "id": "t3",
+   "titre": "Combi T3",
+   "kit": "Combi",
+   "longueur": "—",
+   "modes": [
+    "jour",
+    "videpoche",
+    "nuit"
+   ]
+  },
+  {
+   "id": "travel_l1_triply",
+   "titre": "Travel L1 · Triply",
+   "kit": "Travel",
+   "longueur": "L1",
+   "modes": [
+    "jour",
+    "nuit"
+   ],
+   "finition": "Triply"
+  },
+  {
+   "id": "t3_triply",
+   "titre": "Combi T3 · Triply",
+   "kit": "Combi",
+   "longueur": "—",
+   "modes": [
+    "jour",
+    "videpoche",
+    "nuit"
+   ],
+   "finition": "Triply"
+  }
+ ]
+}
