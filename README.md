@@ -30,3 +30,9 @@ Le script est enregistré dans Webflow (script hébergé, avec son empreinte SRI
 Webflow réencode toute vidéo de fond en 1280 × 716 à bas débit. `hero/hero-video.js` remplace la source de la vidéo de fond `.home_hero_video` de l'accueil par une version servie ici, choisie selon la taille du hero à l'écran : `kapam-hero-accueil-720.mp4`, `-1080.mp4` ou `-1440.mp4` (H.264, sans son, boucle de 10 s). La vidéo de Webflow reste en secours si le fichier ne se charge pas.
 
 Le script lit les vidéos dans son propre dossier : il suffit d'épingler le script sur un commit. Pour changer de vidéo, remplacer les fichiers en gardant leurs noms, pousser, puis mettre à jour le commit du script enregistré dans Webflow (page d'accueil).
+
+## Vidéo du bandeau final (`cta/`)
+
+Le composant Webflow « Final CTA 1 » (« Commencez votre transformation ») affiche une vue aérienne fixe. `cta/cta-video.js` pose par-dessus une boucle de 15 s (le van monte le lacet, prend l'épingle et redescend, faite dans Figma Weave avec Kling First & Last Frame) : `kapam-cta-van-720.mp4` ou `-1080.mp4` selon la taille du bandeau (H.264, sans son).
+
+La vidéo ne se charge qu'à l'approche du bandeau et ne joue que quand il est visible. L'image Webflow reste dessous : elle reste affichée si la vidéo ne se charge pas, si l'appareil demande de réduire les animations ou en mode économie de données. Le script est enregistré dans Webflow et appliqué à tout le site, puisque le composant est sur plusieurs pages.

@@ -1,0 +1,148 @@
+/*
+ * Kapam · vidéo du bandeau final « Commencez votre transformation »
+ *
+ * Le composant Webflow « Final CTA 1 » affiche une vue aérienne fixe
+ * (`.final-cta_type-1-img`). Ce script pose par-dessus une vidéo en boucle
+ * (le van qui monte le lacet, prend l'épingle et redescend), servie par
+ * jsDelivr depuis ce dossier, en 720p ou 1080p selon la taille du bandeau.
+ *
+ * - La vidéo ne se charge qu'à l'approche du bandeau, ne joue que quand il est
+ *   visible, et n'apparaît (fondu court) qu'une fois la lecture lancée.
+ * - L'image Webflow reste dessous : c'est elle qu'on voit si la vidéo ne se
+ *   charge pas, si l'appareil demande de réduire les animations ou si le mode
+ *   économie de données est actif.
+ * - La carte blanche reste en HTML au-dessus (z-index 10), donc rien ne change
+ *   pour le responsive.
+ *
+ * Les fichiers sont lus dans le même dossier que ce script : en épinglant le
+ * script sur un commit, les vidéos le sont aussi.
+ */
+(function () {
+  'use strict';
+
+  var SCRIPT = document.currentScript;
+  var BASE = SCRIPT && SCRIPT.src
+    ? SCRIPT.src.replace(/[^\/]*$/, '')
+    : 'https://cdn.jsdelivr.net/gh/thomasbonometti/kapam-fiche-3d@main/cta/';
+
+  // Vidéos en 16:9 (1920 × 1080 à la source).
+  var RATIO = 16 / 9;
+
+  var VERSIONS = [
+    { largeur: 1280, fichier: 'kapam-cta-van-720.mp4' },
+    { largeur: 1920, fichier: 'kapam-cta-van-1080.mp4' }
+  ];
+
+  // Cadrage : sur ordinateur, même bande que l'image fixe ; sur mobile, on
+  // garde l'épingle et la route du van, à droite de l'image.
+  var CADRAGE_ORDI = '50% 73%';
+  var CADRAGE_MOBILE = '92% 50%';
+
+  var MOBILE = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
+  var REDUIT = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+  function choisir(boite) {
+    var r = boite.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var besoin = Math.max(r.width, r.height * RATIO) * dpr;
+    for (var i = 0; i < VERSIONS.length; i++) {
+      if (VERSIONS[i].largeur >= besoin * 0.9) return VERSIONS[i];
+    }
+    return VERSIONS[VERSIONS.length - 1];
+  }
+
+  function cadrer(video) {
+    video.style.objectPosition = MOBILE && MOBILE.matches ? CADRAGE_MOBILE : CADRAGE_ORDI;
+  }
+
+  function jouer(video) {
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  function brancher(img) {
+    if (img.getAttribute('data-cta-video')) return;
+    img.setAttribute('data-cta-video', 'oui');
+    var boite = img.parentElement;
+
+    var video = document.createElement('video');
+    video.className = 'kapam-cta-video';
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('preload', 'none');
+    video.setAttribute('aria-hidden', 'true');
+    video.setAttribute('disablepictureinpicture', '');
+
+    var s = video.style;
+    s.position = 'absolute';
+    s.top = '0';
+    s.right = '0';
+    s.bottom = '0';
+    s.left = '0';
+    s.width = '100%';
+    s.height = '100%';
+    s.objectFit = 'cover';
+    s.zIndex = '1';
+    s.pointerEvents = 'none';
+    s.opacity = '0';
+    s.transition = 'opacity .6s ease';
+    cadrer(video);
+
+    img.parentNode.insertBefore(video, img.nextSibling);
+
+    var charge = false;
+    function charger() {
+      if (charge) return;
+      charge = true;
+      video.src = BASE + choisir(boite).fichier;
+      video.load();
+    }
+
+    video.addEventListener('playing', function () { video.style.opacity = '1'; });
+    video.addEventListener('error', function () {
+      if (video.parentNode) video.parentNode.removeChild(video);
+    });
+
+    if (MOBILE && MOBILE.addEventListener) {
+      MOBILE.addEventListener('change', function () { cadrer(video); });
+    }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entrees) {
+        entrees.forEach(function (e) { if (e.isIntersecting) charger(); });
+      }, { rootMargin: '800px 0px' }).observe(boite);
+
+      new IntersectionObserver(function (entrees) {
+        entrees.forEach(function (e) {
+          if (e.isIntersecting) {
+            charger();
+            jouer(video);
+          } else if (charge) {
+            video.pause();
+          }
+        });
+      }, { threshold: 0.05 }).observe(boite);
+    } else {
+      charger();
+      jouer(video);
+    }
+  }
+
+  function demarrer() {
+    if (REDUIT && REDUIT.matches) return;
+    var c = navigator.connection;
+    if (c && c.saveData) return;
+    var imgs = document.querySelectorAll('.final-cta_type-1-img');
+    Array.prototype.forEach.call(imgs, brancher);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', demarrer);
+  } else {
+    demarrer();
+  }
+})();
