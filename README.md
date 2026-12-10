@@ -24,3 +24,9 @@ Le script est enregistré dans Webflow (script hébergé, avec son empreinte SRI
 - Les boutons radio d'origine du formulaire sont masqués (classe `k3f-masque`), pas supprimés.
 - Le moteur expose `window.kapamFiche3d` (et non `window.kapam3d`, réservé au configurateur).
 - Tout le style est préfixé `k3f-`.
+
+## Vidéo du hero de l'accueil (`hero/`)
+
+Webflow réencode toute vidéo de fond en 1280 × 716 à bas débit. `hero/hero-video.js` remplace la source de la vidéo de fond `.home_hero_video` de l'accueil par une version servie ici, choisie selon la taille du hero à l'écran : `kapam-hero-accueil-720.mp4`, `-1080.mp4` ou `-1440.mp4` (H.264, sans son, boucle de 10 s). La vidéo de Webflow reste en secours si le fichier ne se charge pas.
+
+Le script lit les vidéos dans son propre dossier : il suffit d'épingler le script sur un commit. Pour changer de vidéo, remplacer les fichiers en gardant leurs noms, pousser, puis mettre à jour le commit du script enregistré dans Webflow (page d'accueil).

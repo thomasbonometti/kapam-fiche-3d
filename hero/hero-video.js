@@ -1,0 +1,90 @@
+/*
+ * Kapam · vidéo du hero de l'accueil en haute définition
+ *
+ * Webflow réencode toute vidéo de fond en 1280 × 716 à bas débit. Ce script
+ * remplace la source de la vidéo de fond `.home_hero_video` par une version
+ * servie par jsDelivr depuis ce dossier, choisie selon la taille réelle du hero
+ * à l'écran (720p, 1080p ou 1440p).
+ *
+ * La vidéo de Webflow reste en secours : si le fichier HD ne se charge pas,
+ * ses sources d'origine sont remises en place. Mettre à jour la vidéo dans le
+ * Designer Webflow reste donc possible, elle reprend la main si ce script est
+ * retiré de la page.
+ *
+ * Les fichiers sont lus dans le même dossier que ce script : en épinglant le
+ * script sur un commit, les vidéos le sont aussi.
+ */
+(function () {
+  'use strict';
+
+  var SCRIPT = document.currentScript;
+  var BASE = SCRIPT && SCRIPT.src
+    ? SCRIPT.src.replace(/[^\/]*$/, '')
+    : 'https://cdn.jsdelivr.net/gh/thomasbonometti/kapam-fiche-3d@main/hero/';
+
+  // Rapport largeur / hauteur des vidéos (3848 × 2152 à la source).
+  var RATIO = 3848 / 2152;
+
+  // Largeur de chaque version, de la plus légère à la plus lourde.
+  var VERSIONS = [
+    { largeur: 1280, fichier: 'kapam-hero-accueil-720.mp4' },
+    { largeur: 1920, fichier: 'kapam-hero-accueil-1080.mp4' },
+    { largeur: 2560, fichier: 'kapam-hero-accueil-1440.mp4' }
+  ];
+
+  function jouer(video) {
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  function choisir(boite) {
+    var r = boite.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // La vidéo couvre la boîte (object-fit: cover) : sa largeur affichée est
+    // la plus grande des deux contraintes, largeur ou hauteur.
+    var besoin = Math.max(r.width, r.height * RATIO) * dpr;
+    for (var i = 0; i < VERSIONS.length; i++) {
+      if (VERSIONS[i].largeur >= besoin * 0.9) return VERSIONS[i];
+    }
+    return VERSIONS[VERSIONS.length - 1];
+  }
+
+  function brancher() {
+    var boite = document.querySelector('.home_hero_video');
+    if (!boite || boite.getAttribute('data-hero-hd')) return;
+    var video = boite.querySelector('video');
+    if (!video) return;
+
+    var version = choisir(boite);
+    var sources = Array.prototype.slice.call(video.querySelectorAll('source'));
+    var origine = sources.map(function (s) { return s.cloneNode(); });
+    var secoursFait = false;
+
+    function secours() {
+      if (secoursFait) return;
+      secoursFait = true;
+      video.removeEventListener('error', secours);
+      video.removeAttribute('src');
+      origine.forEach(function (s) { video.appendChild(s); });
+      boite.setAttribute('data-hero-hd', 'secours');
+      video.load();
+      jouer(video);
+    }
+
+    sources.forEach(function (s) { s.parentNode.removeChild(s); });
+    video.addEventListener('error', secours);
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.src = BASE + version.fichier;
+    boite.setAttribute('data-hero-hd', version.fichier);
+    video.load();
+    jouer(video);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', brancher);
+  } else {
+    brancher();
+  }
+})();
