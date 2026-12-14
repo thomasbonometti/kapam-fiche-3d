@@ -40,7 +40,7 @@ var FINITIONS = {
 var DEFAUT = { stratifie_decor:"u_H852_W03", stratifie2_decor:"u_025_CST", literie_decor:"t_coton_sapin" };   // Best : décors provisoires (Design 1), à faire choisir par Willy
 /* Mobilier bicolore (Best) : un deuxième stratifié, comme dans le configurateur v11 (option « Mobilier bicolore »).
    Supplément du configurateur : 249 € en L1, 299 € en L2. La fiche part des prix L1 (« À partir de »), donc 249 €. (07/12/2026) */
-var BICOLORE = { id:"3e370bd669cd81ca97bee98459905ce5", sup:249 };
+var BICOLORE = { id:"3e370bd669cd81ca97bee98459905ce5", sup:249, supL2:299 };   // libellé « + 249 à 299 € » demandé par Mathilde (Pastel 166, 14/12/2026)
 
 /* ---------- Outils ---------- */
 function $(s, r){ return (r || document).querySelector(s); }
@@ -344,7 +344,7 @@ function blocBicolore(){
   return '<div class="k3f-nuancier"><div class="k3f-pile">' +
     '<button type="button" class="k3f-choix k3f-bicolore" data-k3f-bicolore aria-pressed="' + actif + '">' +
       '<span class="k3f-corps"><span class="k3f-titre">Mobilier bicolore</span><span class="k3f-sous">Un deuxième stratifié au choix</span></span>' +
-      '<span class="k3f-prix-t">+' + NBSP + euros(BICOLORE.sup) + '</span></button></div></div>';
+      '<span class="k3f-prix-t">+' + NBSP + nombre(BICOLORE.sup) + NBSP + 'à' + NBSP + euros(BICOLORE.supL2) + '</span></button></div></div>';
 }
 function rendreSelecteurs(){
   var h = blocFinitions();
