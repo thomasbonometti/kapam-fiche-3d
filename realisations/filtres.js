@@ -137,7 +137,7 @@
     drop.addEventListener("click", function (e) {
       var opt = e.target.closest(".k3r-opt");
       if (opt && opt.disabled) return;
-      if (opt) { choisir(m, opt.getAttribute("data-v")); fermer(); drop.focus(); return; }
+      if (opt) { choisir(m, opt.getAttribute("data-v")); fermer(); if (e.detail === 0) drop.focus(); return; }
       var ouvrir = !drop.classList.contains("is-open");
       fermer(m);
       drop.classList.remove("is-droite");
