@@ -56,14 +56,30 @@ if(!visuel || !KITS[cle]) return;
 if(document.getElementById("page")){ console.warn("Kapam fiche 3D : un élément #page existe déjà, la vue 3D n'est pas montée."); return; }
 var KIT = KITS[cle];
 
-// Grille des prix du CMS (une ligne par véhicule, longueur et finition) : le plus petit prix par finition
-var PRIX = {};
+// Remises du CMS (15/12/2026) : champ « Remise (%) » de la ligne de grille ou de sa finition (data-remise-finition),
+// la plus forte, sans cumul ; elle s'arrête le lendemain de « Fin de la remise ». Même règle que le configurateur.
+function remiseEnCours(r, fin){
+  var x = parseFloat(String(r == null ? "" : r).replace(",", "."));
+  if(!(x > 0 && x < 100)) return 0;
+  if(fin){
+    var m = String(fin).match(/^(\d{4})-(\d{2})-(\d{2})/), d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(fin);
+    if(!isNaN(d.getTime())){ d.setHours(23, 59, 59, 999); if(new Date() > d) return 0; }
+  }
+  return x;
+}
+function remiser(p, x){ if(!x) return p; var b = p * (100 - x) / 100; return p === Math.round(p) ? Math.floor(b + 1e-9) : Math.round(b * 100) / 100; }
+
+// Grille des prix du CMS (une ligne par véhicule, longueur et finition) : le plus petit prix (remisé) par finition
+var PRIX = {}, AVANT = {};
 $$('[data-item="grille"][data-kit="' + cle + '"]').forEach(function(l){
-  var p = parseFloat(l.dataset.prix), f = (l.dataset.finition || "").toLowerCase(), st = l.dataset.statut || "";
-  if(!isFinite(p) || !f || /retir|cr[ée]er/i.test(st)) return;
+  var brut = parseFloat(l.dataset.prix), f = (l.dataset.finition || "").toLowerCase(), st = l.dataset.statut || "";
+  if(!isFinite(brut) || !f || /retir|cr[ée]er/i.test(st)) return;
+  var x = Math.max(remiseEnCours(l.dataset.remise, l.dataset.finRemise), remiseEnCours(l.dataset.remiseFinition, l.dataset.finRemiseFinition));
+  var p = remiser(brut, x);
   var F = f.charAt(0).toUpperCase() + f.slice(1);
-  if(!(F in PRIX) || p < PRIX[F]) PRIX[F] = p;
+  if(!(F in PRIX) || p < PRIX[F]){ PRIX[F] = p; AVANT[F] = x ? brut : 0; }
 });
+function barre(n){ return '<s data-prix-avant style="opacity:.55;font-weight:400;margin-right:.35em;white-space:nowrap">' + euros(n) + '</s>'; }
 var prixMini = $$('[data-champ="prix-mini"]');
 if(!PRIX.Soft && prixMini[0]){ var lu = parseFloat(prixMini[0].textContent.replace(/[^\d,.]/g, "").replace(",", ".")); if(isFinite(lu)) PRIX.Soft = lu; }
 KIT.finitions = KIT.finitions.filter(function(f){ return f === "Soft" || PRIX[f]; });
@@ -268,7 +284,8 @@ function prix(){
   if(st){ dont.push((t.gamme === "Velours" ? "velours" : "toile Vercors") + " +" + NBSP + euros(st)); }
   var s = etat.finition === "Best" ? decorDe("Stratifié", etat.attributs.stratifie_decor) : null, ss = s && +s.sup || 0;
   if(ss){ dont.push("stratifié Design 2 · 3 · 4 +" + NBSP + euros(ss)); }
-  return { total:base + st + ss, dont:dont, tissu:t, stratifie:s };
+  var f = PRIX[etat.finition] ? etat.finition : "Soft";
+  return { total:base + st + ss, avant:AVANT[f] ? AVANT[f] + st + ss : 0, dont:dont, tissu:t, stratifie:s };
 }
 
 /* ---------- Sélecteurs (repris du configurateur v11) ---------- */
@@ -311,7 +328,7 @@ function blocFinitions(){
     return '<button type="button" class="k3f-choix" data-k3f-finition="' + f + '" aria-pressed="' + (etat.finition === f) + '">' +
       '<span class="k3f-visu"><img src="' + adresse(F.photo) + '" alt="" loading="lazy"></span>' +
       '<span class="k3f-corps"><span class="k3f-titre">' + f + '</span><span class="k3f-sous">' + ech(F.sous) + '</span></span>' +
-      (PRIX[f] ? '<span class="k3f-prix-t">dès ' + euros(PRIX[f]) + '</span>' : '') + '</button>';
+      (PRIX[f] ? '<span class="k3f-prix-t">dès ' + (AVANT[f] ? barre(AVANT[f]) : '') + euros(PRIX[f]) + '</span>' : '') + '</button>';
   }).join("");
   return '<div class="k3f-nuancier"><div class="k3f-tete"><span class="k3f-champ">Finition</span><span class="k3f-choisi"><strong>' + ech(etat.finition) + '</strong></span></div><div class="k3f-pile">' + tuiles + '</div></div>';
 }
@@ -328,7 +345,12 @@ function rendreSelecteurs(){
   h += blocNuancier({ cle:"literie", titre:"Housses de literie", nuancier:"Tissu" });
   $("[data-k3f-selecteurs]", bloc).innerHTML = h;
   var p = prix(), c = choix();
-  if(prixMini[0] && p.total){ prixMini[0].textContent = nombre(p.total); prixMini[0].classList.remove("prix-manquant"); }
+  if(prixMini[0] && p.total){
+    prixMini[0].textContent = nombre(p.total); prixMini[0].classList.remove("prix-manquant");
+    var ancien = prixMini[0].previousElementSibling;
+    if(ancien && ancien.hasAttribute("data-prix-avant")) ancien.remove();
+    if(p.avant) prixMini[0].insertAdjacentHTML("beforebegin", barre(p.avant));
+  }
   if(dontEl) dontEl.textContent = p.dont.length ? "dont " + p.dont.join(", ") : "";
   $('[data-k3f-champ="finition"]', bloc).value = c.finition;
   $('[data-k3f-champ="tissu"]', bloc).value = c.tissu ? c.tissu.nom + " (" + c.tissu.gamme + ")" : "";

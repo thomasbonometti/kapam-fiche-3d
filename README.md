@@ -12,7 +12,7 @@ Le script est enregistré dans Webflow (script hébergé, avec son empreinte SRI
 
 ## Fichiers
 
-- `fiche-kit-3d.js` (et `.min.js`) : branchement sur la fiche Webflow. Il monte la 3D dans `[data-champ="visuel"]`, fait les vignettes dans `[data-champ="vignettes"]` à partir de la liste CMS `[data-k3f="vues"]`, remplace les boutons radio du formulaire par les sélecteurs, et calcule le prix depuis la grille CMS de la page (`[data-item="grille"]`).
+- `fiche-kit-3d.js` (et `.min.js`) : branchement sur la fiche Webflow. Depuis le 15/12/2026 (remises du CMS), la fiche charge `fiche-kit-3d.js` ; `.min.js` n'est pas régénéré. Il monte la 3D dans `[data-champ="visuel"]`, fait les vignettes dans `[data-champ="vignettes"]` à partir de la liste CMS `[data-k3f="vues"]`, remplace les boutons radio du formulaire par les sélecteurs, et calcule le prix depuis la grille CMS de la page (`[data-item="grille"]`), remises comprises : `data-remise` et `data-fin-remise` de la ligne, `data-remise-finition` et `data-fin-remise-finition` de sa finition ; la plus forte s'applique, l'ancien prix est barré.
 - `vue3d-fiche.js` (et `.min.js`) : moteur 3D, copie « fiche » du moteur du configurateur v11 (prototype de Thomas, 07/12/2026).
 - `vendor.min.js` : three.js 0.186.1 (GLTFLoader, MeshoptDecoder, post-traitement).
 - `modeles/` : modèles .glb (compression meshopt) et leur contrat .json ; L1 pour Travel, Mado, Madel ; T3 pour Combi ; variantes `_triply`.
