@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.7 (15/12/2026)
+ * Kapam · animations du site · v0.3.8 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.7';
+  var VERSION = '0.3.8';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -785,10 +785,11 @@
       var btn = e.target.closest && e.target.closest('.devis-recap_ligne [data-action="retirer"]');
       if (!btn || !MD || !MD.lignes) return;
       var ligne = btn.closest('.devis-recap_ligne');
-      var cle = ligne && ligne.getAttribute('data-ligne');
-      var sauve = MD.lignes().filter(function (l) { return l.cle === cle; })[0];
-      if (!sauve) return;
-      sauve = JSON.parse(JSON.stringify(sauve));
+      if (!ligne) return;
+      // On garde l'état du devis tel qu'il est enregistré (éléments ajoutés et configuration),
+      // pour le remettre à l'identique si la personne clique « Annuler ».
+      var sauve = {};
+      try { Object.keys(localStorage).forEach(function (k) { if (/^kapam\.(devis|config)\./.test(k)) sauve[k] = localStorage.getItem(k); }); } catch (err) { return; }
       e.preventDefault(); e.stopImmediatePropagation();
       var corps = ligne.closest('.devis-recap_corps');
       var suite = function () {
@@ -799,7 +800,15 @@
       ligne.style.overflow = 'hidden';
       window.gsap.to(ligne, { height: 0, opacity: 0, marginTop: 0, marginBottom: 0, paddingTop: 0, paddingBottom: 0, duration: 0.28, ease: 'power2.in', onComplete: suite });
     }, true);
-    function annuler(corps, ligne) {
+    function restaurer(sauve) {
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (/^kapam\.(devis|config)\./.test(k) && !(k in sauve)) localStorage.removeItem(k); });
+        Object.keys(sauve).forEach(function (k) { localStorage.setItem(k, sauve[k]); });
+        // Le devis se met à jour sur l'évènement storage (celui des autres onglets).
+        ['kapam.devis.v1', 'kapam.config.v1'].forEach(function (k) { window.dispatchEvent(new StorageEvent('storage', { key: k })); });
+      } catch (err) { /* rien */ }
+    }
+    function annuler(corps, sauve) {
       if (!corps) return;
       var ancien = corps.querySelector('.k-annuler'); if (ancien) ancien.remove();
       var bar = document.createElement('div');
@@ -814,7 +823,7 @@
       var liste = corps.querySelector('.devis-recap_liste');
       corps.insertBefore(bar, liste || corps.firstChild);
       var minuterie = setTimeout(function () { bar.remove(); }, 5000);
-      b.addEventListener('click', function () { clearTimeout(minuterie); bar.remove(); window.kapamMonDevis.ajouter(ligne); });
+      b.addEventListener('click', function () { clearTimeout(minuterie); bar.remove(); restaurer(sauve); });
     }
 
     // 41 : envoi d'une demande, chargement dans le bouton puis coche tracée sur le message de réception
