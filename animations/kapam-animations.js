@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.12 (15/12/2026)
+ * Kapam · animations du site · v0.3.13 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.12';
+  var VERSION = '0.3.13';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -130,7 +130,8 @@
     '.recherche-panneau_fond{animation:kFondu var(--k-base) var(--k-ease)}',
 
     /* 11 : la vidéo du hero se détache au scroll (ordinateur) */
-    '@media (min-width:992px){.home_hero .home_hero_video-wrapper{overflow:hidden;transform-origin:50% 0;will-change:transform}}',
+    // overflow: clip et pas hidden : hidden bloque la marge de la vidéo qui place le hero (44 px).
+    '@media (min-width:992px){.home_hero .home_hero_video-wrapper{overflow:clip;transform-origin:50% 0;will-change:transform}}',
 
     /* 12 : logos qui défilent (ordinateur ; le mobile défile déjà) */
     '@keyframes kDefile{to{transform:translateX(-100%)}}',
@@ -376,8 +377,8 @@
       var titre = h.querySelector('h1');
       var suite = ['.text-size-16', '.button-group', '.is-home-hero-star'].map(function (s) { return h.querySelector(s); }).filter(Boolean);
       if (titre && window.SplitText) {
-        var sp = window.SplitText.create(titre, { type: 'lines', mask: 'lines' });
-        gsap.set(sp.lines, { yPercent: 100 });
+        var sp = masquer(window.SplitText.create(titre, { type: 'lines', mask: 'lines' }));
+        gsap.set(sp.lines, { yPercent: DEPART });
         gsap.to(sp.lines, { yPercent: 0, duration: 0.9, ease: CFG.ease, stagger: 0.08, onComplete: function () { sp.revert(); } });
       } else if (titre) {
         gsap.from(titre, { autoAlpha: 0, y: 16, duration: CFG.slow, ease: CFG.ease });
@@ -407,7 +408,7 @@
       if (!rendered(img) || img.getBoundingClientRect().top > window.innerHeight) return;
       var p = img.parentElement, cs = getComputedStyle(p);
       if (cs.overflow === 'visible') {
-        p.style.overflow = 'hidden';
+        p.style.overflow = 'clip'; // clip : ne change pas les marges, contrairement à hidden
         if (cs.borderRadius === '0px') p.style.borderRadius = getComputedStyle(img).borderRadius;
       }
       img.classList.add('k-burns');
@@ -416,22 +417,34 @@
 
   /* ---------- 15 : titres de section, ligne par ligne ---------- */
 
-  function lignes(gsap, el) {
-    var tween = null;
-    window.SplitText.create(el, {
-      type: 'lines', mask: 'lines', autoSplit: true,
-      onSplit: function (self) {
-        if (el.getAttribute('data-k-revealed')) return;
-        tween = gsap.from(self.lines, {
-          yPercent: 100, duration: CFG.slow, ease: CFG.ease, stagger: CFG.stagger, paused: true,
-          onComplete: function () { done(el); }
-        });
-        return tween;
-      }
+  // Lignes dans un masque : le masque déborde un peu (jambages, accents) pendant
+  // l'animation, et le découpage est défait à la fin. Rien ne reste dans le titre.
+  function masquer(sp) {
+    sp.lines.forEach(function (l) {
+      var m = l.parentElement;
+      if (!m || m === sp.elements[0]) return;
+      m.style.paddingTop = '0.15em'; m.style.marginTop = '-0.15em';
+      m.style.paddingBottom = '0.3em'; m.style.marginBottom = '-0.3em';
     });
-    track(el,
-      function () { el.setAttribute('data-k-revealed', '1'); if (tween) tween.play(); },
-      function () { el.setAttribute('data-k-revealed', '1'); if (tween) tween.progress(1); done(el); });
+    return sp;
+  }
+  var DEPART = 135; // en % de la ligne : sous le bas du masque élargi
+
+  function lignes(gsap, el) {
+    var sp = null;
+    gsap.set(el, { autoAlpha: 0 });
+    var fin = function () {
+      if (sp) { gsap.killTweensOf(sp.lines); sp.revert(); sp = null; }
+      gsap.set(el, { clearProps: 'opacity,visibility' });
+      done(el);
+    };
+    track(el, function () {
+      // Découpé au moment de jouer : les retours à la ligne sont ceux de l'écran du moment.
+      sp = masquer(window.SplitText.create(el, { type: 'lines', mask: 'lines' }));
+      gsap.set(sp.lines, { yPercent: DEPART });
+      gsap.set(el, { clearProps: 'opacity,visibility' });
+      gsap.to(sp.lines, { yPercent: 0, duration: CFG.slow, ease: CFG.ease, stagger: CFG.stagger, onComplete: fin });
+    }, fin);
   }
   function monte(gsap, el) {
     gsap.set(el, { autoAlpha: 0, y: dist() });
