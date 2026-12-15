@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.8 (15/12/2026)
+ * Kapam · animations du site · v0.3.9 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.8';
+  var VERSION = '0.3.9';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -185,6 +185,8 @@
     '@keyframes kNouvelle{from{background-color:rgba(148,197,95,.22)}}',
     '.k-nouvelle{animation:kNouvelle 1.6s var(--k-ease)}',
     '.k-annuler{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:8px;background:#f5f5f4;font-size:14px;line-height:1.4;animation:kMonte var(--k-base) var(--k-ease)}',
+    '.k-annuler-flottant{position:fixed;top:104px;right:24px;z-index:1002;min-width:300px;background:#fff;border:1px solid #e7e5e4;box-shadow:0 8px 24px rgba(12,10,9,.12)}',
+    '@media (max-width:767px){.k-annuler-flottant{top:auto;bottom:16px;left:16px;right:16px;min-width:0}}',
     '.k-annuler button{flex:none;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:4px 0;cursor:pointer;color:inherit;min-height:44px}',
 
     /* 40 : encart du montage en atelier, teinté une fois coché */
@@ -794,7 +796,7 @@
       var corps = ligne.closest('.devis-recap_corps');
       var suite = function () {
         passeRetrait = true; btn.click(); passeRetrait = false;
-        annuler(corps, sauve);
+        setTimeout(function () { annuler(corps, sauve); }, 30);
       };
       if (!anime()) { suite(); return; }
       ligne.style.overflow = 'hidden';
@@ -820,8 +822,14 @@
       b.type = 'button';
       b.textContent = 'Annuler';
       bar.appendChild(p); bar.appendChild(b);
-      var liste = corps.querySelector('.devis-recap_liste');
-      corps.insertBefore(bar, liste || corps.firstChild);
+      // Si le volet s'est refermé (dernière ligne retirée), « Annuler » s'affiche à part.
+      if (shown(corps)) {
+        var liste = corps.querySelector('.devis-recap_liste');
+        corps.insertBefore(bar, liste || corps.firstChild);
+      } else {
+        bar.classList.add('k-annuler-flottant');
+        document.body.appendChild(bar);
+      }
       var minuterie = setTimeout(function () { bar.remove(); }, 5000);
       b.addEventListener('click', function () { clearTimeout(minuterie); bar.remove(); restaurer(sauve); });
     }
