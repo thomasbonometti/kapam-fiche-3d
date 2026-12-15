@@ -41,11 +41,16 @@ La fiche réalisation (gabarit « Réalisations Template ») monte la même vue 
 
 ## Animations du site (`animations/`, branche `animations-lot-1`)
 
-`animations/kapam-animations.js` : lot 1 des animations du site (idées 1, 2, 3, 15, 16 et 30 de la liste du 15/12/2026). En test, pas encore enregistré dans Webflow.
+`animations/kapam-animations.js` : animations du site, idées 1 à 21, 30 à 36, 38 à 45, 47 et 48 de la liste du 15/12/2026 (l'idée 18 reste au script de site KapamCartesChiffres). En test, pas encore enregistré dans Webflow.
 
-- Courbe et durées communes (150 / 300 / 800 ms) appliquées aux survols existants, titres de section révélés ligne par ligne (SplitText de GSAP, facultatif), cartes en cascade par groupe, FAQ dont le « + » tourne en « × ».
-- Ne cache jamais ce qui est déjà à l'écran au chargement, ni un élément non affiché ; rien sur le configurateur, l'en-tête, le footer, les méga-menus, les modales, le volet « Mon devis » et la grille filtrée de la boutique ; `data-anim="off"` exclut un élément.
-- Respecte « réduire les animations ». `?anim=0` coupe tout pour la session (`?anim=1` le remet) ; rien ne tourne quand le navigateur est piloté (captures d'audit). `KapamAnim.revealAll()` montre tout d'un coup.
-- Les compteurs de l'accueil et des réalisations restent au script de site KapamCartesChiffres.
+- Socle : une courbe et trois durées (150 / 300 / 800 ms), « réduire les animations » respecté, chaque entrée au scroll ne joue qu'une fois.
+- En-tête : en-tête qui se rétracte et bandeau qui se replie (768 px et plus), méga-menus (délai de fermeture, colonnes en cascade), lien actif souligné, bascule « Mon devis » et compteur, menu mobile en cascade, panneau de recherche.
+- Héros : titre de l'accueil ligne par ligne, sortie du hero au scroll (992 px et plus), logos qui défilent (768 px et plus), zoom lent des photos de hero, ancres d'Offres et section repérée.
+- Au scroll : titres ligne par ligne (SplitText), cartes en cascade, images révélées par un masque, citation ligne par ligne, étapes dont le trait se remplit, icônes des engagements qui se tracent.
+- Accordéons : FAQ « + » en « × », question cliquée gardée en place, image des accordéons, trait des onglets.
+- « Mon devis » : volet qui glisse, bouton « ✓ Ajouté à votre devis », toast avec barre de 3 s, ligne ajoutée et sous-total qui roule, retrait avec « Annuler » (5 s), montage en atelier, envoi (chargement puis coche), modale du premier ajout.
+- Fiche kit : quart de tour de la 3D à l'arrivée, fondu de la 3D entre finitions et prix qui roule, coloris et nom du tissu.
+- Configurateur : glissement entre étapes, total qui roule. Aucun code de Nathan n'est modifié : le script écoute les changements.
+- Ne cache jamais ce qui est déjà à l'écran au chargement, ni un élément non affiché ; `data-anim="off"` exclut un élément. `?anim=0` coupe tout pour la session (`?anim=1` le remet) ; rien ne tourne quand le navigateur est piloté (captures d'audit). `KapamAnim.revealAll()` montre tout d'un coup.
 
-Pour la mise en ligne : cocher SplitText dans les réglages GSAP du site Webflow, puis enregistrer le script épinglé sur un commit, en pied de page, sur tout le site.
+Pour la mise en ligne : cocher SplitText dans les réglages GSAP du site Webflow, puis enregistrer le script épinglé sur un commit **en tête de page (head)**, sur tout le site : l'intro du hero ne clignote pas, et les écoutes de « Mon devis » passent avant celles de `site.js`. Publier, puis revérifier en 390 et 1 440 px.
