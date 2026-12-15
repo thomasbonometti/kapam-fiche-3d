@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.1 (15/12/2026)
+ * Kapam · animations du site · v0.3.2 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.1';
+  var VERSION = '0.3.2';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -323,8 +323,7 @@
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
           io.unobserve(entry.target);
-          var p = pending.filter(function (x) { return x.el === entry.target; })[0];
-          if (p) p.play();
+          pending.filter(function (x) { return x.el === entry.target; }).forEach(function (p) { p.play(); });
         });
       }, { rootMargin: '0px 0px -' + Math.round((1 - CFG.triggerAt) * 100) + '% 0px' });
     }
@@ -518,7 +517,9 @@
   var svgCache = {};
   function icones(gsap) {
     $$('.slider-argument_icon, .fiche-kit_argument-item img').forEach(function (img) {
-      if (excluded(img) || !rendered(img) || inView(img) || inRail(img) || !/\.svg(\?|$)/i.test(img.currentSrc || img.src)) return;
+      if (excluded(img) || !rendered(img) || inView(img) || !/\.svg(\?|$)/i.test(img.currentSrc || img.src)) return;
+      var carrousel = img.closest('.swiper');
+      if (!carrousel && inRail(img)) return;
       var src = img.currentSrc || img.src;
       var p = svgCache[src] || (svgCache[src] = fetch(src).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }));
       p.then(function (txt) {
@@ -548,8 +549,10 @@
           f.style.strokeDashoffset = L;
           f.style.fillOpacity = '0';
         });
-        var show = function () { formes.forEach(function (f) { f.style.strokeDashoffset = 0; f.style.fillOpacity = 1; f.style.strokeOpacity = 0; }); done(svg); };
-        track(svg, function () {
+        // Dans un carrousel, les icônes hors écran se tracent avec celles qu'on voit.
+        var repere = carrousel || svg;
+        var show = function () { formes.forEach(function (f) { f.style.strokeDashoffset = 0; f.style.fillOpacity = 1; f.style.strokeOpacity = 0; }); done(repere); };
+        track(repere, function () {
           gsap.timeline({ onComplete: show })
             .to(formes, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut', stagger: 0.05 })
             .to(formes, { fillOpacity: 1, duration: 0.35, ease: 'power1.out' }, '-=0.25')
