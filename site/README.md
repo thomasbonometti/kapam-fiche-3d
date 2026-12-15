@@ -1,0 +1,28 @@
+# Script unique du site Kapam (KapamSite)
+
+Webflow limite le nombre de scripts appliqués au site. Le 15/12/2026, les 15 scripts de site (Site settings > Custom code, scripts enregistrés) ont été fusionnés dans un seul fichier, `kapam-site.js`, enregistré dans Webflow sous le nom **KapamSite** et appliqué en **en-tête** du site.
+
+## Ce qu'il y a dedans
+
+- `modules/h*.js` : l'ancienne partie en-tête (styles posés avant l'affichage, vidéos bloquées avant leur chargement). Lancée tout de suite.
+- `modules/f*.js` : l'ancienne partie pied de page. Lancée quand la page est lue en entier (`document.readyState` passe à « interactive »), donc après jQuery, webflow.js et le code du pied de page du site, et avant les modules différés (`site.js` de Nathan) : la même place qu'avant.
+- Chaque module tourne dans un `try/catch` : une erreur dans l'un n'arrête pas les autres. L'état est lisible dans la console : `window.__kapamSite` (version, modules lancés, erreurs).
+- Chaque fichier de module garde en tête le nom, la version et l'adresse de l'ancien script.
+
+## Modifier un script du site
+
+Ne pas ajouter un nouveau script de site dans Webflow, et ne pas réappliquer un ancien script (KapamPrix, KapamMobilePagination…) : son code tournerait deux fois.
+
+1. Modifier ou ajouter le module dans `site/modules/` (`h` pour l'en-tête, `f` pour le pied de page ; le numéro donne l'ordre).
+2. `python3 site/build.py X.Y.Z` (nouvelle version), qui régénère `kapam-site.js` et affiche l'empreinte SRI.
+3. Commit et push sur `main`.
+4. Dans Webflow (MCP, `data_scripts_tool`) : `register_hosted_script` avec `display_name: KapamSite`, la nouvelle `version`, l'adresse jsDelivr épinglée sur le commit (`https://cdn.jsdelivr.net/gh/thomasbonometti/kapam-fiche-3d@<commit>/site/kapam-site.js`) et l'empreinte SRI ; Webflow garde les versions précédentes sous le même id `kapamsite`. Puis `add_site_script` avec `script_id: kapamsite`, `location: header` et la nouvelle version (remplace l'ancienne version appliquée).
+5. Publier le staging avec l'accord de Thomas, puis vérifier `window.__kapamSite.version` et `window.__kapamSite.erreurs` sur la page.
+
+Les anciens scripts restent enregistrés dans Webflow (non appliqués) : on peut revenir en arrière en les réappliquant et en retirant KapamSite.
+
+## Hors de ce fichier
+
+- Les scripts de page (boutique, offres, formules, réalisations, accueil) restent appliqués page par page.
+- Le code libre d'en-tête et de pied de page du site (Site settings > Custom code) n'est pas touché, ni `site.js` de Nathan.
+- Les vidéos de la CTA finale restent lues sur le commit `0b844ec` (`cta/`), écrit en dur dans `modules/f02_kapamctavideo.js`.

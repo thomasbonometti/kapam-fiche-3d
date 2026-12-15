@@ -1,0 +1,5 @@
+/* KapamPrix 1.1.0 (pied de page). Format des prix [data-prix] (espaces, €).
+   Ancien script de site Webflow « kapamprix », chargé depuis :
+   https://cdn.prod.website-files.com/6ac3519e411de703f70bb579%2F689e5ba67671442434f3ca35%2F6b2085ff3e447753bdcaa2d4%2Fkapamprix-1.1.0.js
+*/
+(function(){var f0=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}),f2=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});function fmt(n){return n%1===0?f0.format(n):f2.format(n);}function run(){document.querySelectorAll('[data-prix]').forEach(function(e){if(e.getAttribute('data-prix-ok'))return;var t=e.getAttribute('data-prix')||'';if(t&&t.indexOf('{prix}')<0)return;if(e.hasAttribute('data-devis-ajouter'))return;var n=parseFloat((e.textContent||'').replace(/[^0-9.,-]/g,'').replace(',','.'));if(isNaN(n)){e.style.display='none';return;}e.textContent=(t||'{prix} €').replace('{prix}',fmt(n));e.setAttribute('data-prix-ok','1');});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',run);}else{run();}})();
