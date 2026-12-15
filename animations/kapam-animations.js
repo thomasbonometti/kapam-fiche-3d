@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.6 (15/12/2026)
+ * Kapam · animations du site · v0.3.7 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.6';
+  var VERSION = '0.3.7';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -216,6 +216,8 @@
   style.id = 'kapam-anim-css';
   style.textContent = css;
   (document.head || html).appendChild(style);
+
+  /* écoutes immédiates : définies plus bas, appelées une fois les outils en place */
 
   /* ---------- outils ---------- */
 
@@ -733,14 +735,16 @@
 
   /* ---------- 34 à 42 : « Mon devis » ---------- */
 
-  function monDevis(gsap, motion) {
-    var MD = window.kapamMonDevis;
-
+  // Écoutes posées dès l'exécution du script : en tête de page, elles passent avant celles
+  // du script du devis (pied de page), ce qui permet d'animer la fermeture et le retrait.
+  function anime() { return !!window.gsap && !reduce; }
+  var boutonClic = null, dernierClic = null;
+  function ecoutes() {
     // 34 : fermeture animée des deux volets (« Mon devis » et demande de devis)
     var passe = false;
     function volet(el) { var m = el && el.closest('.modal_van-compatible'); return m && m.querySelector('.modal-compat_carte.is-devis') ? m : null; }
     function fermerAnime(m, suite) {
-      if (!motion) { suite(); return; }
+      if (!anime()) { suite(); return; }
       m.classList.add('k-volet-sort');
       setTimeout(function () { suite(); m.classList.remove('k-volet-sort'); }, 270);
     }
@@ -748,38 +752,70 @@
       if (passe) return;
       var f = e.target.closest && e.target.closest('[data-modal-fermer]');
       var m = f && volet(f);
-      if (!m) return;
+      if (!m || !shown(m)) return;
       e.preventDefault(); e.stopImmediatePropagation();
       fermerAnime(m, function () { passe = true; f.click(); passe = false; });
     }, true);
     window.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || passe) return;
       var m = $$('.modal_van-compatible').filter(function (x) { return shown(x) && x.querySelector('.modal-compat_carte.is-devis'); })[0];
-      if (!m) return;
-      var f = m.querySelector('[data-modal-fermer]');
+      var f = m && m.querySelector('[data-modal-fermer]');
       if (!f) return;
       e.preventDefault(); e.stopImmediatePropagation();
       fermerAnime(m, function () { passe = true; f.click(); passe = false; });
     }, true);
 
-    // 38 : montants qui roulent (sous-total du volet, prix des fiches, total du configurateur)
-    $$('[data-champ="total"], .fiche-kit_prix_montant, [data-barre="total"]').forEach(rouleur);
+    // 35, 42 : bouton d'ajout et point de départ de la modale du premier ajout
+    function noter(e) {
+      if (e.type === 'pointerdown') dernierClic = { x: e.clientX, y: e.clientY, t: Date.now() };
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      var b = e.target.closest && e.target.closest('input[type="submit"], button, a');
+      if (!b) return;
+      var txt = (b.value || b.textContent || '').trim();
+      if (/^Ajouter à mon devis$/.test(txt)) boutonClic = { el: b, t: Date.now() };
+    }
+    window.addEventListener('pointerdown', noter, true);
+    window.addEventListener('keydown', noter, true);
 
-    // 42 : la modale du premier ajout part du bouton cliqué
-    var dernierClic = null;
-    window.addEventListener('pointerdown', function (e) { dernierClic = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
-    $$('.devis-onboarding').forEach(function (ob) {
-      var vu = shown(ob);
-      new MutationObserver(function () {
-        var v = shown(ob);
-        if (v && !vu && motion) {
-          var r = ob.getBoundingClientRect();
-          var o = dernierClic && Date.now() - dernierClic.t < 3000 ? (dernierClic.x - r.left) + 'px ' + (dernierClic.y - r.top) + 'px' : '50% 50%';
-          gsap.fromTo(ob, { scale: 0.6, autoAlpha: 0, transformOrigin: o }, { scale: 1, autoAlpha: 1, duration: 0.35, ease: CFG.ease, clearProps: 'transform,opacity,visibility,transformOrigin' });
-        }
-        vu = v;
-      }).observe(ob, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
-    });
+    // 39 : retrait d'une ligne, qui se replie, puis « Annuler » pendant 5 s
+    var passeRetrait = false;
+    window.addEventListener('click', function (e) {
+      if (passeRetrait) return;
+      var MD = window.kapamMonDevis;
+      var btn = e.target.closest && e.target.closest('.devis-recap_ligne [data-action="retirer"]');
+      if (!btn || !MD || !MD.lignes) return;
+      var ligne = btn.closest('.devis-recap_ligne');
+      var cle = ligne && ligne.getAttribute('data-ligne');
+      var sauve = MD.lignes().filter(function (l) { return l.cle === cle; })[0];
+      if (!sauve) return;
+      sauve = JSON.parse(JSON.stringify(sauve));
+      e.preventDefault(); e.stopImmediatePropagation();
+      var corps = ligne.closest('.devis-recap_corps');
+      var suite = function () {
+        passeRetrait = true; btn.click(); passeRetrait = false;
+        annuler(corps, sauve);
+      };
+      if (!anime()) { suite(); return; }
+      ligne.style.overflow = 'hidden';
+      window.gsap.to(ligne, { height: 0, opacity: 0, marginTop: 0, marginBottom: 0, paddingTop: 0, paddingBottom: 0, duration: 0.28, ease: 'power2.in', onComplete: suite });
+    }, true);
+    function annuler(corps, ligne) {
+      if (!corps) return;
+      var ancien = corps.querySelector('.k-annuler'); if (ancien) ancien.remove();
+      var bar = document.createElement('div');
+      bar.className = 'k-annuler';
+      bar.setAttribute('role', 'status');
+      var p = document.createElement('span');
+      p.textContent = 'Élément retiré de votre devis.';
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = 'Annuler';
+      bar.appendChild(p); bar.appendChild(b);
+      var liste = corps.querySelector('.devis-recap_liste');
+      corps.insertBefore(bar, liste || corps.firstChild);
+      var minuterie = setTimeout(function () { bar.remove(); }, 5000);
+      b.addEventListener('click', function () { clearTimeout(minuterie); bar.remove(); window.kapamMonDevis.ajouter(ligne); });
+    }
 
     // 41 : envoi d'une demande, chargement dans le bouton puis coche tracée sur le message de réception
     window.addEventListener('submit', function (e) {
@@ -797,29 +833,38 @@
         setTimeout(guetter, 150);
       })();
     }, true);
-    function coche(fin) {
-      if (fin.querySelector('.k-coche')) return;
-      fin.insertAdjacentHTML('afterbegin', '<svg class="k-coche" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="#1f7a4d" stroke-width="2"/><path d="M14 22.5l5.5 5.5L30 17" fill="none" stroke="#1f7a4d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-    }
-    api._coche = coche;
+  }
+  function coche(fin) {
+    if (fin.querySelector('.k-coche')) return;
+    fin.insertAdjacentHTML('afterbegin', '<svg class="k-coche" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="#1f7a4d" stroke-width="2"/><path d="M14 22.5l5.5 5.5L30 17" fill="none" stroke="#1f7a4d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  }
+  api._coche = coche;
+
+  function monDevis(gsap, motion) {
+    var MD = window.kapamMonDevis;
+
+    // 38, 44, 48 : montants qui roulent (sous-total du volet, prix des fiches, total du configurateur)
+    $$('[data-champ="total"], .fiche-kit_prix_montant, [data-barre="total"]').forEach(rouleur);
+
+    // 42 : la modale du premier ajout part du bouton cliqué
+    $$('.devis-onboarding').forEach(function (ob) {
+      var vu = shown(ob);
+      new MutationObserver(function () {
+        var v = shown(ob);
+        if (v && !vu && motion) {
+          var r = ob.getBoundingClientRect();
+          var o = dernierClic && Date.now() - dernierClic.t < 3000 ? (dernierClic.x - r.left) + 'px ' + (dernierClic.y - r.top) + 'px' : '50% 50%';
+          gsap.fromTo(ob, { scale: 0.6, autoAlpha: 0, transformOrigin: o }, { scale: 1, autoAlpha: 1, duration: 0.35, ease: CFG.ease, clearProps: 'transform,opacity,visibility,transformOrigin' });
+        }
+        vu = v;
+      }).observe(ob, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    });
 
     // 40 : rien à faire en JS, la teinte suit aria-pressed (CSS)
 
     if (!MD || !MD.abonner || !MD.lignes) return;
 
     // 35 : le bouton d'ajout confirme « ✓ Ajouté à votre devis » pendant 2 s
-    // pointerdown et clavier : le clic des fiches est intercepté par le script du devis
-    // avant d'arriver jusqu'ici.
-    var boutonClic = null;
-    function noter(e) {
-      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
-      var b = e.target.closest && e.target.closest('input[type="submit"], button, a');
-      if (!b) return;
-      var txt = (b.value || b.textContent || '').trim();
-      if (/^Ajouter à mon devis$/.test(txt)) boutonClic = { el: b, t: Date.now() };
-    }
-    window.addEventListener('pointerdown', noter, true);
-    window.addEventListener('keydown', noter, true);
     function confirmer(b) {
       if (b.__kAjoute) return;
       b.__kAjoute = true;
@@ -843,7 +888,7 @@
       var nouvelles = apres.filter(function (c) { return avant.indexOf(c) < 0; }).map(function (c) { return c.split('|')[0]; });
       avant = apres;
       if (!nouvelles.length) return;
-      if (boutonClic && Date.now() - boutonClic.t < 2000) { confirmer(boutonClic.el); boutonClic = null; }
+      if (boutonClic && Date.now() - boutonClic.t < 2500) { confirmer(boutonClic.el); boutonClic = null; }
       requestAnimationFrame(function () {
         nouvelles.forEach(function (cle) {
           $$('.devis-recap_liste .devis-recap_ligne').forEach(function (l) {
@@ -852,45 +897,6 @@
         });
       });
     });
-
-    // 39 : retrait d'une ligne, qui se replie, puis « Annuler » pendant 5 s
-    var passeRetrait = false;
-    window.addEventListener('click', function (e) {
-      if (passeRetrait) return;
-      var btn = e.target.closest && e.target.closest('.devis-recap_ligne [data-action="retirer"]');
-      if (!btn) return;
-      var ligne = btn.closest('.devis-recap_ligne');
-      var cle = ligne && ligne.getAttribute('data-ligne');
-      var sauve = MD.lignes().filter(function (l) { return l.cle === cle; })[0];
-      if (!sauve) return;
-      sauve = JSON.parse(JSON.stringify(sauve));
-      e.preventDefault(); e.stopImmediatePropagation();
-      var corps = ligne.closest('.devis-recap_corps');
-      var suite = function () {
-        passeRetrait = true; btn.click(); passeRetrait = false;
-        annuler(corps, sauve);
-      };
-      if (!motion) { suite(); return; }
-      ligne.style.overflow = 'hidden';
-      gsap.to(ligne, { height: 0, opacity: 0, marginTop: 0, marginBottom: 0, paddingTop: 0, paddingBottom: 0, duration: 0.28, ease: 'power2.in', onComplete: suite });
-    }, true);
-    function annuler(corps, ligne) {
-      if (!corps) return;
-      var ancien = corps.querySelector('.k-annuler'); if (ancien) ancien.remove();
-      var bar = document.createElement('div');
-      bar.className = 'k-annuler';
-      bar.setAttribute('role', 'status');
-      var p = document.createElement('span');
-      p.textContent = 'Élément retiré de votre devis.';
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = 'Annuler';
-      bar.appendChild(p); bar.appendChild(b);
-      var liste = corps.querySelector('.devis-recap_liste');
-      corps.insertBefore(bar, liste || corps.firstChild);
-      var minuterie = setTimeout(function () { bar.remove(); }, 5000);
-      b.addEventListener('click', function () { clearTimeout(minuterie); bar.remove(); MD.ajouter(ligne); });
-    }
   }
 
   /* ---------- 43 à 45 : fiche kit ---------- */
@@ -1011,6 +1017,7 @@
     if (window.console) console.warn('[KapamAnim] désactivé :', e);
   }
 
+  safe('écoutes', ecoutes);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
