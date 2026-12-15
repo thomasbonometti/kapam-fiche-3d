@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.2 (15/12/2026)
+ * Kapam · animations du site · v0.3.3 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.2';
+  var VERSION = '0.3.3';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -672,27 +672,31 @@
     var interne = false;
 
     // 31 : une seule question ouverte par liste, et la question cliquée ne bouge pas
+    // quand la réponse ouverte au-dessus se referme (FAQ et accordéons à image).
     document.addEventListener('click', function (e) {
       if (interne) return;
-      var t = e.target.closest && e.target.closest('.faq_toggle');
+      var t = e.target.closest && e.target.closest('.faq_toggle, .tabs-component_toggle');
       if (!t) return;
-      var dd = t.closest('.faq_dropdown');
+      var dd = t.closest('.faq_dropdown, .tabs-component_dropdown');
+      var doc0 = t.getBoundingClientRect().top + window.scrollY;   // position dans la page, avant tout changement
       setTimeout(function () {
-        if (!dd || !dd.classList.contains('is-open')) return;
-        var groupe = dd.closest('.faq_accordion') || (dd.parentElement && dd.parentElement.parentElement) || document;
-        var autres = $$('.faq_dropdown.is-open', groupe).filter(function (x) { return x !== dd; });
-        if (!autres.length) return;
-        var y0 = t.getBoundingClientRect().top, debut = performance.now();
-        interne = true;
-        autres.forEach(function (x) { var tg = x.querySelector('.faq_toggle'); if (tg) tg.click(); });
-        interne = false;
+        if (dd && dd.classList.contains('is-open') && dd.classList.contains('faq_dropdown')) {
+          var groupe = dd.closest('.faq_accordion') || (dd.parentElement && dd.parentElement.parentElement) || document;
+          var autres = $$('.faq_dropdown.is-open', groupe).filter(function (x) { return x !== dd; });
+          interne = true;
+          autres.forEach(function (x) { var tg = x.querySelector('.faq_toggle'); if (tg) tg.click(); });
+          interne = false;
+        }
+        // On compense seulement le décalage de mise en page, jamais le défilement de la personne.
+        var avant = doc0, debut = performance.now();
         (function tenir() {
-          var dy = t.getBoundingClientRect().top - y0;
-          if (Math.abs(dy) > 0.5) window.scrollBy(0, dy);
-          if (performance.now() - debut < 450) requestAnimationFrame(tenir);
+          var maintenant = t.getBoundingClientRect().top + window.scrollY;
+          var d = maintenant - avant;
+          if (Math.abs(d) > 0.5) { window.scrollTo(window.scrollX, window.scrollY + d); avant = maintenant; }
+          if (performance.now() - debut < 650) requestAnimationFrame(tenir);
         })();
       }, 0);
-    });
+    }, true);
 
     // 32, 33 : trait qui glisse sur l'élément ouvert, image qui respire au changement
     $$('.tabs-component_page-slot').forEach(function (slot) {
