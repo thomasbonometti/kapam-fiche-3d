@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.10 (15/12/2026)
+ * Kapam · animations du site · v0.3.11 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.10';
+  var VERSION = '0.3.11';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -203,6 +203,8 @@
     /* 45 : pastilles de tissu et nom du coloris */
     '.k3f-pastille .k3f-ech{transition:transform var(--k-base) var(--k-ease),box-shadow var(--k-base) var(--k-ease)}',
     '.k3f-pastille[aria-checked="true"] .k3f-ech{transform:scale(1.08);box-shadow:0 0 0 2px #fff,0 0 0 3px var(--k-encre)}',
+    '.k3f-decor{transition:transform var(--k-base) var(--k-ease)}',
+    '.k3f-decor[aria-pressed="true"]{transform:scale(1.08)}',
     '.k-fondu{animation:kMonte 260ms var(--k-ease)}',
 
     /* 44 : fondu de la 3D entre deux finitions */
