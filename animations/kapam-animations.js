@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.11 (15/12/2026)
+ * Kapam · animations du site · v0.3.12 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.11';
+  var VERSION = '0.3.12';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -203,8 +203,9 @@
     /* 45 : pastilles de tissu et nom du coloris */
     '.k3f-pastille .k3f-ech{transition:transform var(--k-base) var(--k-ease),box-shadow var(--k-base) var(--k-ease)}',
     '.k3f-pastille[aria-checked="true"] .k3f-ech{transform:scale(1.08);box-shadow:0 0 0 2px #fff,0 0 0 3px var(--k-encre)}',
-    '.k3f-decor{transition:transform var(--k-base) var(--k-ease)}',
-    '.k3f-decor[aria-pressed="true"]{transform:scale(1.08)}',
+    // Les pastilles sont recréées à chaque choix : une animation d'entrée, pas une transition.
+    '.k3f-decor[aria-pressed="true"]{transform:scale(1.08);animation:kGrossit var(--k-base) var(--k-ease)}',
+    '@keyframes kGrossit{from{transform:scale(1)}}',
     '.k-fondu{animation:kMonte 260ms var(--k-ease)}',
 
     /* 44 : fondu de la 3D entre deux finitions */
@@ -927,8 +928,18 @@
     if (!hote) return;
 
     // 45 : le nom du coloris ou de la finition change en fondu
-    $$('.k3f-choisi').forEach(function (c) {
-      new MutationObserver(function () { if (motion) flash(c, 'k-fondu', 300); }).observe(c, { childList: true, characterData: true, subtree: true });
+    // Les sélecteurs sont reconstruits à chaque choix : on écoute leur conteneur stable
+    // et on compare les libellés d'un rendu à l'autre.
+    $$('.k3f-selecteurs').forEach(function (zone) {
+      var lire = function () { return $$('.k3f-choisi', zone).map(function (c) { return c.textContent; }); };
+      var avant = lire();
+      new MutationObserver(function () {
+        var choisis = $$('.k3f-choisi', zone), apres = lire();
+        if (motion) choisis.forEach(function (c, i) {
+          if (avant[i] != null && avant[i] !== apres[i]) flash(c, 'k-fondu', 300);
+        });
+        avant = apres;
+      }).observe(zone, { childList: true, characterData: true, subtree: true });
     });
 
     // Le moteur 3D se charge après ce script : on le lit au moment de s'en servir.
