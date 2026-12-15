@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.9 (15/12/2026)
+ * Kapam · animations du site · v0.3.10 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.9';
+  var VERSION = '0.3.10';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -865,9 +865,11 @@
 
     // 42 : la modale du premier ajout part du bouton cliqué
     $$('.devis-onboarding').forEach(function (ob) {
-      var vu = shown(ob);
+      // On ne regarde que display : nos propres changements d'opacité ne doivent pas relancer l'animation.
+      var affiche = function () { return getComputedStyle(ob).display !== 'none'; };
+      var vu = affiche();
       new MutationObserver(function () {
-        var v = shown(ob);
+        var v = affiche();
         if (v && !vu && motion) {
           var r = ob.getBoundingClientRect();
           var o = dernierClic && Date.now() - dernierClic.t < 3000 ? (dernierClic.x - r.left) + 'px ' + (dernierClic.y - r.top) + 'px' : '50% 50%';
