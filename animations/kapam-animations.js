@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.5 (15/12/2026)
+ * Kapam · animations du site · v0.3.6 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.5';
+  var VERSION = '0.3.6';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -808,13 +808,18 @@
     if (!MD || !MD.abonner || !MD.lignes) return;
 
     // 35 : le bouton d'ajout confirme « ✓ Ajouté à votre devis » pendant 2 s
+    // pointerdown et clavier : le clic des fiches est intercepté par le script du devis
+    // avant d'arriver jusqu'ici.
     var boutonClic = null;
-    window.addEventListener('click', function (e) {
+    function noter(e) {
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
       var b = e.target.closest && e.target.closest('input[type="submit"], button, a');
       if (!b) return;
       var txt = (b.value || b.textContent || '').trim();
       if (/^Ajouter à mon devis$/.test(txt)) boutonClic = { el: b, t: Date.now() };
-    }, true);
+    }
+    window.addEventListener('pointerdown', noter, true);
+    window.addEventListener('keydown', noter, true);
     function confirmer(b) {
       if (b.__kAjoute) return;
       b.__kAjoute = true;
