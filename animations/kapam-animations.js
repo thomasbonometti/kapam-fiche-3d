@@ -1,68 +1,60 @@
 /*!
- * Kapam · animations du site · lot 1 · v0.2.2 (15/12/2026)
+ * Kapam · animations du site · v0.3.0 (15/12/2026)
  *
- * Idées 1, 2, 3, 15, 16 et 30 de la liste « 50 idées d'animations UI/UX » :
- *   1  une courbe et trois durées pour tout le site (150 / 300 / 800 ms)
- *   2  respect du réglage « réduire les animations » de l'appareil
- *   3  une animation au scroll ne se joue qu'une fois
- *   15 titres de section (H2) révélés ligne par ligne (SplitText si présent)
- *   16 grilles de cartes qui apparaissent en cascade
- *   30 FAQ : le « + » tourne en « × », la réponse arrive juste après l'ouverture
+ * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
+ *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
+ *   En-tête ...... 4 en-tête qui se rétracte · 5 méga-menus · 6 lien actif souligné
+ *                  7 bascule « Mon devis » et compteur · 8 menu mobile · 9 panneau de recherche
+ *   Héros ........ 10 titre de l'accueil · 11 sortie du hero · 12 logos qui défilent
+ *                  13 zoom lent des photos de hero · 14 ancres et section repérée
+ *   Au scroll .... 15 titres · 16 cartes · 17 images · 19 citation · 20 étapes · 21 icônes
+ *   Accordéons ... 30 FAQ « + » en « × » · 31 une seule question ouverte · 32 image des
+ *                  accordéons · 33 trait qui glisse
+ *   Mon devis .... 34 volet · 35 bouton « Ajouté » · 36 toast · 38 ligne et sous-total
+ *                  39 retrait et « Annuler » · 40 montage atelier · 41 envoi · 42 1er ajout
+ *   Fiche kit .... 43 quart de tour · 44 finitions et prix · 45 pastilles de tissu
+ *   Configurateur  47 glissement entre étapes · 48 total qui roule (sans agrandissement)
  *
- * L'idée 18 (compteurs 4 000+ / 14 / 100 %, année calculée depuis 2012) est déjà
- * faite par le script de site KapamCartesChiffres : ce script ne touche jamais
- * à .home_chiffre_title.
+ * L'idée 18 (compteurs) est faite par le script de site KapamCartesChiffres :
+ * ce script ne touche jamais à .home_chiffre_title.
  *
- * Règles :
- *   - ce qui est déjà à l'écran au chargement n'est jamais caché ;
- *   - un élément non affiché au chargement (masqué selon l'écran) n'est jamais caché ;
- *   - rien ne tourne sur la page du configurateur, ni dans l'en-tête, le footer,
- *     les méga-menus, les modales et le volet « Mon devis » ;
- *   - interrupteur : ?anim=0 coupe tout pour la session (?anim=1 le remet),
- *     et le script ne fait rien quand le navigateur est piloté (captures d'audit).
- *   - un attribut data-anim="off" sur un élément (ou un parent) l'exclut.
+ * Garde-fous :
+ *   - ce qui est déjà à l'écran au chargement n'est jamais caché, ni un élément non affiché ;
+ *   - ?anim=0 coupe tout pour la session (?anim=1 le remet) ; rien quand le navigateur
+ *     est piloté (captures d'audit) ; data-anim="off" exclut un élément ;
+ *   - « réduire les animations » : plus de mouvement, seules les fonctions utiles restent
+ *     (une seule question ouverte, « Annuler », retour du bouton d'ajout) ;
+ *   - aucun code des autres scripts n'est modifié : on écoute leurs changements.
  *
- * Dépend de GSAP (chargé par Webflow). SplitText est facultatif : sans lui,
- * le titre entier monte en fondu.
+ * Intégration : enregistrer le script en tête de page (head) pour que l'intro du hero
+ * ne clignote pas ; cocher SplitText dans les réglages GSAP du site.
  */
 (function () {
   'use strict';
 
-  var VERSION = '0.2.2';
+  var VERSION = '0.3.0';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
     cards: [
-      '.formule_card',
-      '.home_rea_item',
-      '.swiper-slide.is-argument',
-      '.swiper-slide.is-vente-van',
-      '.fiche-kit_autre-kit_item',
-      '.formule-etapes_carte',
-      '.formule-cible_carte',
-      '.formule-rea_item',
-      '.offres_grid > .w-dyn-item',
-      '.boutique_gammes_item',
-      '.boutique_savoir_bloc',
-      '.fiche-kit_reassurance_item',
-      '.fiche-kit_argument-item',
-      '.landing_vente-van_exemple_item'
+      '.formule_card', '.home_rea_item', '.swiper-slide.is-argument', '.swiper-slide.is-vente-van',
+      '.fiche-kit_autre-kit_item', '.formule-etapes_carte', '.formule-cible_carte', '.formule-rea_item',
+      '.offres_grid > .w-dyn-item', '.boutique_gammes_item', '.boutique_savoir_bloc',
+      '.fiche-kit_reassurance_item', '.fiche-kit_argument-item', '.landing_vente-van_exemple_item',
+      '.fiche-kit_devis_item'
     ].join(', '),
-    // Zones jamais animées : navigation, footer, méga-menus, modales, volet devis,
-    // grille filtrée de la boutique, et tout ce qui porte data-anim="off".
     exclude: [
-      'nav', 'footer', '.w-nav', '.footer',
+      'nav', 'footer', '.w-nav', '.footer', '.header-wr',
       '[class*="mega"]', '[class*="modal"]', '[class*="drawer"]', '[class*="sidecart"]',
-      '.boutique_grille',
-      '[data-anim="off"]'
+      '.boutique_grille', '.fiche-kit_visuel', '.k3f-hote', '[data-anim="off"]'
     ].join(', '),
-    skipPaths: [/^\/configurateur/],
     ease: 'power4.out',            // = cubic-bezier(.22, 1, .36, 1) côté CSS
-    slow: 0.8,                     // entrées au scroll (s)
-    stagger: 0.1,                  // écart entre deux cartes (s)
-    staggerMax: 0.4,               // cascade plafonnée, quel que soit le nombre de cartes (s)
+    slow: 0.8, base: 0.3, fast: 0.15,
+    stagger: 0.1, staggerMax: 0.4,
     distance: { desktop: 24, mobile: 16 },
-    triggerAt: 0.85                // l'élément se révèle quand son haut passe 85 % de l'écran
+    triggerAt: 0.85,
+    encre: '#0c0a09',
+    vert: 'rgba(148, 197, 95, .55)'
   };
 
   /* ---------- interrupteurs ---------- */
@@ -73,57 +65,167 @@
     if (qs.get('anim') === '0') sessionStorage.setItem('kapamAnim', '0');
     if (qs.get('anim') === '1') sessionStorage.removeItem('kapamAnim');
     off = sessionStorage.getItem('kapamAnim') === '0';
-  } catch (e) { /* stockage indisponible : on continue */ }
+  } catch (e) { /* stockage indisponible */ }
   if (navigator.webdriver) off = true;
-  for (var i = 0; i < CFG.skipPaths.length; i++) {
-    if (CFG.skipPaths[i].test(location.pathname)) off = true;
-  }
 
-  var api = window.KapamAnim = {
-    version: VERSION,
-    enabled: !off,
-    revealAll: function () {}
-  };
-
+  var api = window.KapamAnim = { version: VERSION, enabled: !off, revealAll: function () {} };
   if (off) return;
 
   var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var isConfig = /^\/configurateur/.test(location.pathname);
+  var isHome = location.pathname === '/' || location.pathname === '';
+  var html = document.documentElement;
 
-  /* ---------- 1, 2, 30 : courbe, durées, FAQ (CSS) ---------- */
+  // Intro du hero : si le script tourne avant l'affichage (en tête de page), on cache
+  // le texte du hero jusqu'à l'animation. Secours CSS : tout réapparaît à 1,6 s.
+  if (isHome && !reduce && document.readyState === 'loading') html.classList.add('k-intro');
+
+  /* ---------- CSS ---------- */
 
   var css = [
-    ':root{--k-ease:cubic-bezier(.22,1,.36,1);--k-fast:150ms;--k-base:300ms;--k-slow:800ms}',
+    ':root{--k-ease:cubic-bezier(.22,1,.36,1);--k-fast:150ms;--k-base:300ms;--k-slow:800ms;--k-encre:' + CFG.encre + '}',
     '@media (prefers-reduced-motion:reduce){:root{--k-fast:0ms;--k-base:0ms;--k-slow:0ms}}',
-    // survols courts : couleur, fond, bordure, opacité
+    '@keyframes kFondu{from{opacity:0}}',
+    '@keyframes kMonte{from{opacity:0;transform:translateY(8px)}}',
+    '@keyframes kDescend{from{opacity:0;transform:translateY(-8px)}}',
+    '@keyframes kPop{40%{transform:scale(1.3)}}',
+    '@keyframes kSecours{to{visibility:visible}}',
+
+    /* 1 : survols et ouvertures existants, une seule courbe */
     '.button-primary,.nav_link,.footer_nav-link,.footer_social-link,.w-input,.w-select{transition-duration:var(--k-fast)!important;transition-timing-function:var(--k-ease)!important}',
-    // ouvertures et petits mouvements
-    '.faq_dropdown,.faq_list,.nav_dropdown_text-link_caret,.tabs-component_chevron,.home_rea_img-thumb{transition-duration:var(--k-base)!important;transition-timing-function:var(--k-ease)!important}',
-    // zoom des photos au survol : la courbe démarre vite, la durée longue ne se sent pas
+    '.faq_dropdown,.faq_list,.nav_dropdown_text-link_caret,.tabs-component_chevron,.home_rea_img-thumb,.tabs-component_list{transition-duration:var(--k-base)!important;transition-timing-function:var(--k-ease)!important}',
     '.formule_card_img,.slider-vente-van-model_img,.fiche-kit_slider-img{transition-duration:var(--k-slow)!important;transition-timing-function:var(--k-ease)!important}',
-    // FAQ : les deux barres pivotent de 45° et forment une croix
+
+    /* 10 : intro du hero (cachée seulement si le script est en tête de page) */
+    'html.k-intro .home_hero h1,html.k-intro .home_hero .text-size-16,html.k-intro .home_hero .button-group,html.k-intro .home_hero .is-home-hero-star{visibility:hidden;animation:kSecours 0s 1.6s forwards}',
+
+    /* 4 : en-tête qui se rétracte (ordinateur et tablette ; le mobile a déjà son bandeau qui se replie) */
+    '@media (min-width:768px){.header-wr{transition:transform var(--k-base) var(--k-ease)}html.k-entete-replie .header-wr{transform:translateY(calc(-1 * var(--k-bandeau,32px)))}html.k-entete-cache .header-wr{transform:translateY(-100%)}}',
+
+    /* 5 : méga-menus, colonnes en léger décalé, 150 ms avant fermeture */
+    '@media (min-width:992px){.nav_dropdown_list{transition-delay:150ms}.nav_dropdown:hover .nav_dropdown_list{transition-delay:0s}' +
+      '.nav_dropdown:hover .nav_dropdown_list_container>*{animation:kMonte var(--k-base) var(--k-ease) both}' +
+      '.nav_dropdown:hover .nav_dropdown_list_container>*:nth-child(2){animation-delay:40ms}' +
+      '.nav_dropdown:hover .nav_dropdown_list_container>*:nth-child(3){animation-delay:80ms}' +
+      '.nav_dropdown:hover .nav_dropdown_list_container>*:nth-child(4){animation-delay:120ms}}',
+
+    /* 6 : lien du menu souligné au survol, et sur la page en cours */
+    '@media (min-width:992px){a.nav_link,.nav_link.is-dropdown-toggle>div:first-child{position:relative}' +
+      'a.nav_link::after,.nav_link.is-dropdown-toggle>div:first-child::after{content:"";position:absolute;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform var(--k-base) var(--k-ease);pointer-events:none}' +
+      'a.nav_link::after{left:8px;right:8px;bottom:6px}' +
+      '.nav_link.is-dropdown-toggle>div:first-child::after{left:0;right:0;bottom:-2px}' +
+      'a.nav_link:hover::after,a.nav_link.w--current::after,.nav_dropdown:hover .nav_link.is-dropdown-toggle>div:first-child::after,.nav_link.k-actif>div:first-child::after{transform:scaleX(1)}}',
+
+    /* 7 : bascule « Demander un devis » / « Mon devis » et compteur */
+    '.devis-btn-number{display:inline-block}',
+    '.k-pop{animation:kPop 420ms var(--k-ease)}',
+    '.k-bascule>a{animation:kFondu var(--k-base) var(--k-ease)}',
+
+    /* 8 : menu mobile, liens en cascade */
+    '@media (max-width:767px){.nav_content .is-nav-links>:not(.navbar_mobile-open),.nav_content .nav_mobile-contact{opacity:0;transform:translateY(12px);transition:opacity var(--k-base) var(--k-ease),transform var(--k-base) var(--k-ease)}' +
+      '.nav_content.is-open .is-nav-links>:not(.navbar_mobile-open),.nav_content.is-open .nav_mobile-contact{opacity:1;transform:none;transition-delay:calc(120ms + var(--k-i,0) * 40ms)}}',
+
+    /* 9 : panneau de recherche */
+    '.recherche-panneau_boite{animation:kDescend var(--k-base) var(--k-ease)}',
+    '.recherche-panneau_fond{animation:kFondu var(--k-base) var(--k-ease)}',
+
+    /* 11 : la vidéo du hero se détache au scroll (ordinateur) */
+    '@media (min-width:992px){.home_hero .home_hero_video-wrapper{overflow:hidden;transform-origin:50% 0;will-change:transform}}',
+
+    /* 12 : logos qui défilent (ordinateur ; le mobile défile déjà) */
+    '@keyframes kDefile{to{transform:translateX(-100%)}}',
+    '@media (min-width:768px){.logo-marquee{display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);cursor:pointer}' +
+      '.logo-marquee>.logo-baner_collec{flex:0 0 auto;min-width:100%;box-sizing:border-box;padding-right:3rem;animation:kDefile 45s linear infinite}' +
+      '.logo-marquee>.logo-baner_collec.is-hide-desktop{display:block!important}' +
+      '.logo-marquee:hover>.logo-baner_collec,.logo-marquee:focus-within>.logo-baner_collec{animation-play-state:paused}}',
+    '@media (prefers-reduced-motion:reduce){.logo-marquee>.logo-baner_collec{animation:none!important}.logo-marquee>.logo-baner_collec.is-hide-desktop{display:none!important}}',
+
+    /* 13 : zoom lent des photos de hero */
+    '@keyframes kBurns{from{transform:scale(1.06)}to{transform:none}}',
+    '.k-burns{animation:kBurns 14s var(--k-ease) both}',
+
+    /* 14 : section repérée après un clic sur une ancre */
+    '@keyframes kRepere{0%{text-decoration-color:rgba(148,197,95,0)}20%,65%{text-decoration-color:' + CFG.vert + '}100%{text-decoration-color:rgba(148,197,95,0)}}',
+    '.k-repere{text-decoration-line:underline;text-decoration-thickness:.32em;text-underline-offset:-.2em;text-decoration-skip-ink:none;animation:kRepere 1.8s var(--k-ease) forwards}',
+
+    /* 20 : étapes, le trait se remplit au scroll */
+    '.k-etape{position:relative}',
+    '.k-etape::before{content:"";position:absolute;left:0;right:0;top:-2px;height:2px;background:var(--k-encre);transform:scaleX(var(--k-fill,0));transform-origin:left;pointer-events:none}',
+
+    /* 30 : FAQ, le « + » devient « × », la réponse arrive juste après l'ouverture */
     '.faq_icon_bar-vert,.faq_icon_bar-horiz{transition:transform var(--k-base) var(--k-ease),opacity var(--k-base) var(--k-ease)!important}',
     '.faq_dropdown.is-open .faq_icon_bar-vert{opacity:1!important;transform:rotate(45deg)}',
     '.faq_dropdown.is-open .faq_icon_bar-horiz{transform:rotate(45deg)}',
-    // FAQ : la réponse apparaît 80 ms après le début de l'ouverture
-    '.faq_dropdown .faq_list>*{transition:opacity var(--k-base) var(--k-ease) 80ms}',
-    '.faq_dropdown:not(.is-open) .faq_list>*{opacity:0;transition-delay:0s}',
-    // impression : tout visible
-    '@media print{[data-k-pending]{opacity:1!important;visibility:visible!important;transform:none!important}}'
+    '.faq_dropdown .faq_list>*,.tabs-component_dropdown .tabs-component_list>*{transition:opacity var(--k-base) var(--k-ease) 80ms}',
+    '.faq_dropdown:not(.is-open) .faq_list>*,.tabs-component_dropdown:not(.is-open) .tabs-component_list>*{opacity:0;transition-delay:0s}',
+
+    /* 33 : trait qui glisse sur l'élément ouvert des accordéons à image */
+    '.k-trait-hote{position:relative}',
+    '.k-trait{position:absolute;left:-16px;width:2px;background:var(--k-encre);border-radius:2px;opacity:0;transition:top var(--k-base) var(--k-ease),height var(--k-base) var(--k-ease),opacity var(--k-base) var(--k-ease);pointer-events:none}',
+    '@media (max-width:767px){.k-trait{left:-10px}}',
+
+    /* 34 : volets « Mon devis » et demande de devis, depuis la droite */
+    '@keyframes kVolet{from{transform:translateX(100%)}}',
+    '.modal_van-compatible .modal-compat_carte.is-devis{animation:kVolet 380ms var(--k-ease)}',
+    '.modal_van-compatible:has(.modal-compat_carte.is-devis) .modal-compat_overlay{animation:kFondu var(--k-base) var(--k-ease)}',
+    '.k-volet-sort .modal-compat_carte.is-devis{transform:translateX(100%);transition:transform 260ms cubic-bezier(.5,0,.75,0)}',
+    '.k-volet-sort .modal-compat_overlay{opacity:0;transition:opacity 260ms ease}',
+    '@media (prefers-reduced-motion:reduce){.modal_van-compatible .modal-compat_carte.is-devis,.modal_van-compatible .modal-compat_overlay{animation:none}}',
+
+    /* 36 : toast, entrée, coche tracée et barre de 3 s */
+    '@keyframes kToast{from{opacity:0;transform:translateX(24px)}}',
+    '@keyframes kTrace{from{stroke-dashoffset:24}}',
+    '@keyframes kBarre{to{transform:scaleX(0)}}',
+    '.devis-toast{animation:kToast var(--k-base) var(--k-ease);overflow:hidden}',
+    '.devis-toast_icone path{stroke-dasharray:24;animation:kTrace 500ms var(--k-ease) 150ms both}',
+    '.devis-toast::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#1f7a4d;transform-origin:left;animation:kBarre 3s linear forwards}',
+
+    /* 35, 38, 39 : bouton d'ajout, ligne ajoutée, retrait et « Annuler » */
+    '.k-ajoute{background-color:#1f7a4d!important;border-color:#1f7a4d!important;color:#fff!important}',
+    '@keyframes kNouvelle{from{background-color:rgba(148,197,95,.22)}}',
+    '.k-nouvelle{animation:kNouvelle 1.6s var(--k-ease)}',
+    '.k-annuler{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:8px;background:#f5f5f4;font-size:14px;line-height:1.4;animation:kMonte var(--k-base) var(--k-ease)}',
+    '.k-annuler button{flex:none;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:4px 0;cursor:pointer;color:inherit;min-height:44px}',
+
+    /* 40 : encart du montage en atelier, teinté une fois coché */
+    '.fiche-kit_case-montage{transition:background-color var(--k-base) var(--k-ease),border-color var(--k-base) var(--k-ease)}',
+    '.fiche-kit_case-montage[aria-pressed="true"]{background-color:#f3f1ea}',
+
+    /* 41 : envoi de la demande, chargement dans le bouton puis coche tracée */
+    '.k-envoi{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2718%27 height=%2718%27 viewBox=%270 0 18 18%27%3E%3Ccircle cx=%279%27 cy=%279%27 r=%277%27 fill=%27none%27 stroke=%27%23fff%27 stroke-opacity=%27.35%27 stroke-width=%272%27/%3E%3Cpath d=%27M9 2a7 7 0 0 1 7 7%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3CanimateTransform attributeName=%27transform%27 type=%27rotate%27 from=%270 9 9%27 to=%27360 9 9%27 dur=%27.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 16px center!important;padding-right:44px!important}',
+    '.k-coche{display:block;width:44px;height:44px;margin:0 auto 12px}',
+    '.k-coche circle{stroke-dasharray:126;animation:kTraceC 600ms var(--k-ease) both}',
+    '.k-coche path{stroke-dasharray:24;animation:kTrace 400ms var(--k-ease) 450ms both}',
+    '@keyframes kTraceC{from{stroke-dashoffset:126}}',
+
+    /* 45 : pastilles de tissu et nom du coloris */
+    '.k3f-pastille .k3f-ech{transition:transform var(--k-base) var(--k-ease),box-shadow var(--k-base) var(--k-ease)}',
+    '.k3f-pastille[aria-checked="true"] .k3f-ech{transform:scale(1.08);box-shadow:0 0 0 2px #fff,0 0 0 3px var(--k-encre)}',
+    '.k-fondu{animation:kMonte 260ms var(--k-ease)}',
+
+    /* 44 : fondu de la 3D entre deux finitions */
+    '.k-instantane{position:fixed;pointer-events:none;z-index:50;object-fit:fill;transition:opacity 450ms var(--k-ease)}',
+
+    /* chiffres qui roulent : chasse fixe pendant le roulement */
+    '.k-roule{font-variant-numeric:tabular-nums}',
+
+    '@media print{[data-k-pending]{opacity:1!important;visibility:visible!important;transform:none!important;clip-path:none!important}}'
   ].join('\n');
 
   var style = document.createElement('style');
   style.id = 'kapam-anim-css';
   style.textContent = css;
-  document.head.appendChild(style);
+  (document.head || html).appendChild(style);
 
   /* ---------- outils ---------- */
 
+  function $$(sel, root) { return [].slice.call((root || document).querySelectorAll(sel)); }
   function excluded(el) { return !!el.closest(CFG.exclude); }
   function rendered(el) { return el.getClientRects().length > 0; }
   function inView(el) { return el.getBoundingClientRect().top < window.innerHeight * CFG.triggerAt; }
   function isMobile() { return window.innerWidth < 768; }
-  // Élément pris dans un rail horizontal (carrousel, liste qui défile de côté) :
-  // il n'arrive à l'écran que si on fait glisser le rail, donc on ne l'anime pas seul.
+  function mq(min) { return window.innerWidth >= min; }
+  function dist() { return isMobile() ? CFG.distance.mobile : CFG.distance.desktop; }
   function inRail(el) {
     var p = el.parentElement;
     while (p && p !== document.body) {
@@ -133,144 +235,759 @@
     }
     return false;
   }
-  function dist() { return isMobile() ? CFG.distance.mobile : CFG.distance.desktop; }
+  function shown(el) {
+    if (!el || !el.isConnected) return false;
+    var cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && rendered(el);
+  }
+  function safe(name, fn) {
+    try { fn(); } catch (e) { if (window.console) console.warn('[KapamAnim] ' + name + ' :', e); }
+  }
+  function flash(el, cls, ms) {
+    if (!el) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    setTimeout(function () { el.classList.remove(cls); }, ms || 1000);
+  }
+
+  /* Nombres affichés en français (« 2 167,45 € », « 1 926 », « + 1 850 € ») */
+  var NUM = /(\d{1,3}(?:[\s  .]\d{3})+|\d+)(,\d+)?/;
+  function lireNombre(txt) {
+    var m = (txt || '').match(NUM);
+    if (!m) return null;
+    var sep = (m[1].match(/\d([\s  .])\d/) || [])[1] || ' ';
+    return {
+      avant: txt.slice(0, m.index), apres: txt.slice(m.index + m[0].length),
+      valeur: parseFloat(m[1].replace(/\D/g, '') + (m[2] ? '.' + m[2].slice(1) : '')),
+      decimales: m[2] ? m[2].length - 1 : 0, sep: sep
+    };
+  }
+  function ecrireNombre(n, modele) {
+    var s = n.toFixed(modele.decimales).split('.');
+    var ent = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, modele.sep);
+    return modele.avant + ent + (s[1] ? ',' + s[1] : '') + modele.apres;
+  }
+
+  /* 38, 44, 48 : un montant qui change roule de l'ancien au nouveau, sans agrandissement */
+  var rouleurs = new WeakMap();
+  function rouleur(el) {
+    if (!el || rouleurs.has(el)) return;
+    var etat = { texte: el.textContent, nous: false, tw: null };
+    rouleurs.set(el, etat);
+    new MutationObserver(function () {
+      if (etat.nous) return;
+      var nouveau = el.textContent;
+      if (nouveau === etat.texte) return;
+      var a = lireNombre(etat.texte), b = lireNombre(nouveau);
+      etat.texte = nouveau;
+      if (!a || !b || a.valeur === b.valeur || reduce || !window.gsap || !shown(el)) return;
+      if (etat.tw) etat.tw.kill();
+      var o = { v: a.valeur };
+      el.classList.add('k-roule');
+      etat.tw = window.gsap.to(o, {
+        v: b.valeur, duration: 0.6, ease: 'power2.out',
+        onUpdate: function () { etat.nous = true; el.textContent = ecrireNombre(o.v, b); etat.nous = false; },
+        onComplete: function () { etat.nous = true; el.textContent = nouveau; etat.nous = false; el.classList.remove('k-roule'); }
+      });
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* ---------- révélations au scroll (une seule fois) ---------- */
+
+  var pending = [];
+  var io = null;
+  function track(el, play, show) {
+    el.setAttribute('data-k-pending', '');
+    pending.push({ el: el, play: play, show: show });
+    if (io) io.observe(el);
+  }
+  function done(el) {
+    el.removeAttribute('data-k-pending');
+    pending = pending.filter(function (p) { return p.el !== el; });
+  }
+  api.revealAll = function () {
+    if (io) io.disconnect();
+    pending.slice().forEach(function (p) { try { p.show(); } catch (e) {} });
+    html.classList.remove('k-intro');
+  };
+
+  /* ================= démarrage ================= */
 
   function start() {
     var gsap = window.gsap;
+    var motion = !!gsap && !reduce;
+    if (gsap && window.SplitText && gsap.registerPlugin) gsap.registerPlugin(window.SplitText);
+    if (gsap && window.ScrollTrigger && gsap.registerPlugin) gsap.registerPlugin(window.ScrollTrigger);
 
-    if (!gsap || reduce || !('IntersectionObserver' in window)) return;
-
-    var pending = [];   // { el, play(), show() }
-    var io = null;
-
-    // Filet de sécurité, posé avant de cacher quoi que ce soit : tout montrer d'un coup
-    // (en cas d'erreur, pour une capture ou depuis la console : KapamAnim.revealAll()).
-    api.revealAll = function () {
-      if (io) io.disconnect();
-      pending.slice().forEach(function (p) { p.show(); });
-    };
-
-    function track(el, play, show) {
-      el.setAttribute('data-k-pending', '');
-      pending.push({ el: el, play: play, show: show });
-    }
-    function done(el) {
-      el.removeAttribute('data-k-pending');
-      pending = pending.filter(function (p) { return p.el !== el; });
-    }
-
-    /* ---------- 15 : titres de section ---------- */
-
-    var titles = [].slice.call(document.querySelectorAll(CFG.titles)).filter(function (el) {
-      return !excluded(el) && rendered(el) && !inView(el) && !el.closest(CFG.cards) && !inRail(el);
-    });
-
-    var hasSplit = !!window.SplitText;
-    if (hasSplit && gsap.registerPlugin) gsap.registerPlugin(window.SplitText);
-
-    titles.forEach(function (el) {
-      if (hasSplit) {
-        // Découpe en lignes masquées, refaite au redimensionnement tant que le titre
-        // n'est pas révélé. Une fois révélé, on ne le cache plus jamais.
-        var tween = null;
-        window.SplitText.create(el, {
-          type: 'lines',
-          mask: 'lines',
-          autoSplit: true,
-          onSplit: function (self) {
-            if (el.getAttribute('data-k-revealed')) return;
-            tween = gsap.from(self.lines, {
-              yPercent: 100,
-              duration: CFG.slow,
-              ease: CFG.ease,
-              stagger: CFG.stagger,
-              paused: true,
-              onComplete: function () { done(el); }
-            });
-            return tween;
-          }
+    if (motion && 'IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          io.unobserve(entry.target);
+          var p = pending.filter(function (x) { return x.el === entry.target; })[0];
+          if (p) p.play();
         });
-        track(el,
-          function () { el.setAttribute('data-k-revealed', '1'); if (tween) tween.play(); },
-          function () { el.setAttribute('data-k-revealed', '1'); if (tween) tween.progress(1); done(el); });
-      } else {
-        gsap.set(el, { autoAlpha: 0, y: dist() });
-        var show = function () {
-          gsap.set(el, { clearProps: 'opacity,visibility,transform' });
-          done(el);
-        };
-        track(el,
-          function () {
-            gsap.to(el, { autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease, onComplete: show });
-          },
-          show);
+      }, { rootMargin: '0px 0px -' + Math.round((1 - CFG.triggerAt) * 100) + '% 0px' });
+    }
+
+    // Fonctions communes à toutes les pages (« Mon devis » existe aussi sur le configurateur)
+    safe('mon devis', function () { monDevis(gsap, motion); });
+
+    if (isConfig) {
+      safe('configurateur', function () { configurateur(gsap, motion); });
+      return;
+    }
+
+    safe('accordéons', function () { accordeons(gsap, motion); });
+    safe('en-tête', function () { entete(motion); });
+    safe('logos', logos);
+    safe('ancres', ancres);
+    safe('fiche kit', function () { ficheKit(gsap, motion); });
+
+    if (!motion) { html.classList.remove('k-intro'); return; }
+
+    safe('hero', function () { hero(gsap); });
+    safe('zoom des héros', zoomHeros);
+    safe('titres', function () { titres(gsap); });
+    safe('cartes', function () { cartes(gsap); });
+    safe('images', function () { images(gsap); });
+    safe('citation', function () { citation(gsap); });
+    safe('étapes', function () { etapes(gsap); });
+    safe('icônes', function () { icones(gsap); });
+  }
+
+  /* ---------- 10, 11 : hero de l'accueil ---------- */
+
+  function hero(gsap) {
+    var h = document.querySelector('.home_hero');
+    var force = window.KAPAM_ANIM_INTRO === true;
+    var dejaPeint = false;
+    try { dejaPeint = performance.getEntriesByName('first-contentful-paint').length > 0; } catch (e) {}
+    if (h && (html.classList.contains('k-intro') || force) && !(dejaPeint && !html.classList.contains('k-intro') && !force)) {
+      var titre = h.querySelector('h1');
+      var suite = ['.text-size-16', '.button-group', '.is-home-hero-star'].map(function (s) { return h.querySelector(s); }).filter(Boolean);
+      if (titre && window.SplitText) {
+        var sp = window.SplitText.create(titre, { type: 'lines', mask: 'lines' });
+        gsap.set(sp.lines, { yPercent: 100 });
+        gsap.to(sp.lines, { yPercent: 0, duration: 0.9, ease: CFG.ease, stagger: 0.08, onComplete: function () { sp.revert(); } });
+      } else if (titre) {
+        gsap.from(titre, { autoAlpha: 0, y: 16, duration: CFG.slow, ease: CFG.ease });
+      }
+      suite.forEach(function (el, i) {
+        gsap.from(el, { autoAlpha: 0, y: 12, duration: 0.7, ease: CFG.ease, delay: 0.15 + i * 0.1, clearProps: 'opacity,visibility,transform' });
+      });
+    }
+    html.classList.remove('k-intro');
+
+    // 11 : la vidéo se réduit et s'arrondit en quittant le hero (ordinateur seulement)
+    var w = h && h.querySelector('.home_hero_video-wrapper');
+    if (w && window.ScrollTrigger && gsap.matchMedia) {
+      gsap.matchMedia().add('(min-width: 992px)', function () {
+        gsap.to(w, {
+          scale: 0.94, borderRadius: 24, ease: 'none',
+          scrollTrigger: { trigger: h, start: 'top top', end: 'bottom top', scrub: 0.4 }
+        });
+      });
+    }
+  }
+
+  /* ---------- 13 : zoom très lent des photos de hero ---------- */
+
+  function zoomHeros() {
+    $$('img.home_hero_video, .landing_hero_img, .formule-hero_galerie_img, .boutique_hero_grid-img').forEach(function (img) {
+      if (!rendered(img) || img.getBoundingClientRect().top > window.innerHeight) return;
+      var p = img.parentElement, cs = getComputedStyle(p);
+      if (cs.overflow === 'visible') {
+        p.style.overflow = 'hidden';
+        if (cs.borderRadius === '0px') p.style.borderRadius = getComputedStyle(img).borderRadius;
+      }
+      img.classList.add('k-burns');
+    });
+  }
+
+  /* ---------- 15 : titres de section, ligne par ligne ---------- */
+
+  function lignes(gsap, el) {
+    var tween = null;
+    window.SplitText.create(el, {
+      type: 'lines', mask: 'lines', autoSplit: true,
+      onSplit: function (self) {
+        if (el.getAttribute('data-k-revealed')) return;
+        tween = gsap.from(self.lines, {
+          yPercent: 100, duration: CFG.slow, ease: CFG.ease, stagger: CFG.stagger, paused: true,
+          onComplete: function () { done(el); }
+        });
+        return tween;
       }
     });
+    track(el,
+      function () { el.setAttribute('data-k-revealed', '1'); if (tween) tween.play(); },
+      function () { el.setAttribute('data-k-revealed', '1'); if (tween) tween.progress(1); done(el); });
+  }
+  function monte(gsap, el) {
+    gsap.set(el, { autoAlpha: 0, y: dist() });
+    var show = function () { gsap.set(el, { clearProps: 'opacity,visibility,transform' }); done(el); };
+    track(el, function () { gsap.to(el, { autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease, onComplete: show }); }, show);
+  }
 
-    /* ---------- 16 : cartes en cascade, par groupe ---------- */
+  function titres(gsap) {
+    $$(CFG.titles).filter(function (el) {
+      return !excluded(el) && rendered(el) && !inView(el) && !el.closest(CFG.cards) && !inRail(el);
+    }).forEach(function (el) { if (window.SplitText) lignes(gsap, el); else monte(gsap, el); });
+  }
 
+  /* ---------- 19 : citation de l'accueil, ligne par ligne ---------- */
+
+  function citation(gsap) {
+    $$('.home_rea_une_citation').forEach(function (el) {
+      if (excluded(el) || !rendered(el) || inView(el) || inRail(el)) return;
+      if (window.SplitText) lignes(gsap, el); else monte(gsap, el);
+    });
+  }
+
+  /* ---------- 16 : cartes en cascade, par groupe ---------- */
+
+  function cartes(gsap) {
     var groups = new Map();
-    document.querySelectorAll(CFG.cards).forEach(function (card) {
+    $$(CFG.cards).forEach(function (card) {
       if (excluded(card) || !rendered(card)) return;
       var parent = card.parentElement;
       if (!groups.has(parent)) groups.set(parent, []);
       groups.get(parent).push(card);
     });
-
     groups.forEach(function (cards) {
-      // On observe la première carte, pas le parent : certains parents sont en
-      // display: contents, sans boîte, et ne seraient jamais détectés à l'écran.
-      var anchor = cards[0];
-      // Un groupe dont la première carte est déjà à l'écran reste tel quel.
+      var anchor = cards[0];            // parents parfois en display: contents
       if (inView(anchor)) return;
       gsap.set(cards, { autoAlpha: 0, y: dist() });
       var each = cards.length > 1 ? Math.min(CFG.stagger, CFG.staggerMax / (cards.length - 1)) : 0;
-      var show = function () {
-        gsap.set(cards, { clearProps: 'opacity,visibility,transform' });
-        done(anchor);
-      };
-      track(anchor,
-        function () {
-          gsap.to(cards, {
-            autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease,
-            stagger: each, onComplete: show
-          });
-        },
-        show);
+      var show = function () { gsap.set(cards, { clearProps: 'opacity,visibility,transform' }); done(anchor); };
+      track(anchor, function () {
+        gsap.to(cards, { autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease, stagger: each, onComplete: show });
+      }, show);
+    });
+  }
+
+  /* ---------- 17 : images éditoriales révélées par un masque ---------- */
+
+  function images(gsap) {
+    var minW = window.innerWidth * 0.3;
+    $$('.main-wrapper img').forEach(function (img) {
+      if (excluded(img) || !rendered(img) || inView(img) || inRail(img)) return;
+      if (img.closest(CFG.cards) || img.closest('.home_hero, .ctaf_section, .logo-marquee, .tabs-component_page-slot, [class*="hero"]')) return;
+      var r = img.getBoundingClientRect();
+      if (r.width < minW || r.height < 160) return;
+      var rad = getComputedStyle(img).borderRadius, round = rad && rad !== '0px' ? ' round ' + rad : '';
+      var parentClips = getComputedStyle(img.parentElement).overflow !== 'visible';
+      gsap.set(img, { clipPath: 'inset(100% 0% 0% 0%' + round + ')', scale: parentClips ? 1.08 : 1 });
+      var show = function () { gsap.set(img, { clearProps: 'clipPath,transform' }); done(img); };
+      track(img, function () {
+        gsap.to(img, { clipPath: 'inset(0% 0% 0% 0%' + round + ')', scale: 1, duration: 1, ease: CFG.ease, onComplete: show });
+      }, show);
+    });
+  }
+
+  /* ---------- 20 : étapes, le trait se remplit au scroll ---------- */
+
+  function etapes(gsap) {
+    if (!window.ScrollTrigger) return;
+    [['.formule-etapes_grille', '.formule-etapes_carte'], ['.fiche-kit_devis-grid', '.fiche-kit_devis_item']].forEach(function (pair) {
+      $$(pair[0]).forEach(function (grid) {
+        if (excluded(grid) || !rendered(grid)) return;
+        var items = $$(pair[1], grid).filter(rendered);
+        if (!items.length) return;
+        items.forEach(function (it) { it.classList.add('k-etape'); });
+        var n = items.length;
+        window.ScrollTrigger.create({
+          trigger: grid, start: 'top 85%', end: 'bottom 55%', scrub: 0.5,
+          onUpdate: function (self) {
+            items.forEach(function (it, i) {
+              it.style.setProperty('--k-fill', Math.max(0, Math.min(1, self.progress * n - i)).toFixed(3));
+            });
+          }
+        });
+      });
+    });
+  }
+
+  /* ---------- 21 : icônes des engagements qui se tracent ---------- */
+
+  var svgCache = {};
+  function icones(gsap) {
+    $$('.slider-argument_icon, .fiche-kit_argument-item img').forEach(function (img) {
+      if (excluded(img) || !rendered(img) || inView(img) || !/\.svg(\?|$)/i.test(img.currentSrc || img.src)) return;
+      var src = img.currentSrc || img.src;
+      var p = svgCache[src] || (svgCache[src] = fetch(src).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }));
+      p.then(function (txt) {
+        if (!txt || !img.isConnected || inView(img)) return;
+        var doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
+        var svg = doc.documentElement;
+        if (!svg || svg.nodeName.toLowerCase() !== 'svg') return;
+        $$('script, foreignObject', svg).forEach(function (n) { n.remove(); });
+        $$('*', svg).concat([svg]).forEach(function (n) {
+          [].slice.call(n.attributes).forEach(function (a) { if (/^on/i.test(a.name) || /javascript:/i.test(a.value)) n.removeAttribute(a.name); });
+        });
+        var r = img.getBoundingClientRect();
+        svg.setAttribute('width', Math.round(r.width));
+        svg.setAttribute('height', Math.round(r.height));
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('class', img.className);
+        svg = document.importNode(svg, true);
+        img.replaceWith(svg);
+        var formes = $$('path, circle, rect, line, polyline, polygon, ellipse', svg);
+        formes.forEach(function (f) {
+          var couleur = getComputedStyle(f).fill;
+          if (!couleur || couleur === 'none') couleur = getComputedStyle(f).stroke || CFG.encre;
+          var L = f.getTotalLength ? f.getTotalLength() : 100;
+          f.setAttribute('stroke', couleur === 'none' ? CFG.encre : couleur);
+          f.style.strokeWidth = '0.8';
+          f.style.strokeDasharray = L;
+          f.style.strokeDashoffset = L;
+          f.style.fillOpacity = '0';
+        });
+        var show = function () { formes.forEach(function (f) { f.style.strokeDashoffset = 0; f.style.fillOpacity = 1; f.style.strokeOpacity = 0; }); done(svg); };
+        track(svg, function () {
+          gsap.timeline({ onComplete: show })
+            .to(formes, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut', stagger: 0.05 })
+            .to(formes, { fillOpacity: 1, duration: 0.35, ease: 'power1.out' }, '-=0.25')
+            .to(formes, { strokeOpacity: 0, duration: 0.2 }, '-=0.15');
+        }, show);
+      });
+    });
+  }
+
+  /* ---------- 4, 6, 7, 8 : en-tête ---------- */
+
+  function entete(motion) {
+    var hw = document.querySelector('.header-wr');
+    var ban = document.querySelector('.header_baner');
+    if (hw && ban) html.style.setProperty('--k-bandeau', ban.getBoundingClientRect().height + 'px');
+
+    // 6 : le menu déroulant de la page en cours est souligné
+    $$('.nav_dropdown').forEach(function (dd) {
+      if (dd.querySelector('.nav_dropdown_list a.w--current')) {
+        var t = dd.querySelector('.nav_link.is-dropdown-toggle');
+        if (t) t.classList.add('k-actif');
+      }
     });
 
-    /* ---------- 3 : déclenchement unique ---------- */
+    // 8 : rang de chaque lien du menu mobile, pour la cascade
+    $$('.nav_content .is-nav-links > :not(.navbar_mobile-open)').forEach(function (el, i) { el.style.setProperty('--k-i', i); });
+    var mc = document.querySelector('.nav_content .nav_mobile-contact');
+    if (mc) mc.style.setProperty('--k-i', 8);
 
-    io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        io.unobserve(entry.target);
-        var p = pending.filter(function (x) { return x.el === entry.target; })[0];
-        if (p) p.play();
-      });
-    }, { rootMargin: '0px 0px -' + Math.round((1 - CFG.triggerAt) * 100) + '% 0px' });
+    // 7 : bascule du bouton et compteur qui grossit un instant
+    var rempli = html.classList.contains('devis-rempli');
+    new MutationObserver(function () {
+      var r = html.classList.contains('devis-rempli');
+      if (r !== rempli) { rempli = r; $$('.nav_devis-btn-wr').forEach(function (w) { flash(w, 'k-bascule', 400); }); }
+    }).observe(html, { attributes: true, attributeFilter: ['class'] });
+    $$('.devis-btn-number').forEach(function (n) {
+      var avant = n.textContent;
+      new MutationObserver(function () {
+        var t = n.textContent;
+        if (t === avant) return;
+        var plus = parseInt(t, 10) > parseInt(avant, 10);
+        avant = t;
+        if (plus && motion) flash(n, 'k-pop', 450);
+      }).observe(n, { childList: true, characterData: true, subtree: true });
+    });
 
-    pending.forEach(function (p) { io.observe(p.el); });
+    // 4 : l'en-tête se replie (bandeau) puis se cache en descendant, revient en remontant
+    if (!hw || !motion) return;
+    var dernier = window.scrollY, attente = false;
+    function ouvert() {
+      if (document.querySelector('.nav_dropdown:hover')) return true;
+      var rp = document.querySelector('.recherche-panneau');
+      if (rp && shown(rp)) return true;
+      return hw.contains(document.activeElement) && document.activeElement !== document.body;
+    }
+    function maj() {
+      attente = false;
+      if (!mq(768)) { html.classList.remove('k-entete-cache', 'k-entete-replie'); return; }
+      var y = window.scrollY, d = y - dernier;
+      if (Math.abs(d) < 4 && y > 80) return;
+      html.classList.toggle('k-entete-replie', y > 80);
+      if (d > 0 && y > 400 && !ouvert()) html.classList.add('k-entete-cache');
+      else if (d < 0 || y <= 400) html.classList.remove('k-entete-cache');
+      dernier = y;
+    }
+    window.addEventListener('scroll', function () { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
+    hw.addEventListener('mouseenter', function () { html.classList.remove('k-entete-cache'); });
   }
+
+  /* ---------- 12 : logos qui défilent, liés à la compatibilité ---------- */
+
+  function logos() {
+    $$('.logo-marquee').forEach(function (m) {
+      if (m.hasAttribute('data-k-lien')) return;
+      m.setAttribute('data-k-lien', '');
+      m.setAttribute('role', 'link');
+      m.setAttribute('tabindex', '0');
+      m.setAttribute('aria-label', 'Voir les véhicules compatibles');
+      var aller = function () { location.href = '/compatibilite'; };
+      m.addEventListener('click', aller);
+      m.addEventListener('keydown', function (e) { if (e.key === 'Enter') aller(); });
+    });
+  }
+
+  /* ---------- 14 : ancres, défilement doux et section repérée ---------- */
+
+  function ancres() {
+    window.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+      var id = a.getAttribute('href').slice(1);
+      if (!id || !a.closest('.main-wrapper')) return;
+      var cible = document.getElementById(decodeURIComponent(id));
+      if (!cible) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var hw = document.querySelector('.header-wr');
+      var haut = hw ? Math.max(0, Math.min(hw.getBoundingClientRect().bottom, 96)) : 0;
+      var y = cible.getBoundingClientRect().top + window.scrollY - haut - 24;
+      html.classList.remove('k-entete-cache');
+      window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+      var titre = cible.matches('h1, h2, h3') ? cible : cible.querySelector('h2, h3');
+      if (!titre) return;
+      var dernierY = -1, stable = 0, t0 = Date.now();
+      (function attendre() {
+        if (Math.abs(window.scrollY - dernierY) < 1) stable++; else stable = 0;
+        dernierY = window.scrollY;
+        if (stable < 6 && Date.now() - t0 < 2000) return requestAnimationFrame(attendre);
+        flash(titre, 'k-repere', 1900);
+      })();
+    }, true);
+  }
+
+  /* ---------- 30 à 33 : FAQ et accordéons à image ---------- */
+
+  function accordeons(gsap, motion) {
+    var interne = false;
+
+    // 31 : une seule question ouverte par liste, et la question cliquée ne bouge pas
+    document.addEventListener('click', function (e) {
+      if (interne) return;
+      var t = e.target.closest && e.target.closest('.faq_toggle');
+      if (!t) return;
+      var dd = t.closest('.faq_dropdown');
+      setTimeout(function () {
+        if (!dd || !dd.classList.contains('is-open')) return;
+        var groupe = dd.closest('.faq_accordion') || (dd.parentElement && dd.parentElement.parentElement) || document;
+        var autres = $$('.faq_dropdown.is-open', groupe).filter(function (x) { return x !== dd; });
+        if (!autres.length) return;
+        var y0 = t.getBoundingClientRect().top, debut = performance.now();
+        interne = true;
+        autres.forEach(function (x) { var tg = x.querySelector('.faq_toggle'); if (tg) tg.click(); });
+        interne = false;
+        (function tenir() {
+          var dy = t.getBoundingClientRect().top - y0;
+          if (Math.abs(dy) > 0.5) window.scrollBy(0, dy);
+          if (performance.now() - debut < 450) requestAnimationFrame(tenir);
+        })();
+      }, 0);
+    });
+
+    // 32, 33 : trait qui glisse sur l'élément ouvert, image qui respire au changement
+    $$('.tabs-component_page-slot').forEach(function (slot) {
+      var trait = document.createElement('span');
+      trait.className = 'k-trait';
+      trait.setAttribute('aria-hidden', 'true');
+      slot.classList.add('k-trait-hote');
+      slot.appendChild(trait);
+      var bloc = slot.parentElement, img = bloc && bloc.querySelector('.tabs-component_img');
+      var actif = null;
+      function placer() {
+        var o = slot.querySelector('.tabs-component_dropdown.is-open');
+        if (!o) { trait.style.opacity = '0'; return; }
+        trait.style.top = o.offsetTop + 'px';
+        trait.style.height = o.offsetHeight + 'px';
+        trait.style.opacity = '1';
+        if (o !== actif && actif !== null && img && motion) {
+          gsap.fromTo(img, { scale: 1.04, opacity: 0.75 }, { scale: 1, opacity: 1, duration: 0.7, ease: CFG.ease, clearProps: 'transform,opacity' });
+        }
+        actif = o;
+      }
+      $$('.tabs-component_dropdown', slot).forEach(function (d) {
+        new MutationObserver(function () { placer(); }).observe(d, { attributes: true, attributeFilter: ['class'] });
+      });
+      if (window.ResizeObserver) new ResizeObserver(placer).observe(slot);
+      placer();
+      if (actif === null) actif = false;
+    });
+  }
+
+  /* ---------- 34 à 42 : « Mon devis » ---------- */
+
+  function monDevis(gsap, motion) {
+    var MD = window.kapamMonDevis;
+
+    // 34 : fermeture animée des deux volets (« Mon devis » et demande de devis)
+    var passe = false;
+    function volet(el) { var m = el && el.closest('.modal_van-compatible'); return m && m.querySelector('.modal-compat_carte.is-devis') ? m : null; }
+    function fermerAnime(m, suite) {
+      if (!motion) { suite(); return; }
+      m.classList.add('k-volet-sort');
+      setTimeout(function () { suite(); m.classList.remove('k-volet-sort'); }, 270);
+    }
+    window.addEventListener('click', function (e) {
+      if (passe) return;
+      var f = e.target.closest && e.target.closest('[data-modal-fermer]');
+      var m = f && volet(f);
+      if (!m) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      fermerAnime(m, function () { passe = true; f.click(); passe = false; });
+    }, true);
+    window.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || passe) return;
+      var m = $$('.modal_van-compatible').filter(function (x) { return shown(x) && x.querySelector('.modal-compat_carte.is-devis'); })[0];
+      if (!m) return;
+      var f = m.querySelector('[data-modal-fermer]');
+      if (!f) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      fermerAnime(m, function () { passe = true; f.click(); passe = false; });
+    }, true);
+
+    // 38 : montants qui roulent (sous-total du volet, prix des fiches, total du configurateur)
+    $$('[data-champ="total"], .fiche-kit_prix_montant, [data-barre="total"]').forEach(rouleur);
+
+    // 42 : la modale du premier ajout part du bouton cliqué
+    var dernierClic = null;
+    window.addEventListener('pointerdown', function (e) { dernierClic = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+    $$('.devis-onboarding').forEach(function (ob) {
+      var vu = shown(ob);
+      new MutationObserver(function () {
+        var v = shown(ob);
+        if (v && !vu && motion) {
+          var r = ob.getBoundingClientRect();
+          var o = dernierClic && Date.now() - dernierClic.t < 3000 ? (dernierClic.x - r.left) + 'px ' + (dernierClic.y - r.top) + 'px' : '50% 50%';
+          gsap.fromTo(ob, { scale: 0.6, autoAlpha: 0, transformOrigin: o }, { scale: 1, autoAlpha: 1, duration: 0.35, ease: CFG.ease, clearProps: 'transform,opacity,visibility,transformOrigin' });
+        }
+        vu = v;
+      }).observe(ob, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    });
+
+    // 41 : envoi d'une demande, chargement dans le bouton puis coche tracée sur le message de réception
+    window.addEventListener('submit', function (e) {
+      var form = e.target;
+      if (!form || !form.closest || !form.closest('.devis-drawer_form-block, .devis_overlay, .devis_boite')) return;
+      var b = form.querySelector('[type="submit"]');
+      if (!b) return;
+      b.classList.add('k-envoi');
+      var bloc = form.closest('.w-form') || form.parentElement;
+      var fin = bloc && bloc.querySelector('.w-form-done'), rate = bloc && bloc.querySelector('.w-form-fail');
+      var t0 = Date.now();
+      (function guetter() {
+        if (fin && shown(fin)) { b.classList.remove('k-envoi'); coche(fin); return; }
+        if ((rate && shown(rate)) || Date.now() - t0 > 20000) { b.classList.remove('k-envoi'); return; }
+        setTimeout(guetter, 150);
+      })();
+    }, true);
+    function coche(fin) {
+      if (fin.querySelector('.k-coche')) return;
+      fin.insertAdjacentHTML('afterbegin', '<svg class="k-coche" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="#1f7a4d" stroke-width="2"/><path d="M14 22.5l5.5 5.5L30 17" fill="none" stroke="#1f7a4d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    }
+    api._coche = coche;
+
+    // 40 : rien à faire en JS, la teinte suit aria-pressed (CSS)
+
+    if (!MD || !MD.abonner || !MD.lignes) return;
+
+    // 35 : le bouton d'ajout confirme « ✓ Ajouté à votre devis » pendant 2 s
+    var boutonClic = null;
+    window.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('input[type="submit"], button, a');
+      if (!b) return;
+      var txt = (b.value || b.textContent || '').trim();
+      if (/^Ajouter à mon devis$/.test(txt)) boutonClic = { el: b, t: Date.now() };
+    }, true);
+    function confirmer(b) {
+      if (b.__kAjoute) return;
+      b.__kAjoute = true;
+      var estInput = b.tagName === 'INPUT';
+      var cible = estInput ? null : (function trouver(n) { var k = [].filter.call(n.children, function (c) { return /Ajouter à mon devis/.test(c.textContent); })[0]; return k ? trouver(k) : n; })(b);
+      var avant = estInput ? b.value : cible.textContent;
+      if (estInput) b.value = '✓ Ajouté à votre devis'; else cible.textContent = '✓ Ajouté à votre devis';
+      b.classList.add('k-ajoute');
+      setTimeout(function () {
+        if (estInput) b.value = avant; else cible.textContent = avant;
+        b.classList.remove('k-ajoute');
+        b.__kAjoute = false;
+      }, 2000);
+    }
+
+    // 38 : la ligne ajoutée est surlignée ; 35 : confirmation sur le bouton
+    function cles() { return MD.lignes().map(function (l) { return l.cle + '|' + (l.quantite || 1); }); }
+    var avant = cles();
+    MD.abonner(function () {
+      var apres = cles();
+      var nouvelles = apres.filter(function (c) { return avant.indexOf(c) < 0; }).map(function (c) { return c.split('|')[0]; });
+      avant = apres;
+      if (!nouvelles.length) return;
+      if (boutonClic && Date.now() - boutonClic.t < 2000) { confirmer(boutonClic.el); boutonClic = null; }
+      requestAnimationFrame(function () {
+        nouvelles.forEach(function (cle) {
+          $$('.devis-recap_liste .devis-recap_ligne').forEach(function (l) {
+            if (l.getAttribute('data-ligne') === cle) flash(l, 'k-nouvelle', 1700);
+          });
+        });
+      });
+    });
+
+    // 39 : retrait d'une ligne, qui se replie, puis « Annuler » pendant 5 s
+    var passeRetrait = false;
+    window.addEventListener('click', function (e) {
+      if (passeRetrait) return;
+      var btn = e.target.closest && e.target.closest('.devis-recap_ligne [data-action="retirer"]');
+      if (!btn) return;
+      var ligne = btn.closest('.devis-recap_ligne');
+      var cle = ligne && ligne.getAttribute('data-ligne');
+      var sauve = MD.lignes().filter(function (l) { return l.cle === cle; })[0];
+      if (!sauve) return;
+      sauve = JSON.parse(JSON.stringify(sauve));
+      e.preventDefault(); e.stopImmediatePropagation();
+      var corps = ligne.closest('.devis-recap_corps');
+      var suite = function () {
+        passeRetrait = true; btn.click(); passeRetrait = false;
+        annuler(corps, sauve);
+      };
+      if (!motion) { suite(); return; }
+      ligne.style.overflow = 'hidden';
+      gsap.to(ligne, { height: 0, opacity: 0, marginTop: 0, marginBottom: 0, paddingTop: 0, paddingBottom: 0, duration: 0.28, ease: 'power2.in', onComplete: suite });
+    }, true);
+    function annuler(corps, ligne) {
+      if (!corps) return;
+      var ancien = corps.querySelector('.k-annuler'); if (ancien) ancien.remove();
+      var bar = document.createElement('div');
+      bar.className = 'k-annuler';
+      bar.setAttribute('role', 'status');
+      var p = document.createElement('span');
+      p.textContent = 'Élément retiré de votre devis.';
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = 'Annuler';
+      bar.appendChild(p); bar.appendChild(b);
+      var liste = corps.querySelector('.devis-recap_liste');
+      corps.insertBefore(bar, liste || corps.firstChild);
+      var minuterie = setTimeout(function () { bar.remove(); }, 5000);
+      b.addEventListener('click', function () { clearTimeout(minuterie); bar.remove(); MD.ajouter(ligne); });
+    }
+  }
+
+  /* ---------- 43 à 45 : fiche kit ---------- */
+
+  function ficheKit(gsap, motion) {
+    var hote = document.querySelector('.k3f-hote');
+    if (!hote) return;
+
+    // 45 : le nom du coloris ou de la finition change en fondu
+    $$('.k3f-choisi').forEach(function (c) {
+      new MutationObserver(function () { if (motion) flash(c, 'k-fondu', 300); }).observe(c, { childList: true, characterData: true, subtree: true });
+    });
+
+    var F = window.kapamFiche3d, T = window.__k3d;
+    var cv = function () { return hote.querySelector('canvas'); };
+
+    // 44 : fondu de la 3D quand on change de finition ou de tissu
+    window.addEventListener('click', function (e) {
+      if (!motion || !T || !T.image) return;
+      var b = e.target.closest && e.target.closest('.k3f-choix, .k3f-pastille');
+      var c = cv();
+      if (!b || !c || b.getAttribute('aria-pressed') === 'true' || !shown(c)) return;
+      var url;
+      try { url = T.image(1); } catch (err) { return; }
+      if (typeof url !== 'string' || url.indexOf('data:') !== 0) return;
+      // L'instantané se pose en position fixe sur la 3D : aucun parent n'est modifié.
+      var r = c.getBoundingClientRect();
+      var im = new Image();
+      im.className = 'k-instantane';
+      im.alt = '';
+      im.src = url;
+      im.style.left = r.left + 'px'; im.style.top = r.top + 'px';
+      im.style.width = r.width + 'px'; im.style.height = r.height + 'px';
+      im.style.borderRadius = getComputedStyle(c).borderRadius;
+      document.body.appendChild(im);
+      setTimeout(function () { im.style.opacity = '0'; }, 120);
+      setTimeout(function () { im.remove(); }, 700);
+    }, true);
+
+    // 43 : un quart de tour lent à l'arrivée, arrêté dès qu'on touche la 3D
+    if (!motion || !F || !F.pret) return;
+    var fini = false, arret = false;
+    ['pointerdown', 'wheel', 'touchstart'].forEach(function (t) {
+      hote.addEventListener(t, function (e) { if (e.isTrusted) arret = true; }, { capture: true, passive: true });
+    });
+    var essais = 0;
+    (function attendre() {
+      if (fini || arret || essais++ > 60) return;
+      var c = cv();
+      if (!F.pret() || !c || !shown(c)) return setTimeout(attendre, 250);
+      var r = c.getBoundingClientRect();
+      var visible = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      if (visible < r.height * 0.6) return setTimeout(attendre, 400);
+      fini = true;
+      setTimeout(function () { if (!arret) quartDeTour(c); }, 700);
+    })();
+    function quartDeTour(c) {
+      var r = c.getBoundingClientRect();
+      var x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+      var opts = function (x) { return { bubbles: true, cancelable: true, clientX: x, clientY: y0, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1 }; };
+      var total = (Math.PI / 2) / 0.008;          // le moteur tourne de 0,008 rad par pixel
+      var o = { d: 0 }, dernier = 0;
+      c.dispatchEvent(new PointerEvent('pointerdown', opts(x0)));
+      var tw = gsap.to(o, {
+        d: total, duration: 2.6, ease: 'sine.inOut',
+        onUpdate: function () {
+          if (arret) { tw.kill(); fin(); return; }
+          var x = x0 - o.d;
+          if (Math.abs(o.d - dernier) >= 0.5) { c.dispatchEvent(new PointerEvent('pointermove', opts(x))); dernier = o.d; }
+        },
+        onComplete: fin
+      });
+      function fin() { var p = opts(x0 - o.d); p.buttons = 0; c.dispatchEvent(new PointerEvent('pointerup', p)); }
+    }
+  }
+
+  /* ---------- 47, 48 : configurateur ---------- */
+
+  function configurateur(gsap, motion) {
+    // 48 : le total de la barre roule (rouleur posé par monDevis), sans agrandissement
+    $$('[data-barre="total"]').forEach(rouleur);
+    if (!motion) return;
+    // 47 : glissement entre étapes, dans le sens du parcours
+    var ordre = function (el) { return parseFloat(el.getAttribute('data-etape')) || 0; };
+    var courant = $$('[data-etape]').filter(function (e) { return !e.classList.contains('masque'); }).map(ordre)[0] || 0;
+    $$('[data-etape]').forEach(function (et) {
+      var masque = et.classList.contains('masque');
+      new MutationObserver(function () {
+        var m = et.classList.contains('masque');
+        if (m === masque) return;
+        masque = m;
+        if (m) return;
+        var n = ordre(et), sens = n >= courant ? 1 : -1;
+        courant = n;
+        gsap.fromTo(et, { autoAlpha: 0, x: 32 * sens }, { autoAlpha: 1, x: 0, duration: 0.4, ease: CFG.ease, clearProps: 'opacity,visibility,transform' });
+      }).observe(et, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
+
+  /* ---------- lancement ---------- */
 
   function boot() {
     try {
+      var go = function () { try { start(); } catch (e) { fail(e); } };
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(function () { try { start(); } catch (e) { fail(e); } });
-      } else {
-        start();
-      }
+        // jamais plus de 1,2 s d'attente des polices
+        var lance = false, once = function () { if (!lance) { lance = true; go(); } };
+        document.fonts.ready.then(once);
+        setTimeout(once, 1200);
+      } else go();
     } catch (e) { fail(e); }
   }
-
   function fail(e) {
     try { api.revealAll(); } catch (_) {}
+    html.classList.remove('k-intro');
     if (window.console) console.warn('[KapamAnim] désactivé :', e);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
