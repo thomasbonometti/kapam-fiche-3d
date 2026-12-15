@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · lot 1 · v0.2.0 (15/12/2026)
+ * Kapam · animations du site · lot 1 · v0.2.1 (15/12/2026)
  *
  * Idées 1, 2, 3, 15, 16 et 30 de la liste « 50 idées d'animations UI/UX » :
  *   1  une courbe et trois durées pour tout le site (150 / 300 / 800 ms)
@@ -28,7 +28,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.2.0';
+  var VERSION = '0.2.1';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -206,16 +206,19 @@
       groups.get(parent).push(card);
     });
 
-    groups.forEach(function (cards, parent) {
+    groups.forEach(function (cards) {
+      // On observe la première carte, pas le parent : certains parents sont en
+      // display: contents, sans boîte, et ne seraient jamais détectés à l'écran.
+      var anchor = cards[0];
       // Un groupe dont la première carte est déjà à l'écran reste tel quel.
-      if (inView(cards[0])) return;
+      if (inView(anchor)) return;
       gsap.set(cards, { autoAlpha: 0, y: dist() });
       var each = cards.length > 1 ? Math.min(CFG.stagger, CFG.staggerMax / (cards.length - 1)) : 0;
       var show = function () {
         gsap.set(cards, { clearProps: 'opacity,visibility,transform' });
-        done(parent);
+        done(anchor);
       };
-      track(parent,
+      track(anchor,
         function () {
           gsap.to(cards, {
             autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease,
