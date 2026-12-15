@@ -1,5 +1,5 @@
 {
- "_lisez_moi": "Modèles 3D de la vue des fiches kit : versions allégées des modèles du configurateur v11 (nœuds d'options retirés, sauf la trappe du caisson D offerte). Longueur L1, Combi T3, Triply pour Travel et Combi seulement.",
+ "_lisez_moi": "Modèles 3D de la vue des fiches kit : versions allégées des modèles du configurateur v11 (nœuds d'options retirés, sauf la trappe du caisson D offerte). Longueur L1, Combi T3, Triply pour Travel et Combi seulement. Dossier rea/ (15/12/2026) : modèles complets du configurateur v11 (avec les nœuds d'options), pour la vue 3D des fiches réalisation, qui montre la configuration de chaque client.",
  "modeles": [
   {
    "id": "travel_l1",
@@ -66,6 +66,48 @@
     "nuit"
    ],
    "finition": "Triply"
+  },
+  {
+   "id": "rea/travel_l1",
+   "titre": "Travel L1",
+   "kit": "Travel",
+   "longueur": "L1",
+   "modes": [
+    "jour",
+    "nuit"
+   ]
+  },
+  {
+   "id": "rea/travel_l1_triply",
+   "titre": "Travel L1 · Triply",
+   "kit": "Travel",
+   "longueur": "L1",
+   "modes": [
+    "jour",
+    "nuit"
+   ],
+   "finition": "Triply"
+  },
+  {
+   "id": "rea/travel_l2",
+   "titre": "Travel L2",
+   "kit": "Travel",
+   "longueur": "L2",
+   "modes": [
+    "jour",
+    "nuit"
+   ]
+  },
+  {
+   "id": "rea/madel_l1",
+   "titre": "Madel L1",
+   "kit": "Madel",
+   "longueur": "L1",
+   "modes": [
+    "jour",
+    "apero",
+    "nuit"
+   ]
   }
  ]
 }

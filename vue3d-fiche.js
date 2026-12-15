@@ -1705,7 +1705,7 @@ function installer(id, meta, gltf){
   });
   Object.keys(AN.pieces || {}).forEach(function(n){ prendre(modele, n, AN.pieces[n]); });
   try { RETOUCHES.joints = jointsRefaits(modele); } catch(e){ console.warn("Joints refaits :", e); }
-  if(!FICHE) try { ajouts25(modele, id); } catch(e){ console.warn("Ajouts du 25/11 :", e); }
+  if(!FICHE || FICHE.ajouts) try { ajouts25(modele, id); } catch(e){ console.warn("Ajouts du 25/11 :", e); }   // fiches réalisation (FICHE.ajouts) : options ajoutées le 25/11 (WC, miroir, toilette sèche…)
   OPTP = Object.keys(P).filter(function(n){ return P[n].cfg.option; });
   OPTP.forEach(function(n){ P[n].mats.forEach(function(m){ matsOption.push(m); }); });
   // zones de matières : une par matière texturée de Willy (pièces d'option comprises)
@@ -2228,7 +2228,7 @@ function grilleRonde(rf, ro, couleur){
 }
 var PX = null, PX_PRET = null, FONDUS = [];
 function chargerPiecesExt(){
-  if(!PX_PRET) PX_PRET = charger("modeles/pieces.json").then(function(r){ return r.json(); }).then(function(j){ PX = j; return j; }).catch(function(){ PX = {}; return {}; });
+  if(!PX_PRET) PX_PRET = charger((FICHE && FICHE.pieces) || "modeles/pieces.json").then(function(r){ return r.json(); }).then(function(j){ PX = j; return j; }).catch(function(){ PX = {}; return {}; });
   return PX_PRET;
 }
 function b64(s, T){ var bin = atob(s), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new T(u.buffer); }
@@ -2297,7 +2297,7 @@ function texSolaire(){
 }
 function ajouts25(modele, id){
   FONDUS = [];
-  var K = META._caisse, O = KIT.options, base = id.replace(/_triply$/, ""), vw = K.type === "vw";
+  var K = META._caisse, O = KIT.options, base = id.replace(/^.*\//, "").replace(/_triply$/, ""), vw = K.type === "vw";   // id avec dossier (rea/travel_l1) : modèles complets des réalisations
   var travel = /^travel/.test(base), madel = /^madel/.test(base), mado = /^mado/.test(base);
   var HC = K.hc || (vw ? 1.30 : 1.387), ZC = (K.zg + K.zd)/2;
   // 3. options dessinées par Willy mais non reliées (photo seule jusqu'ici)

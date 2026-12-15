@@ -1,0 +1,269 @@
+{
+ "_lisez_moi": "Configuration 3D de chaque réalisation client (clé : slug de la fiche). Déduite des photos clients le 15/12/2026, à faire valider par Willy. modele : modèle complet de modeles/rea/ (le suffixe _triply est ajouté par la finition Triply). stratifie : couleur 1 (caissons) ; stratifie2 : couleur 2 (façades), mobilier bicolore ; tissu : housses ; options : libellés exacts du catalogue (options.json).",
+ "realisations": {
+  "le-t7-de-florence-et-bruno": {
+   "kit": "Travel",
+   "modele": "travel_l1",
+   "finition": "Best",
+   "montage": "atelier",
+   "stratifie": "u_113_W06",
+   "stratifie2": "u_H852_W03",
+   "tissu": "t_velours_ecru",
+   "options": [
+    "Banquette en U amovible",
+    "Frigo WAECO NRX50",
+    "Meuble haut 2 placards",
+    "Pack douchette 40L",
+    "Prise USB + Voltmètre"
+   ],
+   "_notes": "Plan de travail sur mesure à couvercles aimantés, sans plaque ni évier : la 3D garde le plan du kit."
+  },
+  "le-t6-de-muriel-et-thierry": {
+   "kit": "Madel",
+   "modele": "madel_l1",
+   "finition": "Best",
+   "montage": "atelier",
+   "stratifie": "u_113_W06",
+   "stratifie2": "u_H852_W03",
+   "tissu": "t_coton_lin",
+   "options": [
+    "Meuble haut 2 placards",
+    "Grand support élastique (crédence)",
+    "Pack douchette 40L",
+    "Tablette cuisine"
+   ],
+   "_notes": ""
+  },
+  "les-deux-trafic-d-orava": {
+   "kit": "Madel",
+   "modele": "madel_l1",
+   "finition": "Best",
+   "stratifie": "u_025_CST",
+   "stratifie2": "u_H852_W03",
+   "tissu": "t_coton_terracotta",
+   "options": [
+    "Frigo WAECO NRX50",
+    "Meuble haut 2 placards",
+    "Pack Éclairage LED",
+    "Plaque induction 1 foyer",
+    "Évier bol rond + bonde",
+    "Robinet contacteur 12v",
+    "Pack douchette 40L"
+   ],
+   "_notes": "Deux vans : la 3D suit celui des photos."
+  },
+  "le-trafic-d-emeline-et-alexandre": {
+   "kit": "Madel",
+   "modele": "madel_l1",
+   "finition": "Best",
+   "stratifie": "u_025_CST",
+   "stratifie2": "u_H852_W03",
+   "tissu": "t_coton_moutarde",
+   "options": [
+    "Frigo WAECO NRX50",
+    "Meuble haut 2 placards",
+    "Pack Éclairage LED",
+    "Évier bol rond + bonde",
+    "Robinet contacteur 12v",
+    "Pack douchette 40L"
+   ],
+   "_notes": ""
+  },
+  "le-trafic-de-corine-et-taiana": {
+   "kit": "Travel",
+   "modele": "travel_l1",
+   "finition": "Triply",
+   "tissu": "t_coton_cerise",
+   "options": [
+    "Banquette en U amovible",
+    "Frigo WAECO NRX50",
+    "WC Chimique",
+    "Meuble haut 2 placards",
+    "Miroir rond 30 cm"
+   ],
+   "_notes": ""
+  },
+  "le-trafic-de-yohann": {
+   "kit": "Travel",
+   "modele": "travel_l2",
+   "finition": "Best",
+   "montage": "atelier",
+   "stratifie": "u_U149_BST",
+   "stratifie2": "u_H852_W03",
+   "tissu": "t_velours_ecru",
+   "options": [
+    "Banquette en U amovible",
+    "Frigo WAECO NRX50",
+    "Meuble haut 2 placards",
+    "Plaque induction 1 foyer",
+    "Évier bol rond + bonde",
+    "Robinet contacteur 12v",
+    "Pack douchette 40L",
+    "Miroir rond 30 cm",
+    "Pack Éclairage LED",
+    "Batterie Lithium 100Ah BT",
+    "Pack Convertisseur 12v→220v",
+    "Coffret électrique"
+   ],
+   "_notes": "Batterie 200 Ah, solaire, chauffage et 60 L d'eau d'après le récit : le solaire, le chauffage et le Water Pack n'ont pas de 3D."
+  },
+  "le-transit-custom-de-daniele": {
+   "kit": "Travel",
+   "modele": "travel_l1",
+   "finition": "Soft",
+   "tissu": "t_velours_vert",
+   "options": [
+    "Banquette en U amovible",
+    "Frigo WAECO NRX50",
+    "Tablette console frigo"
+   ],
+   "_notes": "Kit Soft peint par Daniele : la 3D reste en Soft. Frigo, batterie et prises ajoutés par lui."
+  },
+  "le-vito-de-jean-michel": {
+   "kit": "Travel",
+   "modele": "travel_l2",
+   "finition": "Best",
+   "stratifie": "u_025_W03",
+   "stratifie2": "u_F987_CST",
+   "tissu": "t_coton_terracotta",
+   "options": [
+    "Banquette en U amovible",
+    "Frigo WAECO NRX50",
+    "Meuble haut 2 placards",
+    "Évier bol rond + bonde",
+    "Robinet contacteur 12v",
+    "Grand support élastique (crédence)"
+   ],
+   "_notes": ""
+  },
+  "le-vivaro-de-samir": {
+   "kit": "Travel",
+   "modele": "travel_l2",
+   "finition": "Best",
+   "stratifie": "u_H852_W03",
+   "stratifie2": "u_U150_BST",
+   "tissu": "t_coton_marine",
+   "options": [
+    "Banquette en U amovible",
+    "Frigo WAECO NRX50",
+    "WC Chimique",
+    "Meuble haut 2 placards",
+    "Évier bol rond + bonde",
+    "Robinet contacteur 12v"
+   ],
+   "_notes": ""
+  },
+  "le-proace-de-sebastien": {
+   "kit": "Travel",
+   "modele": "travel_l1",
+   "finition": "Best",
+   "stratifie": "u_025_CST",
+   "stratifie2": "u_H852_W03",
+   "tissu": "t_coton_sapin",
+   "options": [
+    "Banquette en U amovible",
+    "Frigo WAECO NRX50",
+    "Meuble haut 2 placards",
+    "Évier bol rond + bonde",
+    "Robinet contacteur 12v",
+    "Tiroir de rangement (avec ou sans réchaud gaz)",
+    "Tablette cuisine",
+    "Prise allume-cigare",
+    "Prise USB + Voltmètre"
+   ],
+   "tiroir_rechaud": true,
+   "_notes": ""
+  },
+  "le-t6-de-gladys-et-jeremy": {
+   "kit": "Travel",
+   "modele": "travel_l1",
+   "finition": "Best",
+   "stratifie": "u_U646_BST",
+   "stratifie2": "u_H852_W03",
+   "tissu": "t_coton_poudre",
+   "options": [
+    "Banquette en U amovible",
+    "Frigo WAECO NRX50",
+    "Meuble haut 2 placards",
+    "Pack Éclairage LED",
+    "Évier bol rond + bonde",
+    "Tiroir de rangement (avec ou sans réchaud gaz)",
+    "Tablette cuisine",
+    "Pack douchette 40L",
+    "Toilette sèche BOXIO"
+   ],
+   "tiroir_rechaud": true,
+   "_notes": ""
+  },
+  "le-trafic-de-sylvie": {
+   "kit": "Travel",
+   "modele": "travel_l1",
+   "finition": "Best",
+   "stratifie": "u_113_W06",
+   "tissu": "t_velours_ecru",
+   "options": [
+    "Banquette en U amovible",
+    "Frigo WAECO NRX50",
+    "Évier bol rond + bonde",
+    "Robinet contacteur 12v"
+   ],
+   "_notes": "Téléviseur sur bras : pas de 3D."
+  },
+  "le-ducato-dandreas": {
+   "kit": "Travel",
+   "modele": "travel_l2",
+   "finition": "Best",
+   "stratifie": "u_025_CST",
+   "stratifie2": "u_H852_W03",
+   "tissu": "t_coton_lin",
+   "options": [
+    "Banquette en U amovible",
+    "Frigo WAECO NRX50",
+    "Meuble haut 2 placards",
+    "Plaque induction 1 foyer",
+    "Évier bol rond + bonde"
+   ],
+   "_notes": "Fiat Ducato : la 3D est le Travel L2, le plus grand modèle."
+  },
+  "le-t6-de-teo": {
+   "kit": "Travel",
+   "modele": "travel_l1",
+   "finition": "Best",
+   "stratifie": "u_U129_CST",
+   "tissu": "t_coton_lin",
+   "options": [
+    "Banquette en U amovible"
+   ],
+   "_notes": "Livré tout gris, covering imitation bois posé par Téo : la 3D montre le mobilier livré."
+  },
+  "le-trafic-de-lionel": {
+   "kit": "Travel",
+   "modele": "travel_l2",
+   "finition": "Best",
+   "stratifie": "u_UD81_CST",
+   "stratifie2": "u_H851_BST",
+   "tissu": "t_vercors_kaki",
+   "options": [
+    "Banquette en U amovible",
+    "Frigo WAECO NRX50",
+    "Meuble haut 2 placards",
+    "Évier bol rond + bonde",
+    "Pack Éclairage LED"
+   ],
+   "_notes": ""
+  },
+  "le-transit-custom-de-marie": {
+   "kit": "Travel",
+   "modele": "travel_l1",
+   "finition": "Best",
+   "stratifie": "u_025_CST",
+   "stratifie2": "u_H852_W03",
+   "tissu": "t_velours_kaki",
+   "options": [
+    "Meuble haut 2 placards",
+    "Plaque induction 1 foyer"
+   ],
+   "_notes": ""
+  }
+ }
+}

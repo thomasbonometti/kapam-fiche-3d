@@ -30,3 +30,11 @@ Le script est enregistré dans Webflow (script hébergé, avec son empreinte SRI
 Webflow réencode toute vidéo de fond en 1280 × 716 à bas débit. `hero/hero-video.js` remplace la source de la vidéo de fond `.home_hero_video` de l'accueil par une version servie ici, choisie selon la taille du hero à l'écran : `kapam-hero-accueil-720.mp4`, `-1080.mp4` ou `-1440.mp4` (H.264, sans son, boucle de 10 s). La vidéo de Webflow reste en secours si le fichier ne se charge pas.
 
 Le script lit les vidéos dans son propre dossier : il suffit d'épingler le script sur un commit. Pour changer de vidéo, remplacer les fichiers en gardant leurs noms, pousser, puis mettre à jour le commit du script enregistré dans Webflow (page d'accueil).
+
+## Fiches réalisation (`realisations/`, `modeles/rea/`)
+
+La fiche réalisation (gabarit « Réalisations Template ») monte la même vue 3D dans son bloc kit, avec la configuration du client :
+
+- `realisations/fiche-realisation.js` : source du code embarqué dans le gabarit (rail photos, autres réalisations, bloc kit, 3D). Le commit épinglé y est noté `__COMMIT__` ; la version embarquée dans Webflow porte le vrai commit.
+- `realisations/config-3d.json` : une entrée par fiche (clé : slug) : modèle complet, finition, stratifié des caissons (`stratifie`), des façades (`stratifie2`, mobilier bicolore), tissu et options (libellés du catalogue `options.json`). Déduit des photos clients le 15/12/2026, à faire valider par Willy.
+- `modeles/rea/` : modèles complets du configurateur v11 (avec les nœuds d'options) et `pieces.json` complet ; le moteur les charge sous l'identifiant `rea/<modèle>`, avec les options ajoutées le 25/11 (`KAPAM_FICHE.ajouts`).
