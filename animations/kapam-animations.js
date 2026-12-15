@@ -1,14 +1,17 @@
 /*!
- * Kapam · animations du site · lot 1 · v0.1.0 (15/12/2026)
+ * Kapam · animations du site · lot 1 · v0.2.0 (15/12/2026)
  *
- * Idées 1, 2, 3, 15, 16, 18 et 30 de la liste « 50 idées d'animations UI/UX » :
+ * Idées 1, 2, 3, 15, 16 et 30 de la liste « 50 idées d'animations UI/UX » :
  *   1  une courbe et trois durées pour tout le site (150 / 300 / 800 ms)
  *   2  respect du réglage « réduire les animations » de l'appareil
  *   3  une animation au scroll ne se joue qu'une fois
  *   15 titres de section (H2) révélés ligne par ligne (SplitText si présent)
  *   16 grilles de cartes qui apparaissent en cascade
- *   18 compteurs 4 000+ / 14 / 100 % animés, « 14 » calculé depuis 2012
  *   30 FAQ : le « + » tourne en « × », la réponse arrive juste après l'ouverture
+ *
+ * L'idée 18 (compteurs 4 000+ / 14 / 100 %, année calculée depuis 2012) est déjà
+ * faite par le script de site KapamCartesChiffres : ce script ne touche jamais
+ * à .home_chiffre_title.
  *
  * Règles :
  *   - ce qui est déjà à l'écran au chargement n'est jamais caché ;
@@ -25,7 +28,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.1.0';
+  var VERSION = '0.2.0';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -45,7 +48,6 @@
       '.fiche-kit_argument-item',
       '.landing_vente-van_exemple_item'
     ].join(', '),
-    counters: '.home_chiffre_title',
     // Zones jamais animées : navigation, footer, méga-menus, modales, volet devis,
     // grille filtrée de la boutique, et tout ce qui porte data-anim="off".
     exclude: [
@@ -55,10 +57,8 @@
       '[data-anim="off"]'
     ].join(', '),
     skipPaths: [/^\/configurateur/],
-    sinceYear: 2012,
     ease: 'power4.out',            // = cubic-bezier(.22, 1, .36, 1) côté CSS
     slow: 0.8,                     // entrées au scroll (s)
-    counter: 1.2,                  // durée des compteurs (s)
     stagger: 0.1,                  // écart entre deux cartes (s)
     staggerMax: 0.4,               // cascade plafonnée, quel que soit le nombre de cartes (s)
     distance: { desktop: 24, mobile: 16 },
@@ -107,8 +107,6 @@
     // FAQ : la réponse apparaît 80 ms après le début de l'ouverture
     '.faq_dropdown .faq_list>*{transition:opacity var(--k-base) var(--k-ease) 80ms}',
     '.faq_dropdown:not(.is-open) .faq_list>*{opacity:0;transition-delay:0s}',
-    // compteurs : chiffres à chasse fixe pendant le comptage
-    '.k-counting{font-variant-numeric:tabular-nums}',
     // impression : tout visible
     '@media print{[data-k-pending]{opacity:1!important;visibility:visible!important;transform:none!important}}'
   ].join('\n');
@@ -128,34 +126,6 @@
 
   function start() {
     var gsap = window.gsap;
-
-    /* ---------- 18 : compteurs (et année calculée, même sans animation) ---------- */
-
-    var counters = [];
-    document.querySelectorAll(CFG.counters).forEach(function (el) {
-      if (excluded(el)) return;
-      var raw = el.textContent.trim();
-      var m = raw.match(/^(\D*?)(\d[\d\s  .]*\d|\d)(\D*)$/);
-      if (!m) return;
-      var prefix = m[1], numStr = m[2], suffix = m[3];
-      var sepMatch = numStr.match(/\d([\s  .])\d{3}/);
-      var sep = sepMatch ? sepMatch[1] : '';
-      var value = parseInt(numStr.replace(/\D/g, ''), 10);
-      var label = (el.parentElement ? el.parentElement.textContent : '').toLowerCase();
-      if (el.hasAttribute('data-k-since')) {
-        value = new Date().getFullYear() - parseInt(el.getAttribute('data-k-since'), 10);
-      } else if (/ann[ée]es?/.test(label) && value < 100) {
-        value = new Date().getFullYear() - CFG.sinceYear;
-      }
-      var fmt = function (n) {
-        var s = String(n);
-        return sep ? s.replace(/\B(?=(\d{3})+(?!\d))/g, sep) : s;
-      };
-      var finalText = prefix + fmt(value) + suffix;
-      el.textContent = finalText;
-      el.setAttribute('aria-label', finalText);
-      counters.push({ el: el, value: value, fmt: fmt, prefix: prefix, suffix: suffix, finalText: finalText });
-    });
 
     if (!gsap || reduce || !('IntersectionObserver' in window)) return;
 
@@ -250,29 +220,6 @@
           gsap.to(cards, {
             autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease,
             stagger: each, onComplete: show
-          });
-        },
-        show);
-    });
-
-    /* ---------- 18 : comptage ---------- */
-
-    counters.forEach(function (c) {
-      if (!rendered(c.el) || inView(c.el)) return;
-      var obj = { v: 0 };
-      c.el.textContent = c.prefix + c.fmt(0) + c.suffix;
-      var show = function () {
-        c.el.textContent = c.finalText;
-        c.el.classList.remove('k-counting');
-        done(c.el);
-      };
-      track(c.el,
-        function () {
-          c.el.classList.add('k-counting');
-          gsap.to(obj, {
-            v: c.value, duration: CFG.counter, ease: 'power2.out',
-            onUpdate: function () { c.el.textContent = c.prefix + c.fmt(Math.round(obj.v)) + c.suffix; },
-            onComplete: show
           });
         },
         show);
