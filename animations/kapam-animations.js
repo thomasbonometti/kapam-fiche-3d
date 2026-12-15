@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.4 (15/12/2026)
+ * Kapam · animations du site · v0.3.5 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.4';
+  var VERSION = '0.3.5';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -271,22 +271,26 @@
   var rouleurs = new WeakMap();
   function rouleur(el) {
     if (!el || rouleurs.has(el)) return;
-    var etat = { texte: el.textContent, nous: false, tw: null };
+    // cible : dernier texte écrit par la page ; ecrit : dernier texte écrit par nous.
+    // Les observateurs sont appelés après coup : on reconnaît nos écritures à leur texte.
+    var etat = { cible: el.textContent, ecrit: null, tw: null, o: { v: 0 } };
     rouleurs.set(el, etat);
     new MutationObserver(function () {
-      if (etat.nous) return;
-      var nouveau = el.textContent;
-      if (nouveau === etat.texte) return;
-      var a = lireNombre(etat.texte), b = lireNombre(nouveau);
-      etat.texte = nouveau;
-      if (!a || !b || a.valeur === b.valeur || reduce || !window.gsap || !shown(el)) return;
-      if (etat.tw) etat.tw.kill();
-      var o = { v: a.valeur };
+      var t = el.textContent;
+      if (t === etat.ecrit || t === etat.cible) return;
+      var depuis = etat.tw ? etat.o.v : (lireNombre(etat.cible) || {}).valeur;
+      var b = lireNombre(t);
+      etat.cible = t;
+      if (etat.tw) { etat.tw.kill(); etat.tw = null; }
+      if (depuis == null || !b || depuis === b.valeur || reduce || !window.gsap || !shown(el)) return;
+      etat.o = { v: depuis };
+      var ecrire = function (s) { etat.ecrit = s; if (el.textContent !== s) el.textContent = s; };
+      ecrire(ecrireNombre(depuis, b));
       el.classList.add('k-roule');
-      etat.tw = window.gsap.to(o, {
+      etat.tw = window.gsap.to(etat.o, {
         v: b.valeur, duration: 0.6, ease: 'power2.out',
-        onUpdate: function () { etat.nous = true; el.textContent = ecrireNombre(o.v, b); etat.nous = false; },
-        onComplete: function () { etat.nous = true; el.textContent = nouveau; etat.nous = false; el.classList.remove('k-roule'); }
+        onUpdate: function () { ecrire(ecrireNombre(etat.o.v, b)); },
+        onComplete: function () { ecrire(t); etat.tw = null; el.classList.remove('k-roule'); }
       });
     }).observe(el, { childList: true, characterData: true, subtree: true });
   }
