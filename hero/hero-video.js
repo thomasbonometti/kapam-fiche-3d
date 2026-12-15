@@ -22,8 +22,8 @@
     ? SCRIPT.src.replace(/[^\/]*$/, '')
     : 'https://cdn.jsdelivr.net/gh/thomasbonometti/kapam-fiche-3d@main/hero/';
 
-  // Rapport largeur / hauteur des vidéos (3848 × 2152 à la source).
-  var RATIO = 3848 / 2152;
+  // Rapport largeur / hauteur des vidéos (3856 × 2144 à la source, version du 15/12/2026).
+  var RATIO = 3856 / 2144;
 
   // Largeur de chaque version, de la plus légère à la plus lourde.
   var VERSIONS = [
