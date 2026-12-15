@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.13 (15/12/2026)
+ * Kapam · animations du site · v0.3.14 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.13';
+  var VERSION = '0.3.14';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -423,8 +423,9 @@
     sp.lines.forEach(function (l) {
       var m = l.parentElement;
       if (!m || m === sp.elements[0]) return;
-      m.style.paddingTop = '0.15em'; m.style.marginTop = '-0.15em';
-      m.style.paddingBottom = '0.3em'; m.style.marginBottom = '-0.3em';
+      // Découpe élargie par clip-path : aucun effet sur la mise en page (pas de marges).
+      m.style.overflow = 'visible';
+      m.style.clipPath = 'inset(-0.15em -0.5em -0.3em -0.5em)';
     });
     return sp;
   }
