@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.0 (15/12/2026)
+ * Kapam · animations du site · v0.3.1 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.0';
+  var VERSION = '0.3.1';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -230,7 +230,7 @@
     var p = el.parentElement;
     while (p && p !== document.body) {
       var ox = getComputedStyle(p).overflowX;
-      if (ox === 'auto' || ox === 'scroll' || p.classList.contains('swiper')) return true;
+      if (ox === 'auto' || ox === 'scroll' || p.classList.contains('swiper-initialized')) return true;
       p = p.parentElement;
     }
     return false;
@@ -472,14 +472,19 @@
     var minW = window.innerWidth * 0.3;
     $$('.main-wrapper img').forEach(function (img) {
       if (excluded(img) || !rendered(img) || inView(img) || inRail(img)) return;
-      if (img.closest(CFG.cards) || img.closest('.home_hero, .ctaf_section, .logo-marquee, .tabs-component_page-slot, [class*="hero"]')) return;
+      if (img.closest(CFG.cards) || img.closest('.home_hero, .ctaf_section, .logo-marquee, .tabs-component_page-slot, [class*="hero"], [class*="marquee"]')) return;
       var r = img.getBoundingClientRect();
       if (r.width < minW || r.height < 160) return;
       var rad = getComputedStyle(img).borderRadius, round = rad && rad !== '0px' ? ' round ' + rad : '';
-      var parentClips = getComputedStyle(img.parentElement).overflow !== 'visible';
+      var parent = img.parentElement, pcs = getComputedStyle(parent);
+      var parentClips = pcs.overflow !== 'visible';
+      // On observe le parent quand il a une boîte : une image masquée (surtout en position
+      // absolue) n'est pas toujours vue à l'écran par le navigateur.
+      var repere = pcs.display !== 'contents' && rendered(parent) ? parent : img;
+      if (repere.hasAttribute('data-k-pending')) repere = img;
       gsap.set(img, { clipPath: 'inset(100% 0% 0% 0%' + round + ')', scale: parentClips ? 1.08 : 1 });
-      var show = function () { gsap.set(img, { clearProps: 'clipPath,transform' }); done(img); };
-      track(img, function () {
+      var show = function () { gsap.set(img, { clearProps: 'clipPath,transform' }); done(repere); };
+      track(repere, function () {
         gsap.to(img, { clipPath: 'inset(0% 0% 0% 0%' + round + ')', scale: 1, duration: 1, ease: CFG.ease, onComplete: show });
       }, show);
     });
@@ -513,7 +518,7 @@
   var svgCache = {};
   function icones(gsap) {
     $$('.slider-argument_icon, .fiche-kit_argument-item img').forEach(function (img) {
-      if (excluded(img) || !rendered(img) || inView(img) || !/\.svg(\?|$)/i.test(img.currentSrc || img.src)) return;
+      if (excluded(img) || !rendered(img) || inView(img) || inRail(img) || !/\.svg(\?|$)/i.test(img.currentSrc || img.src)) return;
       var src = img.currentSrc || img.src;
       var p = svgCache[src] || (svgCache[src] = fetch(src).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }));
       p.then(function (txt) {
