@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.3 (15/12/2026)
+ * Kapam · animations du site · v0.3.4 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.3';
+  var VERSION = '0.3.4';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -895,11 +895,12 @@
       new MutationObserver(function () { if (motion) flash(c, 'k-fondu', 300); }).observe(c, { childList: true, characterData: true, subtree: true });
     });
 
-    var F = window.kapamFiche3d, T = window.__k3d;
+    // Le moteur 3D se charge après ce script : on le lit au moment de s'en servir.
     var cv = function () { return hote.querySelector('canvas'); };
 
     // 44 : fondu de la 3D quand on change de finition ou de tissu
     window.addEventListener('click', function (e) {
+      var T = window.__k3d;
       if (!motion || !T || !T.image) return;
       var b = e.target.closest && e.target.closest('.k3f-choix, .k3f-pastille');
       var c = cv();
@@ -922,7 +923,7 @@
     }, true);
 
     // 43 : un quart de tour lent à l'arrivée, arrêté dès qu'on touche la 3D
-    if (!motion || !F || !F.pret) return;
+    if (!motion) return;
     var fini = false, arret = false;
     ['pointerdown', 'wheel', 'touchstart'].forEach(function (t) {
       hote.addEventListener(t, function (e) { if (e.isTrusted) arret = true; }, { capture: true, passive: true });
@@ -931,7 +932,8 @@
     (function attendre() {
       if (fini || arret || essais++ > 60) return;
       var c = cv();
-      if (!F.pret() || !c || !shown(c)) return setTimeout(attendre, 250);
+      var F = window.kapamFiche3d;
+      if (!F || !F.pret || !F.pret() || !c || !shown(c)) return setTimeout(attendre, 250);
       var r = c.getBoundingClientRect();
       var visible = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
       if (visible < r.height * 0.6) return setTimeout(attendre, 400);
