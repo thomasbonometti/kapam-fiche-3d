@@ -38,3 +38,14 @@ La fiche réalisation (gabarit « Réalisations Template ») monte la même vue 
 - `realisations/fiche-realisation.js` : source du code embarqué dans le gabarit (rail photos, autres réalisations, bloc kit, 3D). Le commit épinglé y est noté `__COMMIT__` ; la version embarquée dans Webflow porte le vrai commit.
 - `realisations/config-3d.json` : une entrée par fiche (clé : slug) : modèle complet, finition, stratifié des caissons (`stratifie`), des façades (`stratifie2`, mobilier bicolore), tissu et options (libellés du catalogue `options.json`). Déduit des photos clients le 15/12/2026, à faire valider par Willy.
 - `modeles/rea/` : modèles complets du configurateur v11 (avec les nœuds d'options) et `pieces.json` complet ; le moteur les charge sous l'identifiant `rea/<modèle>`, avec les options ajoutées le 25/11 (`KAPAM_FICHE.ajouts`).
+
+## Animations du site (`animations/`, branche `animations-lot-1`)
+
+`animations/kapam-animations.js` : lot 1 des animations du site (idées 1, 2, 3, 15, 16 et 30 de la liste du 15/12/2026). En test, pas encore enregistré dans Webflow.
+
+- Courbe et durées communes (150 / 300 / 800 ms) appliquées aux survols existants, titres de section révélés ligne par ligne (SplitText de GSAP, facultatif), cartes en cascade par groupe, FAQ dont le « + » tourne en « × ».
+- Ne cache jamais ce qui est déjà à l'écran au chargement, ni un élément non affiché ; rien sur le configurateur, l'en-tête, le footer, les méga-menus, les modales, le volet « Mon devis » et la grille filtrée de la boutique ; `data-anim="off"` exclut un élément.
+- Respecte « réduire les animations ». `?anim=0` coupe tout pour la session (`?anim=1` le remet) ; rien ne tourne quand le navigateur est piloté (captures d'audit). `KapamAnim.revealAll()` montre tout d'un coup.
+- Les compteurs de l'accueil et des réalisations restent au script de site KapamCartesChiffres.
+
+Pour la mise en ligne : cocher SplitText dans les réglages GSAP du site Webflow, puis enregistrer le script épinglé sur un commit, en pied de page, sur tout le site.
