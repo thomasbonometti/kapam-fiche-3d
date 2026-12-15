@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.14 (15/12/2026)
+ * Kapam · animations du site · v0.3.15 (15/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.14';
+  var VERSION = '0.3.15';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -645,6 +645,35 @@
     }
     window.addEventListener('scroll', function () { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
     hw.addEventListener('mouseenter', function () { html.classList.remove('k-entete-cache'); });
+
+    // Les blocs collants du site sont calés sous l'en-tête (galerie et comparatif des fiches
+    // kit…) : ils le suivent quand il se replie ou se cache, au lieu de laisser un trou en haut.
+    var collants = [];
+    function relever() {
+      collants.forEach(function (c) { c.el.style.top = ''; });
+      var haut = hw.offsetHeight;
+      collants = [];
+      $$('.main-wrapper *').forEach(function (el) {
+        var cs = getComputedStyle(el);
+        if (cs.position !== 'sticky') return;
+        var top = parseFloat(cs.top);
+        if (isNaN(top) || top < haut - 8) return; // pas calé sous l'en-tête : on n'y touche pas
+        if (cs.transitionDuration.split(',').every(function (d) { return parseFloat(d) === 0; })) {
+          el.style.transition = 'top var(--k-base) var(--k-ease)';
+        }
+        collants.push({ el: el, ecart: top - haut });
+      });
+      caler();
+    }
+    function caler() {
+      var cache = html.classList.contains('k-entete-cache'), replie = html.classList.contains('k-entete-replie');
+      var bas = cache ? 0 : hw.offsetHeight - (replie && ban ? ban.offsetHeight : 0);
+      collants.forEach(function (c) { c.el.style.top = (cache || replie) ? Math.round(bas + c.ecart) + 'px' : ''; });
+    }
+    new MutationObserver(caler).observe(html, { attributes: true, attributeFilter: ['class'] });
+    var minuteur = null;
+    window.addEventListener('resize', function () { clearTimeout(minuteur); minuteur = setTimeout(relever, 250); });
+    if (window.requestIdleCallback) window.requestIdleCallback(relever, { timeout: 1500 }); else setTimeout(relever, 300);
   }
 
   /* ---------- 12 : logos qui défilent, liés à la compatibilité ---------- */
