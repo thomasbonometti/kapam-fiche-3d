@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · lot 1 · v0.2.1 (15/12/2026)
+ * Kapam · animations du site · lot 1 · v0.2.2 (15/12/2026)
  *
  * Idées 1, 2, 3, 15, 16 et 30 de la liste « 50 idées d'animations UI/UX » :
  *   1  une courbe et trois durées pour tout le site (150 / 300 / 800 ms)
@@ -28,7 +28,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.2.1';
+  var VERSION = '0.2.2';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -122,6 +122,17 @@
   function rendered(el) { return el.getClientRects().length > 0; }
   function inView(el) { return el.getBoundingClientRect().top < window.innerHeight * CFG.triggerAt; }
   function isMobile() { return window.innerWidth < 768; }
+  // Élément pris dans un rail horizontal (carrousel, liste qui défile de côté) :
+  // il n'arrive à l'écran que si on fait glisser le rail, donc on ne l'anime pas seul.
+  function inRail(el) {
+    var p = el.parentElement;
+    while (p && p !== document.body) {
+      var ox = getComputedStyle(p).overflowX;
+      if (ox === 'auto' || ox === 'scroll' || p.classList.contains('swiper')) return true;
+      p = p.parentElement;
+    }
+    return false;
+  }
   function dist() { return isMobile() ? CFG.distance.mobile : CFG.distance.desktop; }
 
   function start() {
@@ -151,7 +162,7 @@
     /* ---------- 15 : titres de section ---------- */
 
     var titles = [].slice.call(document.querySelectorAll(CFG.titles)).filter(function (el) {
-      return !excluded(el) && rendered(el) && !inView(el) && !el.closest(CFG.cards);
+      return !excluded(el) && rendered(el) && !inView(el) && !el.closest(CFG.cards) && !inRail(el);
     });
 
     var hasSplit = !!window.SplitText;
