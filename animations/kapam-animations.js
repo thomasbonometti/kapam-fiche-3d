@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.9.2 (16/12/2026)
+ * Kapam · animations du site · v0.9.3 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -43,7 +43,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.9.2';
+  var VERSION = '0.9.3';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -274,10 +274,11 @@
     '.lenis [data-lenis-prevent],.lenis [data-lenis-prevent-wheel],.lenis [data-lenis-prevent-touch]{overscroll-behavior:contain}',
     '.lenis.lenis-smooth iframe{pointer-events:none}',
     '.lenis.lenis-autoToggle{transition-property:overflow;transition-duration:1ms;transition-behavior:allow-discrete}',
-    '.k-morph .modal-compat_carte.is-devis{animation:none}',
-    '.k-volet-sort .modal-compat_carte.is-devis{transform:translateX(100%);transition:transform 260ms cubic-bezier(.5,0,.75,0)}',
+    '.k-morph .modal-compat_carte{animation:none}',
+    '.k-volet-sort .modal-compat_carte{transform:translateX(calc(100% + 16px));transition:transform 260ms cubic-bezier(.5,0,.75,0)}',
+    '@media (max-width:767px){.k-volet-sort .modal-compat_carte{transform:translateY(100%)}}',
     '.k-volet-sort .modal-compat_overlay{opacity:0;transition:opacity 260ms ease}',
-    '@media (prefers-reduced-motion:reduce){.modal_van-compatible .modal-compat_carte.is-devis,.modal_van-compatible .modal-compat_overlay{animation:none}}',
+    '@media (prefers-reduced-motion:reduce){.modal_van-compatible .modal-compat_carte,.modal_van-compatible .modal-compat_overlay{animation:none}}',
 
     /* 36 : toast, entrée, coche tracée et barre de 3 s */
     '@keyframes kToast{from{opacity:0;transform:translateX(24px)}}',
@@ -1309,7 +1310,8 @@
   function ecoutes() {
     // 34 : fermeture animée des deux volets (« Mon devis » et demande de devis)
     var passe = false;
-    function volet(el) { var m = el && el.closest('.modal_van-compatible'); return m && m.querySelector('.modal-compat_carte.is-devis') ? m : null; }
+    // Tous les volets latéraux (devis, Mon devis, compatibilités, comparateur), depuis KapamVolets 1.1.
+    function volet(el) { var m = el && el.closest('.modal_van-compatible'); return m && m.querySelector('.modal-compat_carte') ? m : null; }
     function fermerAnime(m, suite) {
       if (!anime()) { suite(); return; }
       if (m._kMorph && m._kMorph.fermer(suite)) return; // retour vers le bouton de départ
@@ -1326,7 +1328,7 @@
     }, true);
     window.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || passe) return;
-      var m = $$('.modal_van-compatible').filter(function (x) { return shown(x) && x.querySelector('.modal-compat_carte.is-devis'); })[0];
+      var m = $$('.modal_van-compatible').filter(function (x) { return shown(x) && x.querySelector('.modal-compat_carte'); })[0];
       var f = m && m.querySelector('[data-modal-fermer]');
       if (!f) return;
       e.preventDefault(); e.stopImmediatePropagation();
@@ -1426,9 +1428,17 @@
   /* ---------- 34 bis : morphing ---------- */
 
   // Découpe (clip-path) qui ne laisse voir que le rectangle r, dans la boîte b.
+  // rayon : un nombre, ou quatre (haut gauche, haut droit, bas droit, bas gauche).
   function decoupe(r, b, rayon) {
     var px = function (v) { return Math.round(v) + 'px'; };
-    return 'inset(' + px(r.top - b.top) + ' ' + px(b.right - r.right) + ' ' + px(b.bottom - r.bottom) + ' ' + px(r.left - b.left) + ' round ' + px(rayon) + ')';
+    var ry = [].concat(rayon);
+    if (ry.length < 4) ry = [ry[0], ry[0], ry[0], ry[0]];
+    return 'inset(' + px(r.top - b.top) + ' ' + px(b.right - r.right) + ' ' + px(b.bottom - r.bottom) + ' ' + px(r.left - b.left) + ' round ' + ry.map(px).join(' ') + ')';
+  }
+  // Rayons des quatre coins d'un élément (feuille du bas sur mobile : coins du bas à 0).
+  function rayons(el) {
+    var cs = getComputedStyle(el);
+    return ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map(function (k) { return parseFloat(cs[k]) || 0; });
   }
   function couleur(el) {
     var c = getComputedStyle(el).backgroundColor;
@@ -1444,12 +1454,12 @@
   // Le volet s'ouvre : une forme part du coin supérieur droit et grandit jusqu'au volet.
   // Le contenu n'arrive qu'une fois la forme presque à sa taille.
   function morphVolet(m) {
-    var carte = m.querySelector('.modal-compat_carte.is-devis'), ov = m.querySelector('.modal-compat_overlay');
+    var carte = m.querySelector(':scope > .modal-compat_carte') || m.querySelector('.modal-compat_carte'), ov = m.querySelector('.modal-compat_overlay');
     if (!carte) return;
     m.classList.add('k-morph');
     var rc = carte.getBoundingClientRect(), vue = m.getBoundingClientRect();
     var fond = couleur(carte) || '#fff';
-    var rayonCarte = parseFloat(getComputedStyle(carte).borderTopLeftRadius) || 0;
+    var rayonCarte = rayons(carte);
     var forme = document.createElement('div');
     forme.className = 'k-morphe';
     forme.style.background = fond;
@@ -1515,7 +1525,7 @@
 
     // 34 bis : morphing des volets
     if (motion) $$('.modal_van-compatible').forEach(function (m) {
-      if (!m.querySelector('.modal-compat_carte.is-devis')) return;
+      if (!m.querySelector('.modal-compat_carte')) return;
       var vu = shown(m);
       new MutationObserver(function () {
         var v = shown(m);
