@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.4.0 (16/12/2026)
+ * Kapam · animations du site · v0.4.1 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.4.0';
+  var VERSION = '0.4.1';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -952,7 +952,7 @@
     var dur = 560, ease = 'cubic-bezier(.65,0,.25,1)';
     forme.animate([
       { clipPath: decoupe(rs, vue, rayon), backgroundColor: depuis },
-      { backgroundColor: fond, offset: 0.4 },
+      { backgroundColor: fond, offset: 0.25 },
       { clipPath: decoupe(rc, vue, 0), backgroundColor: fond }
     ], { duration: dur, easing: ease }).onfinish = function () { forme.remove(); };
     if (ov) ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });
@@ -975,7 +975,7 @@
         if (ov) ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'forwards' });
         f.animate([
           { clipPath: decoupe(rc2, vue2, 0), backgroundColor: fond },
-          { backgroundColor: fond, offset: 0.6 },
+          { backgroundColor: fond, offset: 0.75 },
           { clipPath: decoupe(r, vue2, rayon), backgroundColor: depuis }
         ], { duration: 340, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).onfinish = function () {
           suite();
