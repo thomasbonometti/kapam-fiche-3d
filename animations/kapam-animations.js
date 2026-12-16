@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.4.4 (16/12/2026)
+ * Kapam · animations du site · v0.4.5 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.4.4';
+  var VERSION = '0.4.5';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -125,6 +125,9 @@
     // Morphing : le panneau grandit depuis le coin supérieur droit (JS), puis chaque lien monte dans son masque.
     '@keyframes kMasque{from{transform:translateY(100%);clip-path:inset(0 0 100% 0)}to{transform:none;clip-path:inset(0)}}',
     '.nav_content.k-menu-morph,.nav_content.k-menu-sort{transition:none !important;left:0 !important}',
+    // Tout le contenu (logo, croix, liens, bouton du bas) attend que le panneau soit presque ouvert.
+    '@keyframes kApparait{from{opacity:0}}',
+    '.nav_content.k-menu-morph>*{animation:kApparait 220ms linear 440ms backwards}',
     '.nav_content.k-menu-morph .is-nav-links>:not(.navbar_mobile-open),.nav_content.k-menu-morph .nav_mobile-contact{animation:kMasque 600ms cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(440ms + var(--k-i,0) * 45ms)}',
 
     /* 9 : panneau de recherche */
