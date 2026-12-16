@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.13.2).
+/*! Kapam · script unique du site (KapamSite 1.13.3).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit, KapamPagesBoutique. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.13.2', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.13.3', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -55,7 +55,7 @@
     (function(){document.head.insertAdjacentHTML('beforeend','<style id="kmp">@media (max-width:767px){.swiper-mobile-element-wr .swiper-pagination{gap:0!important;height:2px!important;background:#e7e5e4!important;border-radius:2px}.swiper-mobile-element-wr .swiper-pagination-bullet{height:2px!important;margin:0!important;background:0 0!important;border-radius:2px!important}.swiper-mobile-element-wr .swiper-pagination-bullet-active{background:#0c0a09!important}.swiper-mobile-btn-wr{width:auto!important;gap:0!important}.swiper-mobile-element-wr :is(.swiper-button-prev,.swiper-button-next){border:0!important;background:0 0!important;width:40px!important;height:40px!important}.swiper-mobile-element-wr [class*=swiper-button] img{width:18px!important;height:18px!important}.swiper-mobile-element-wr .swiper-button-disabled{opacity:.3!important}}</style>')})();
   });
   lance('KapamAnimations', function () {
-    /* KapamAnimations 0.10.4 (en-tête). Animations et survols du site : morphing des volets et du menu
+    /* KapamAnimations 0.10.5 (en-tête). Animations et survols du site : morphing des volets et du menu
        mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
        sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
        (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -76,6 +76,7 @@
        cartes formule, au survol, le fond fonce, la photo se recadre dans la carte (8 px, rayon 8 px),
        l'étiquette la suit, et le bouton contour se remplit de noir depuis son coin pendant que son
        libellé roule. Le titre ne se souligne plus.
+       0.10.5 (Pastel 265, lot 4, 16/12, 22 h) : même effet sur le hero de /kit-amenagement-fourgon (hero type 2, photo ordinateur ; /kit-amenagement-van garde son hero animé par 259).
        0.10.4 (Pastel 265, lot 4, 16/12) : le hero de /kit-amenagement-trafic se détache au défilement comme celui de
        l'accueil (ordinateur seulement : réduit à 94 %, bords arrondis, photo en parallaxe).
        0.10.3 (retour de Thomas, 16/12, 15 h 22) : sélecteur des housses des fiches kit, la pastille de la
@@ -85,7 +86,7 @@
        0.10.1 (retour de Thomas, 16/12, 14 h 42 : pas de passage du vide au plein) : le bouton contour
        passe en fond blanc, en fondu, au lieu de se remplir de noir (choix « Fond blanc », 14 h 45). */
     /*!
-     * Kapam · animations du site · v0.10.4 (16/12/2026)
+     * Kapam · animations du site · v0.10.5 (16/12/2026)
      *
      * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
      *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -129,7 +130,7 @@
     (function () {
       'use strict';
 
-      var VERSION = '0.10.4';
+      var VERSION = '0.10.5';
 
       var CFG = {
         titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
@@ -746,13 +747,13 @@
         }
       }
 
-      /* ---------- 265 : le hero de la landing Trafic se détache au défilement, comme celui de l'accueil ---------- */
+      /* ---------- 265 : le hero des landings Trafic et fourgon se détache au défilement, comme celui de l'accueil ---------- */
 
       function heroLanding(gsap) {
-        if (!/^\/kit-amenagement-trafic\/?$/.test(location.pathname)) return;
+        if (!/^\/kit-amenagement-(trafic|fourgon)\/?$/.test(location.pathname)) return;
         var s = document.querySelector('section.is-landing-hero-type-2');
         if (!s || !window.ScrollTrigger || !gsap.matchMedia) return;
-        var img = s.querySelector('.landing_hero_img-type-2');
+        var img = [].slice.call(s.querySelectorAll('.landing_hero_img-type-2')).filter(function (i) { return i.offsetParent !== null; })[0] || s.querySelector('.landing_hero_img-type-2');
         gsap.matchMedia().add('(min-width: 992px)', function () {
           s.style.overflow = 'clip';       // clip, comme la vidéo de l'accueil : ne change pas les marges
           s.style.transformOrigin = '50% 0';
