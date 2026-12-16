@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.4.3 (16/12/2026)
+ * Kapam · animations du site · v0.4.4 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.4.3';
+  var VERSION = '0.4.4';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -940,7 +940,7 @@
     m.insertBefore(forme, carte);
     var dur = MORPH.ouvre, debut = Math.round(dur * MORPH.contenu);
     forme.animate([{ clipPath: decoupe(coin(), vue, MORPH.rayon) }, { clipPath: decoupe(rc, vue, 0) }],
-      { duration: dur, easing: MORPH.easeOuvre }).onfinish = function () { forme.remove(); };
+      { duration: dur, easing: MORPH.easeOuvre, fill: 'forwards' }).onfinish = function () { forme.remove(); }; // forwards : pas d'image sans découpe avant le retrait
     if (ov) ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });
     carte.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: debut, easing: 'linear', fill: 'backwards' });
     $$(':scope > *', carte).filter(shown).forEach(function (el, i) {
