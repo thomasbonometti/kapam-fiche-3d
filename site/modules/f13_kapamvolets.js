@@ -1,5 +1,10 @@
-/* KapamVolets 1.0.0 (pied de page). Style commun des volets et fenêtres du site, hors
-   configurateur. Validé par Thomas le 16/12/2026 à 11 h 23 (planche volets-systeme-test.png).
+/* KapamVolets 1.1.0 (pied de page). Style commun des volets et fenêtres du site.
+   Validé par Thomas le 16/12/2026 à 11 h 23 (planche volets-systeme-test.png).
+   1.1.0 (configurateur aligné, demandé par Thomas à 11 h 30) : sur ordinateur (992 px et plus),
+   volets du configurateur (détail d'une option, Détail du devis) flottants, 16 px sous l'en-tête
+   du configurateur, à droite et en bas, coins arrondis ; sur mobile et tablette, ses feuilles
+   (volets et fenêtres) laissent 48 px en haut, au lieu de 84 vh et 88 svh. Les points de bascule
+   du configurateur sont gardés (volets en feuille jusqu'à 991 px, fenêtres jusqu'à 767 px).
    Concerne :
    - les volets latéraux (composant modal_van-compatible) : Demander un devis, Mon devis (avec
      son panneau « Comment ça marche ? »), Véhicules compatibles avec ce kit (fiches kit),
@@ -41,6 +46,13 @@
       V + '>.modal-compat_carte{width:100%;max-width:none;height:auto;max-height:100%;border-radius:16px 16px 0 0}' +
       '.modal-question>.modal-question_carte{width:100%;max-width:none;height:auto;max-height:100%;overflow:auto;margin:0;border-radius:16px 16px 0 0}' +
     '}' +
+    // Configurateur (styles Webflow de cfg_volet et cfg_modale, et [data-config] .cfg_volet du script).
+    '@media (min-width:992px){' +
+      '.cfg_volet,[data-config] .cfg_volet{top:calc(4rem + 16px);right:16px;bottom:16px;border-left:0;border-radius:16px;overflow:hidden}' +
+      '.cfg_volet:not(.ouvert){transform:translateX(calc(100% + 48px))}' +
+    '}' +
+    '@media (max-width:991px){.cfg_volet{max-height:calc(100% - 48px)}}' +
+    '@media (max-width:767px){dialog.cfg_modale{max-height:calc(100% - 48px)}}' +
     V + '>.modal-compat_carte:focus{outline:none}';
   D.head.appendChild(s);
 
