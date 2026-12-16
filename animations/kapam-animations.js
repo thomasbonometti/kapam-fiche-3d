@@ -149,12 +149,12 @@
     '.k-soul{text-decoration:none!important;background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-size:100% var(--k-se,1px);background-position:0 calc(100% - var(--k-sb,0px));-webkit-box-decoration-break:clone;box-decoration-break:clone}',
     /* Texte qui roule (choix B2 et L4 du 16/12) : le libellé monte, une copie arrive par le bas.
        La copie est l'ombre du texte, décalée d'une hauteur de boîte, découpée par la boîte. */
-    '.k-roule{clip-path:inset(0)}',
-    '.k-roule-in{transition:transform 700ms var(--k-ease)}',
-    '.k-roule .k-roule-in{text-shadow:0 var(--k-rh,1.5em) currentColor}',
-    '.k-roule-h .k-roule-in{transform:translateY(calc(-1 * var(--k-rh,1.5em)))}',
+    '.k-rl{clip-path:inset(0)}',
+    '.k-rl-in{transition:transform 700ms var(--k-ease)}',
+    '.k-rl .k-rl-in{text-shadow:0 var(--k-rh,1.5em) currentColor}',
+    '.k-rl-h .k-rl-in{transform:translateY(calc(-1 * var(--k-rh,1.5em)))}',
     '.k-roule-txt{display:inline-block}',
-    '.button-primary.k-plein.k-roule-h{background-color:#211d1a!important}',
+    '.button-primary.k-plein.k-rl-h{background-color:#211d1a!important}',
     /* Carte van (choix V2 du 16/12) : « Voir le van » devient une flèche ronde en bas à droite,
        toute la carte mène à la fiche ; au survol, la photo se recadre et la flèche se remplit. */
     '.swiper-slide.is-vente-van .slider-vente-van_prix-wr a[href]:not(.k-fleche){visibility:hidden;animation:kSecours 0s 2s forwards}',
@@ -716,20 +716,20 @@
         var r = boite.getClientRects()[0];
         if (!r) return;
         boite.style.setProperty('--k-rh', Math.ceil(r.height) + 'px');
-        if (!boite.classList.contains('k-roule')) {
-          inn.classList.add('k-roule-in');
-          boite.classList.add('k-roule');
+        if (!boite.classList.contains('k-rl')) {
+          inn.classList.add('k-rl-in');
+          boite.classList.add('k-rl');
           void inn.offsetWidth;
         }
-        boite.classList.add('k-roule-h');
+        boite.classList.add('k-rl-h');
       } else {
-        boite.classList.remove('k-roule-h');
-        boite._kRt = setTimeout(function () { boite.classList.remove('k-roule'); }, 760);
+        boite.classList.remove('k-rl-h');
+        boite._kRt = setTimeout(function () { boite.classList.remove('k-rl'); }, 760);
       }
     }
     function lien(el, on) {
       var c = el._kCible;
-      if (on && !(c && c.classList.contains('k-roule'))) {
+      if (on && !(c && c.classList.contains('k-rl'))) {
         c = el._kCible = mesure(el);
         if (!c) return;
         if (c !== el) el.classList.add('k-soul-hote');
