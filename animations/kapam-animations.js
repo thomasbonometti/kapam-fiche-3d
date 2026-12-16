@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.3.15 (15/12/2026)
+ * Kapam · animations du site · v0.4.0 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.15';
+  var VERSION = '0.4.0';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -122,8 +122,10 @@
     '.k-bascule>a{animation:kFondu var(--k-base) var(--k-ease)}',
 
     /* 8 : menu mobile, liens en cascade */
-    '@media (max-width:767px){.nav_content .is-nav-links>:not(.navbar_mobile-open),.nav_content .nav_mobile-contact{opacity:0;transform:translateY(12px);transition:opacity var(--k-base) var(--k-ease),transform var(--k-base) var(--k-ease)}' +
-      '.nav_content.is-open .is-nav-links>:not(.navbar_mobile-open),.nav_content.is-open .nav_mobile-contact{opacity:1;transform:none;transition-delay:calc(120ms + var(--k-i,0) * 40ms)}}',
+    // Morphing : le panneau grandit depuis le burger (JS), puis chaque lien monte dans son masque.
+    '@keyframes kMasque{from{transform:translateY(100%);clip-path:inset(0 0 100% 0)}to{transform:none;clip-path:inset(0)}}',
+    '.nav_content.k-menu-morph,.nav_content.k-menu-sort{transition:none !important;left:0 !important}',
+    '.nav_content.k-menu-morph .is-nav-links>:not(.navbar_mobile-open),.nav_content.k-menu-morph .nav_mobile-contact{animation:kMasque 650ms cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(200ms + var(--k-i,0) * 45ms)}',
 
     /* 9 : panneau de recherche */
     '.recherche-panneau_boite{animation:kDescend var(--k-base) var(--k-ease)}',
@@ -166,9 +168,13 @@
     '@media (max-width:767px){.k-trait{left:-10px}}',
 
     /* 34 : volets « Mon devis » et demande de devis, depuis la droite */
+    // Le glissement ne sert que si le volet n'a pas de bouton de départ (sinon : morphing, voir plus bas).
     '@keyframes kVolet{from{transform:translateX(100%)}}',
-    '.modal_van-compatible .modal-compat_carte.is-devis{animation:kVolet 380ms var(--k-ease)}',
-    '.modal_van-compatible:has(.modal-compat_carte.is-devis) .modal-compat_overlay{animation:kFondu var(--k-base) var(--k-ease)}',
+    '.modal_van-compatible:not(.k-morph) .modal-compat_carte.is-devis{animation:kVolet 380ms var(--k-ease)}',
+    '.modal_van-compatible:not(.k-morph):has(.modal-compat_carte.is-devis) .modal-compat_overlay{animation:kFondu var(--k-base) var(--k-ease)}',
+    /* 34 bis : morphing, le bouton cliqué grandit jusqu'au volet */
+    '.k-morphe{position:absolute;inset:0;pointer-events:none;will-change:clip-path}',
+    '.k-morph .modal-compat_carte.is-devis{animation:none}',
     '.k-volet-sort .modal-compat_carte.is-devis{transform:translateX(100%);transition:transform 260ms cubic-bezier(.5,0,.75,0)}',
     '.k-volet-sort .modal-compat_overlay{opacity:0;transition:opacity 260ms ease}',
     '@media (prefers-reduced-motion:reduce){.modal_van-compatible .modal-compat_carte.is-devis,.modal_van-compatible .modal-compat_overlay{animation:none}}',
@@ -786,13 +792,14 @@
   // Écoutes posées dès l'exécution du script : en tête de page, elles passent avant celles
   // du script du devis (pied de page), ce qui permet d'animer la fermeture et le retrait.
   function anime() { return !!window.gsap && !reduce; }
-  var boutonClic = null, dernierClic = null;
+  var boutonClic = null, dernierClic = null, declencheur = null;
   function ecoutes() {
     // 34 : fermeture animée des deux volets (« Mon devis » et demande de devis)
     var passe = false;
     function volet(el) { var m = el && el.closest('.modal_van-compatible'); return m && m.querySelector('.modal-compat_carte.is-devis') ? m : null; }
     function fermerAnime(m, suite) {
       if (!anime()) { suite(); return; }
+      if (m._kMorph && m._kMorph.fermer(suite)) return; // retour vers le bouton de départ
       m.classList.add('k-volet-sort');
       setTimeout(function () { suite(); m.classList.remove('k-volet-sort'); }, 270);
     }
@@ -824,6 +831,15 @@
     }
     window.addEventListener('pointerdown', noter, true);
     window.addEventListener('keydown', noter, true);
+
+    // 34 bis : dernier bouton activé, point de départ du morphing des volets
+    function depart(e) {
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      var b = e.target.closest && e.target.closest('a, button, [role="button"], input[type="submit"]');
+      if (b) declencheur = { el: b, t: Date.now() };
+    }
+    window.addEventListener('pointerdown', depart, true);
+    window.addEventListener('keydown', depart, true);
 
     // 39 : retrait d'une ligne, qui se replie, puis « Annuler » pendant 5 s
     var passeRetrait = false;
@@ -903,6 +919,77 @@
   }
   api._coche = coche;
 
+  /* ---------- 34 bis : morphing ---------- */
+
+  // Découpe (clip-path) qui ne laisse voir que le rectangle r, dans la boîte b.
+  function decoupe(r, b, rayon) {
+    var px = function (v) { return Math.round(v) + 'px'; };
+    return 'inset(' + px(r.top - b.top) + ' ' + px(b.right - r.right) + ' ' + px(b.bottom - r.bottom) + ' ' + px(r.left - b.left) + ' round ' + px(rayon) + ')';
+  }
+  function visibleEcran(r) {
+    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  }
+  function couleur(el) {
+    var c = getComputedStyle(el).backgroundColor;
+    return /rgba\(.*,\s*0\)$|transparent/.test(c) ? null : c;
+  }
+
+  // Le volet s'ouvre : une forme part du bouton cliqué et grandit jusqu'au volet,
+  // puis le contenu du volet arrive en cascade. Sans bouton de départ : glissement habituel.
+  function morphVolet(m) {
+    var carte = m.querySelector('.modal-compat_carte.is-devis'), ov = m.querySelector('.modal-compat_overlay');
+    var src = declencheur && Date.now() - declencheur.t < 1500 ? declencheur.el : null;
+    var rs = src && src.getBoundingClientRect();
+    if (!carte || !rs || !visibleEcran(rs) || carte.contains(src)) { m.classList.remove('k-morph'); m._kMorph = null; return; }
+    m.classList.add('k-morph');
+    var rc = carte.getBoundingClientRect(), vue = m.getBoundingClientRect();
+    var fond = couleur(carte) || '#fff', depuis = couleur(src) || fond;
+    var rayon = parseFloat(getComputedStyle(src).borderTopLeftRadius) || 8;
+    var forme = document.createElement('div');
+    forme.className = 'k-morphe';
+    forme.style.background = fond;
+    m.insertBefore(forme, carte);
+    var dur = 560, ease = 'cubic-bezier(.65,0,.25,1)';
+    forme.animate([
+      { clipPath: decoupe(rs, vue, rayon), backgroundColor: depuis },
+      { backgroundColor: fond, offset: 0.4 },
+      { clipPath: decoupe(rc, vue, 0), backgroundColor: fond }
+    ], { duration: dur, easing: ease }).onfinish = function () { forme.remove(); };
+    if (ov) ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });
+    carte.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: dur + 80, easing: 'linear' });
+    $$(':scope > *', carte).filter(shown).forEach(function (el, i) {
+      el.animate([{ transform: 'translateY(14px)' }, { transform: 'none' }],
+        { duration: 520, delay: 300 + i * 60, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+    });
+    // Fermeture : la forme revient vers le bouton, s'il est encore à l'écran.
+    m._kMorph = {
+      fermer: function (suite) {
+        var r = src.getBoundingClientRect();
+        if (!visibleEcran(r)) return false;
+        var rc2 = carte.getBoundingClientRect(), vue2 = m.getBoundingClientRect();
+        var f = document.createElement('div');
+        f.className = 'k-morphe';
+        f.style.background = fond;
+        m.insertBefore(f, carte);
+        carte.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
+        if (ov) ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'forwards' });
+        f.animate([
+          { clipPath: decoupe(rc2, vue2, 0), backgroundColor: fond },
+          { backgroundColor: fond, offset: 0.6 },
+          { clipPath: decoupe(r, vue2, rayon), backgroundColor: depuis }
+        ], { duration: 340, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).onfinish = function () {
+          suite();
+          f.remove();
+          carte.getAnimations().forEach(function (a) { a.cancel(); });
+          if (ov) ov.getAnimations().forEach(function (a) { a.cancel(); });
+          m.classList.remove('k-morph');
+        };
+        m._kMorph = null;
+        return true;
+      }
+    };
+  }
+
   function monDevis(gsap, motion) {
     var MD = window.kapamMonDevis;
 
@@ -923,6 +1010,52 @@
         }
         vu = v;
       }).observe(ob, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    });
+
+    // 34 bis : morphing des volets
+    if (motion) $$('.modal_van-compatible').forEach(function (m) {
+      if (!m.querySelector('.modal-compat_carte.is-devis')) return;
+      var vu = shown(m);
+      new MutationObserver(function () {
+        var v = shown(m);
+        if (v && !vu) morphVolet(m);
+        vu = v;
+      }).observe(m, { attributes: true, attributeFilter: ['style', 'class'] });
+    });
+
+    // Menu mobile : le panneau grandit depuis le burger
+    if (motion) $$('.nav_content').forEach(function (c) {
+      var ouvert = c.classList.contains('is-open'), enCours = null;
+      new MutationObserver(function () {
+        var o = c.classList.contains('is-open');
+        if (o === ouvert) return;
+        ouvert = o;
+        var b = $$('.nav_menu-btn').filter(function (x) { return x.getBoundingClientRect().width > 0; })[0];
+        if (!b) return;
+        if (enCours) { enCours.cancel(); enCours = null; }
+        c.classList.remove('k-menu-morph', 'k-menu-sort');
+        if (o) {
+          c.classList.add('k-menu-morph');
+          var rc = c.getBoundingClientRect();
+          enCours = c.animate([{ clipPath: decoupe(b.getBoundingClientRect(), rc, 12) }, { clipPath: decoupe(rc, rc, 0) }],
+            { duration: 560, easing: 'cubic-bezier(.65,0,.25,1)' });
+          enCours.onfinish = function () { enCours = null; setTimeout(function () { c.classList.remove('k-menu-morph'); }, 1200); };
+        } else {
+          c.classList.add('k-menu-sort');
+          var rf = c.getBoundingClientRect();
+          enCours = c.animate([{ clipPath: decoupe(rf, rf, 0) }, { clipPath: decoupe(b.getBoundingClientRect(), rf, 12) }],
+            { duration: 340, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+          enCours.onfinish = function () {
+            // Le panneau repart hors écran d'un coup (il est entièrement découpé), puis on rend la main au site.
+            c.style.transition = 'none';
+            c.classList.remove('k-menu-sort');
+            void c.offsetWidth;
+            if (enCours) enCours.cancel();
+            enCours = null;
+            requestAnimationFrame(function () { c.style.transition = ''; });
+          };
+        }
+      }).observe(c, { attributes: true, attributeFilter: ['class'] });
     });
 
     // 40 : rien à faire en JS, la teinte suit aria-pressed (CSS)
