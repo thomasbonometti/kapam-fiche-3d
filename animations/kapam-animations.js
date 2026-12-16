@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.4.8 (16/12/2026)
+ * Kapam · animations du site · v0.4.9 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.4.8';
+  var VERSION = '0.4.9';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -929,7 +929,8 @@
   }
 
   // Coin supérieur droit de l'écran : point de départ (et d'arrivée) des morphings.
-  function coin() { return { top: 0, right: innerWidth, bottom: 0, left: innerWidth }; }
+  // b : boîte de référence (la place réservée à la barre de défilement n'en fait pas partie).
+  function coin(b) { return { top: b.top, right: b.right, bottom: b.top, left: b.right }; }
   // Ouverture qui démarre tout de suite et se pose en douceur (pas de temps mort au début).
   var MORPH = { ouvre: 560, ferme: 360, contenu: 0.62, rayon: 32, easeOuvre: 'cubic-bezier(.32,.72,0,1)', easeFerme: 'cubic-bezier(.65,0,.35,1)' };
 
@@ -947,7 +948,7 @@
     m.insertBefore(forme, carte);
     var dur = MORPH.ouvre, debut = Math.round(dur * MORPH.contenu);
     // forwards : la forme garde sa découpe finale jusqu'à son retrait.
-    forme.animate([{ clipPath: decoupe(coin(), vue, MORPH.rayon) }, { clipPath: decoupe(rc, vue, 0) }],
+    forme.animate([{ clipPath: decoupe(coin(vue), vue, MORPH.rayon) }, { clipPath: decoupe(rc, vue, 0) }],
       { duration: dur, easing: MORPH.easeOuvre, fill: 'forwards' });
     if (ov) ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });
     // La forme blanche reste sous le volet tant qu'il n'est pas entièrement opaque (sinon il clignote).
@@ -968,7 +969,7 @@
         carte.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
         if (ov) ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MORPH.ferme, delay: 80, fill: 'forwards' });
         // fill both : découpée dès la première image, même pendant le délai (sinon flash blanc plein écran).
-        f.animate([{ clipPath: decoupe(rc2, vue2, 0) }, { clipPath: decoupe(coin(), vue2, MORPH.rayon) }],
+        f.animate([{ clipPath: decoupe(rc2, vue2, 0) }, { clipPath: decoupe(coin(vue2), vue2, MORPH.rayon) }],
           { duration: MORPH.ferme, delay: 80, easing: MORPH.easeFerme, fill: 'both' }).onfinish = function () {
           suite();
           f.remove();
@@ -1027,14 +1028,14 @@
         if (o) {
           c.classList.add('k-menu-morph');
           var rc = c.getBoundingClientRect();
-          enCours = c.animate([{ clipPath: decoupe(coin(), rc, MORPH.rayon) }, { clipPath: decoupe(rc, rc, 0) }],
+          enCours = c.animate([{ clipPath: decoupe(coin(rc), rc, MORPH.rayon) }, { clipPath: decoupe(rc, rc, 0) }],
             { duration: MORPH.ouvre, easing: MORPH.easeOuvre });
           enCours.onfinish = function () { enCours = null; setTimeout(function () { c.classList.remove('k-menu-morph'); }, 1200); };
         } else {
           c.classList.add('k-menu-sort');
           var rf = c.getBoundingClientRect();
           var efface = $$(':scope > *', c).map(function (x) { return x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }); });
-          enCours = c.animate([{ clipPath: decoupe(rf, rf, 0) }, { clipPath: decoupe(coin(), rf, MORPH.rayon) }],
+          enCours = c.animate([{ clipPath: decoupe(rf, rf, 0) }, { clipPath: decoupe(coin(rf), rf, MORPH.rayon) }],
             { duration: MORPH.ferme, delay: 80, easing: MORPH.easeFerme, fill: 'both' });
           enCours._efface = efface;
           enCours.onfinish = function () {
