@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.8.0).
+/*! Kapam · script unique du site (KapamSite 1.8.1).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.8.0', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.8.1', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -55,7 +55,7 @@
     (function(){document.head.insertAdjacentHTML('beforeend','<style id="kmp">@media (max-width:767px){.swiper-mobile-element-wr .swiper-pagination{gap:0!important;height:2px!important;background:#e7e5e4!important;border-radius:2px}.swiper-mobile-element-wr .swiper-pagination-bullet{height:2px!important;margin:0!important;background:0 0!important;border-radius:2px!important}.swiper-mobile-element-wr .swiper-pagination-bullet-active{background:#0c0a09!important}.swiper-mobile-btn-wr{width:auto!important;gap:0!important}.swiper-mobile-element-wr :is(.swiper-button-prev,.swiper-button-next){border:0!important;background:0 0!important;width:40px!important;height:40px!important}.swiper-mobile-element-wr [class*=swiper-button] img{width:18px!important;height:18px!important}.swiper-mobile-element-wr .swiper-button-disabled{opacity:.3!important}}</style>')})();
   });
   lance('KapamAnimations', function () {
-    /* KapamAnimations 0.9.8 (en-tête). Animations et survols du site : morphing des volets et du menu
+    /* KapamAnimations 0.9.9 (en-tête). Animations et survols du site : morphing des volets et du menu
        mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
        sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
        (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -69,9 +69,11 @@
        couverture dépliée depuis son coin supérieur droit puis en parallaxe, citation ligne par ligne,
        photos du rail révélées, bloc kit et autres réalisations en cascade ; cartes « Autres
        réalisations » avec la flèche ronde des cartes van ; CTA final « Grand titre et pellicule » :
-       la photo du centre se déplie, les autres glissent depuis le centre, puis parallaxe. */
+       la photo du centre se déplie, les autres glissent depuis le centre, puis parallaxe.
+       0.9.9 (bug signalé par Thomas, 16/12, 13 h 42) : cartes réalisation, au survol, la pastille et
+       l'étiquette du modèle suivent la photo recadrée et restent à 12 px de son bord. */
     /*!
-     * Kapam · animations du site · v0.9.8 (16/12/2026)
+     * Kapam · animations du site · v0.9.9 (16/12/2026)
      *
      * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
      *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -115,7 +117,7 @@
     (function () {
       'use strict';
 
-      var VERSION = '0.9.8';
+      var VERSION = '0.9.9';
 
       var CFG = {
         titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
@@ -282,9 +284,13 @@
         '.k-van .slider-vente-van_text-wr{cursor:pointer}',
         '.k-chv{position:absolute;z-index:5;top:50%;width:34px;height:34px;margin-top:-17px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#0c0a09;display:none;place-items:center;cursor:pointer;opacity:0;transition:opacity 450ms var(--k-ease),transform 450ms var(--k-ease)}',
         '.k-chv svg{width:16px;height:16px}.k-chv.k-p{left:10px;transform:translateX(-6px)}.k-chv.k-n{right:10px;transform:translateX(6px)}.k-chv[disabled]{visibility:hidden}',
-        '.k-pastille{position:absolute;z-index:3;top:12px;right:12px;width:52px;height:52px;border-radius:50%;background:#0c0a09;color:#fff;display:grid;place-items:center;pointer-events:none;clip-path:circle(0% at 100% 0%);transition:clip-path 700ms cubic-bezier(.32,.72,0,1)}',
+        '.k-pastille{position:absolute;z-index:3;top:12px;right:12px;width:52px;height:52px;border-radius:50%;background:#0c0a09;color:#fff;display:grid;place-items:center;pointer-events:none;clip-path:circle(0% at 100% 0%);transition:clip-path 700ms cubic-bezier(.32,.72,0,1),transform 700ms cubic-bezier(.32,.72,0,1)}',
         '.k-pastille svg{width:20px;height:20px;opacity:0;transform:translate(-6px,6px);transition:opacity 450ms,transform 700ms var(--k-ease)}',
         '.k-rea{position:relative}.k-rea .home_rea_img-thumb{clip-path:inset(0% round 16px);transition:transform 1.1s var(--k-ease),clip-path 700ms cubic-bezier(.32,.72,0,1),filter 700ms var(--k-ease)!important}',
+        /* 0.9.9 : au survol, la photo recadrée rentre de 1,7 % par côté (--k-rx, --k-ry posés par cartesRea) ;
+           la pastille et l'étiquette du modèle la suivent pour rester à 12 px du bord. Sélecteurs en a.k-rea :
+           html.k-rea sert aussi à l'entrée de la fiche réalisation. */
+        'a.k-rea .tag.is-home-rea{transition:transform 700ms cubic-bezier(.32,.72,0,1)}',
         '@keyframes kFlDiag{0%{transform:none;opacity:1}40%{transform:translate(9px,-9px);opacity:0}41%{transform:translate(-9px,9px);opacity:0}100%{transform:none;opacity:1}}',
         '@media (hover:hover) and (pointer:fine){' +
           '.k-chv{display:grid}' +
@@ -301,6 +307,8 @@
           'html .k-rea:hover .home_rea_img-thumb{opacity:1;transform:scale(1.08);clip-path:inset(5.3% round 18.5px);filter:brightness(.92)}' +
           'html .k-rea:hover .home_rea_title{text-decoration:none!important}' +
           '.k-rea:hover .k-pastille{clip-path:circle(75% at 50% 50%)}' +
+          'a.k-rea:hover .k-pastille{transform:translate(calc(var(--k-rx,0px)*-1),var(--k-ry,0px))}' +
+          'a.k-rea:hover .tag.is-home-rea{transform:translate(var(--k-rx,0px),var(--k-ry,0px))}' +
           '.k-rea:hover .k-pastille svg{opacity:1;transform:none;transition-delay:120ms}}',
         /* Accordéons (choix A2 et A4 du 16/12), à la souris seulement */
         '.k-apercu{contain:inline-size;box-sizing:border-box;max-width:100%;min-width:0;margin:0;overflow:hidden;max-height:0;opacity:0;white-space:nowrap;text-overflow:ellipsis;color:#8d7f69;font-size:15px;line-height:1.5;pointer-events:none;transition:max-height 450ms var(--k-ease),opacity 450ms var(--k-ease),margin 450ms var(--k-ease)}',
@@ -1008,6 +1016,14 @@
         $$('.home_rea_link-block').forEach(function (a) {
           if (a.classList.contains('k-rea') || !a.querySelector('.home_rea_img-thumb')) return;
           a.classList.add('k-rea');
+          // Retrait de la photo recadrée au survol, par côté : (1 - 1,08 × (1 - 2 × 5,3 %)) / 2.
+          var img = a.querySelector('.home_rea_img-thumb');
+          var retrait = function () {
+            a.style.setProperty('--k-rx', (img.offsetWidth * 0.01724).toFixed(1) + 'px');
+            a.style.setProperty('--k-ry', (img.offsetHeight * 0.01724).toFixed(1) + 'px');
+          };
+          retrait();
+          if (window.ResizeObserver) new ResizeObserver(retrait).observe(img);
           var p = document.createElement('span');
           p.className = 'k-pastille';
           p.setAttribute('aria-hidden', 'true');
