@@ -1,4 +1,4 @@
-/* KapamAnimations 0.9.4 (en-tête). Animations et survols du site : morphing des volets et du menu
+/* KapamAnimations 0.9.5 (en-tête). Animations et survols du site : morphing des volets et du menu
    mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
    sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
    (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -9,7 +9,7 @@
    l'accueil masque le hero avant l'affichage. Le reste démarre à DOMContentLoaded (GSAP et
    ScrollTrigger sont chargés en fin de page, SplitText est chargé par le module). */
 /*!
- * Kapam · animations du site · v0.9.4 (16/12/2026)
+ * Kapam · animations du site · v0.9.5 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -53,7 +53,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.9.4';
+  var VERSION = '0.9.5';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -117,6 +117,18 @@
   // le texte du hero jusqu'à l'animation. Secours CSS : tout réapparaît à 1,6 s.
   if (isHome && !reduce && document.readyState === 'loading') html.classList.add('k-intro');
 
+  // Galerie du hero des pages formules (choix 3 de Thomas, 16/12, 12 h 18) : photos cachées
+  // dès le premier affichage, puis entrée unique (voir heroFormule). Secours CSS à 2,4 s.
+  var hfDepart = 0;
+  // innerWidth en plus de matchMedia : pendant la lecture de l'en-tête, certains navigateurs
+  // n'évaluent pas encore les media queries. Le CSS reste borné à 768 px et plus, et
+  // heroFormule revérifie la largeur une fois la page lue.
+  if (!reduce && !isConfig && document.readyState === 'loading' &&
+      ((window.innerWidth || 0) >= 768 || (window.matchMedia && matchMedia('(min-width: 768px)').matches))) {
+    html.classList.add('k-hf');
+    hfDepart = (window.performance && performance.now()) || 0;
+  }
+
   /* ---------- CSS ---------- */
 
   var css = [
@@ -127,6 +139,12 @@
     '@keyframes kDescend{from{opacity:0;transform:translateY(-8px)}}',
     '@keyframes kPop{40%{transform:scale(1.3)}}',
     '@keyframes kSecours{to{visibility:visible}}',
+    /* Hero des pages formules : la photo du centre part repliée dans son coin supérieur droit,
+       les deux voisines sont invisibles ; tout réapparaît seul à 2,4 s si le script ne passe pas. */
+    '@keyframes kHfSecours{to{clip-path:none;opacity:1}}',
+    '@media (min-width:768px){' +
+      'html.k-hf .formule-hero_galerie_item.is-central{clip-path:inset(0% 0% 100% 100% round 16px);animation:kHfSecours 0s 2.4s forwards}' +
+      'html.k-hf .formule-hero_galerie_item:not(.is-central){opacity:0;animation:kHfSecours 0s 2.4s forwards}}',
 
     /* 1 : survols et ouvertures existants, une seule courbe */
     '.button-primary,.nav_link,.footer_nav-link,.footer_social-link,.w-input,.w-select{transition-duration:var(--k-fast)!important;transition-timing-function:var(--k-ease)!important}',
@@ -568,10 +586,57 @@
     }
   }
 
+  /* ---------- Hero des pages formules : entrée unique des trois photos ---------- */
+
+  // Choix 3 de Thomas (16/12, 12 h 18), à la place du zoom lent qui sautait au chargement.
+  // La photo du centre se déplie depuis son coin supérieur droit (même geste que les volets
+  // et le bloc CTA), la photo grandit à peine à l'intérieur ; les deux voisines glissent depuis
+  // le centre vers l'extérieur, en fondu, à 0,1 s d'écart. Moins d'une seconde, une seule fois.
+  // Ordinateur et tablette seulement (sur mobile, la galerie est en boucle, KapamGalerieInfinie).
+  var HF = { deplie: 750, photo: 900, glisse: 550, depart: 250, ecart: 100, decalage: 32, attente: 700, limite: 2200 };
+  function heroFormule() {
+    if (!html.classList.contains('k-hf')) return;
+    var fin = function () { html.classList.remove('k-hf'); };
+    var g = document.querySelector('.formule-hero_galerie');
+    var items = g ? $$('.formule-hero_galerie_item', g).filter(rendered) : [];
+    var centre = g && g.querySelector('.formule-hero_galerie_item.is-central');
+    var large = window.matchMedia ? matchMedia('(min-width: 768px)').matches : window.innerWidth >= 768;
+    if (!large || items.length !== 3 || !centre || !rendered(centre) || !centre.animate) { fin(); return; }
+    var img = centre.querySelector('img');
+    var lance = false;
+    var go = function () {
+      if (lance) return;
+      lance = true;
+      // Trop tard (page très lente) : le secours CSS a déjà tout montré, on n'anime pas.
+      if (!html.classList.contains('k-hf') || ((window.performance && performance.now()) || 0) - hfDepart > HF.limite) { fin(); return; }
+      var rayon = getComputedStyle(centre).borderTopLeftRadius || '0px';
+      var ease = 'cubic-bezier(.32,.72,0,1)';
+      centre.animate([{ clipPath: 'inset(0% 0% 100% 100% round ' + rayon + ')' }, { clipPath: 'inset(0% 0% 0% 0% round ' + rayon + ')' }],
+        { duration: HF.deplie, easing: ease, fill: 'backwards' });
+      if (img) img.animate([{ transform: 'scale(1.08)' }, { transform: 'none' }], { duration: HF.photo, easing: ease, fill: 'backwards' });
+      var rc = centre.getBoundingClientRect(), cx = rc.left + rc.width / 2;
+      items.filter(function (x) { return x !== centre; })
+        .sort(function (a, b) { return a.getBoundingClientRect().left - b.getBoundingClientRect().left; })
+        .forEach(function (it, i) {
+          var r = it.getBoundingClientRect();
+          var dx = r.left + r.width / 2 < cx ? HF.decalage : -HF.decalage; // part du côté du centre
+          it.animate([{ opacity: 0, transform: 'translateX(' + dx + 'px)' }, { opacity: 1, transform: 'none' }],
+            { duration: HF.glisse, delay: HF.depart + i * HF.ecart, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+        });
+      // Les animations tiennent l'état de départ (fill backwards) : on peut retirer la classe tout de suite.
+      fin();
+    };
+    // On attend que la photo du centre soit prête (au plus 0,7 s), pour ne pas déplier un cadre vide.
+    setTimeout(go, HF.attente);
+    if (!img || (img.complete && img.naturalWidth)) go();
+    else if (img.decode) img.decode().then(go, go);
+    else img.addEventListener('load', go);
+  }
+
   /* ---------- 13 : zoom très lent des photos de hero ---------- */
 
   function zoomHeros() {
-    $$('img.home_hero_video, .landing_hero_img, .formule-hero_galerie_img, .boutique_hero_grid-img').forEach(function (img) {
+    $$('img.home_hero_video, .landing_hero_img, .boutique_hero_grid-img').forEach(function (img) {
       if (!rendered(img) || img.getBoundingClientRect().top > window.innerHeight) return;
       var p = img.parentElement, cs = getComputedStyle(p);
       if (cs.overflow === 'visible') {
@@ -1748,7 +1813,7 @@
   }
   function fail(e) {
     try { api.revealAll(); } catch (_) {}
-    html.classList.remove('k-intro');
+    html.classList.remove('k-intro', 'k-hf');
     if (window.console) console.warn('[KapamAnim] désactivé :', e);
   }
 
@@ -1764,7 +1829,7 @@
     if (document.body) corps(); else document.addEventListener('DOMContentLoaded', corps);
   });
   // Cartes : dès que la page est lue (la flèche remplace « Voir le van » avant l'affichage)
-  var pret = function () { safe('cartes van et réalisations', cartes2); };
+  var pret = function () { safe('cartes van et réalisations', cartes2); safe('hero des formules', heroFormule); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pret); else pret();
   window.addEventListener('load', function () { try { cartesVan(); } catch (e) {} });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
