@@ -1,4 +1,4 @@
-/* KapamAnimations 0.9.9 (en-tête). Animations et survols du site : morphing des volets et du menu
+/* KapamAnimations 0.10.0 (en-tête). Animations et survols du site : morphing des volets et du menu
    mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
    sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
    (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -14,9 +14,13 @@
    réalisations » avec la flèche ronde des cartes van ; CTA final « Grand titre et pellicule » :
    la photo du centre se déplie, les autres glissent depuis le centre, puis parallaxe.
    0.9.9 (bug signalé par Thomas, 16/12, 13 h 42) : cartes réalisation, au survol, la pastille et
-   l'étiquette du modèle suivent la photo recadrée et restent à 12 px de son bord. */
+   l'étiquette du modèle suivent la photo recadrée et restent à 12 px de son bord.
+   0.10.0 (choix F2 de Thomas, 16/12, 14 h 32, planche « Kapam · survol des cartes formule ») :
+   cartes formule, au survol, le fond fonce, la photo se recadre dans la carte (8 px, rayon 8 px),
+   l'étiquette la suit, et le bouton contour se remplit de noir depuis son coin pendant que son
+   libellé roule. Le titre ne se souligne plus. */
 /*!
- * Kapam · animations du site · v0.9.9 (16/12/2026)
+ * Kapam · animations du site · v0.10.0 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -60,7 +64,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.9.9';
+  var VERSION = '0.10.0';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
@@ -253,6 +257,26 @@
       'a.k-rea:hover .k-pastille{transform:translate(calc(var(--k-rx,0px)*-1),var(--k-ry,0px))}' +
       'a.k-rea:hover .tag.is-home-rea{transform:translate(var(--k-rx,0px),var(--k-ry,0px))}' +
       '.k-rea:hover .k-pastille svg{opacity:1;transform:none;transition-delay:120ms}}',
+    /* Cartes formule (choix F2 du 16/12, 14 h 32) : fond qui fonce, photo recadrée dans la carte,
+       étiquette qui suit la photo, bouton contour rempli depuis son coin et libellé qui roule.
+       Le même état s'affiche quand un élément de la carte a le focus clavier. */
+    'a.k-cf-btn{position:relative;isolation:isolate;overflow:hidden}',
+    '.k-cf-fond{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:#0c0a09;clip-path:circle(0% at 100% 0%);transition:clip-path 340ms cubic-bezier(.32,.72,0,1);pointer-events:none}',
+    '@media (hover:hover) and (pointer:fine){' +
+      '.formule_card.k-cf{transition:background-color 700ms var(--k-ease)}' +
+      '.formule_card.k-cf .formule_card_image{clip-path:inset(0px round 0px);transition:clip-path 700ms cubic-bezier(.32,.72,0,1)}' +
+      '.formule_card.k-cf .formule_card_image .tag{transition:transform 700ms cubic-bezier(.32,.72,0,1)}' +
+      '.formule_card.k-cf a.k-cf-btn{transition-property:color,border-color!important;transition-duration:340ms!important;transition-timing-function:cubic-bezier(.32,.72,0,1)!important}' +
+      '.formule_card.k-cf a.k-cf-btn *{color:inherit!important}' +
+      ['.formule_card.k-cf:hover', '.formule_card.k-cf:has(:focus-visible)'].map(function (h) {
+        return h + '{background-color:#dbd8cd}' +
+          h + ' .formule_card_image{clip-path:inset(8px round 8px)}' +
+          'html ' + h + ' .formule_card_img{transform:scale(1.08)}' +
+          h + ' .formule_card_image .tag{transform:translate(8px,8px)}' +
+          'html ' + h + ' .formule_card_title{text-decoration:none!important}' +
+          h + ' a.k-cf-btn{color:#fff!important;border-color:#0c0a09!important}' +
+          h + ' .k-cf-fond{clip-path:circle(160% at 100% 0%)}';
+      }).join('') + '}',
     /* Accordéons (choix A2 et A4 du 16/12), à la souris seulement */
     '.k-apercu{contain:inline-size;box-sizing:border-box;max-width:100%;min-width:0;margin:0;overflow:hidden;max-height:0;opacity:0;white-space:nowrap;text-overflow:ellipsis;color:#8d7f69;font-size:15px;line-height:1.5;pointer-events:none;transition:max-height 450ms var(--k-ease),opacity 450ms var(--k-ease),margin 450ms var(--k-ease)}',
     '@media (hover:hover) and (pointer:fine){' +
@@ -816,12 +840,12 @@
     // L'élément qui porte tout le texte de la boîte ; sinon on enveloppe le texte (une fois).
     // Texte mêlé à d'autres éléments : on ne touche à rien.
     function interieur(boite) {
-      var n = [].filter.call(boite.childNodes, function (x) { return x.nodeType === 1 || (x.nodeType === 3 && x.nodeValue.trim()); });
+      var n = [].filter.call(boite.childNodes, function (x) { return (x.nodeType === 1 && !x.classList.contains('k-cf-fond')) || (x.nodeType === 3 && x.nodeValue.trim()); });
       if (n.length === 1 && n[0].nodeType === 1) return n[0].matches('img,svg') ? null : n[0];
       if (!n.length || n.some(function (x) { return x.nodeType === 1; })) return null;
       var sp = document.createElement('span');
       sp.className = 'k-roule-txt';
-      while (boite.firstChild) sp.appendChild(boite.firstChild);
+      [].slice.call(boite.childNodes).forEach(function (x) { if (!(x.nodeType === 1 && x.classList.contains('k-cf-fond'))) sp.appendChild(x); });
       boite.appendChild(sp);
       return sp;
     }
@@ -892,10 +916,16 @@
     }
     function survol(e, on) {
       if ((e.pointerType && e.pointerType !== 'mouse') || !anime() || !e.target.closest) return;
+      // Carte formule (F2) : entrer dans la carte fait rouler le libellé de son bouton visible.
+      var cf = e.target.closest('.formule_card.k-cf');
+      if (cf && !(e.relatedTarget && cf.contains(e.relatedTarget))) {
+        $$('.formule_card_content a.button-primary', cf).forEach(function (b) { if (rendered(b)) bouton(b, on); });
+      }
       var el = e.target.closest(CFG.soulignes);
       if (el && el.classList.contains('k-fleche')) return;
       if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) { lien(el, on); return; }
       el = e.target.closest(CFG.roulants);
+      if (el && el.closest('.formule_card.k-cf')) return;
       if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) bouton(el, on);
     }
     document.addEventListener('pointerover', function (e) { survol(e, true); });
@@ -988,10 +1018,33 @@
       t.appendChild(fl);
     });
   }
+  // Cartes formule (F2, 16/12, 14 h 32) : la carte reçoit k-cf ; chaque bouton contour reçoit
+  // son fond noir (k-cf-fond) qui se déplie depuis le coin supérieur droit. Un bouton plein
+  // garde le seul texte qui roule. Les boutons de KapamCartesFormule (f11) arrivent après :
+  // la fonction repasse avec l'observateur des cartes.
+  function cartesFormule() {
+    $$('.formule_card').forEach(function (c) {
+      var bs = $$('.formule_card_content a.button-primary', c);
+      if (!bs.length || !c.querySelector('.formule_card_image')) return;
+      c.classList.add('k-cf');
+      bs.forEach(function (b) {
+        if (b._kCf) return;
+        b._kCf = true;
+        var fond = getComputedStyle(b).backgroundColor;
+        if (!/rgba\(.*,\s*0\)|transparent/.test(fond)) return;
+        b.classList.add('k-cf-btn');
+        var f = document.createElement('span');
+        f.className = 'k-cf-fond';
+        f.setAttribute('aria-hidden', 'true');
+        b.insertBefore(f, b.firstChild);
+      });
+    });
+  }
   function cartes2() {
     cartesVan();
     cartesRea();
     cartesAutres();
+    cartesFormule();
     // Toute la carte van mène à la fiche : clic sur la photo (pas un glissement) ou sur le texte.
     document.addEventListener('click', function (e) {
       var c = e.target.closest && e.target.closest('.swiper-slide.is-vente-van.k-van');
@@ -1011,7 +1064,7 @@
     // Cartes ajoutées plus tard (carrousels, filtres)
     if (window.MutationObserver) {
       var t = null;
-      new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { cartesVan(); cartesRea(); cartesAutres(); }, 200); })
+      new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { cartesVan(); cartesRea(); cartesAutres(); cartesFormule(); }, 200); })
         .observe(document.body, { childList: true, subtree: true });
     }
   }
