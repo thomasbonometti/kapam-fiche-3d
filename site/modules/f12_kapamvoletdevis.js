@@ -239,8 +239,11 @@
     var nv = normer(v), mieux = null, long = 0;
     [].forEach.call(selVehicule.options, function (o) {
       if (!o.value) return;
-      var base = normer(o.value.split(' · ')[0]);
-      if (base && (nv.indexOf(base) === 0 || base.indexOf(nv) === 0) && base.length > long) { mieux = o; long = base.length; }
+      var t = o.textContent.split(' · ')[0], g = o.parentNode && o.parentNode.label ? o.parentNode.label + ' ' + t : t;
+      [t, g].forEach(function (c) {
+        var base = normer(c);
+        if (base && (nv.indexOf(base) === 0 || base.indexOf(nv) === 0) && base.length > long) { mieux = o; long = base.length; }
+      });
     });
     if (mieux) { selVehicule.value = mieux.value; selVehicule.dispatchEvent(new Event('change', { bubbles: true })); return true; }
     return false;
@@ -290,7 +293,7 @@
       slug: r ? r.id.replace('devis-projet-', '') : '',
       formule: r ? r.value : '',
       prenom: ($('Prenom') || {}).value || '',
-      vehicule: selVehicule && selVehicule.value && selVehicule.value !== 'Autre / pas encore choisi' ? selVehicule.value.split(' · ')[0] : '',
+      vehicule: selVehicule && selVehicule.value && selVehicule.value !== 'Autre / pas encore choisi' ? selVehicule.options[selVehicule.selectedIndex].textContent.split(' · ')[0] : '',
       lignes: lignesDevis()
     };
   });
