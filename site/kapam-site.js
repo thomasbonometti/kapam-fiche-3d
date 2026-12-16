@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.10.0).
+/*! Kapam · script unique du site (KapamSite 1.10.1).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.10.0', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.10.1', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -55,7 +55,7 @@
     (function(){document.head.insertAdjacentHTML('beforeend','<style id="kmp">@media (max-width:767px){.swiper-mobile-element-wr .swiper-pagination{gap:0!important;height:2px!important;background:#e7e5e4!important;border-radius:2px}.swiper-mobile-element-wr .swiper-pagination-bullet{height:2px!important;margin:0!important;background:0 0!important;border-radius:2px!important}.swiper-mobile-element-wr .swiper-pagination-bullet-active{background:#0c0a09!important}.swiper-mobile-btn-wr{width:auto!important;gap:0!important}.swiper-mobile-element-wr :is(.swiper-button-prev,.swiper-button-next){border:0!important;background:0 0!important;width:40px!important;height:40px!important}.swiper-mobile-element-wr [class*=swiper-button] img{width:18px!important;height:18px!important}.swiper-mobile-element-wr .swiper-button-disabled{opacity:.3!important}}</style>')})();
   });
   lance('KapamAnimations', function () {
-    /* KapamAnimations 0.10.0 (en-tête). Animations et survols du site : morphing des volets et du menu
+    /* KapamAnimations 0.10.1 (en-tête). Animations et survols du site : morphing des volets et du menu
        mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
        sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
        (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -75,9 +75,11 @@
        0.10.0 (choix F2 de Thomas, 16/12, 14 h 32, planche « Kapam · survol des cartes formule ») :
        cartes formule, au survol, le fond fonce, la photo se recadre dans la carte (8 px, rayon 8 px),
        l'étiquette la suit, et le bouton contour se remplit de noir depuis son coin pendant que son
-       libellé roule. Le titre ne se souligne plus. */
+       libellé roule. Le titre ne se souligne plus.
+       0.10.1 (retour de Thomas, 16/12, 14 h 42 : pas de passage du vide au plein) : le bouton contour
+       passe en fond blanc, en fondu, au lieu de se remplir de noir (choix « Fond blanc », 14 h 45). */
     /*!
-     * Kapam · animations du site · v0.10.0 (16/12/2026)
+     * Kapam · animations du site · v0.10.1 (16/12/2026)
      *
      * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
      *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -121,7 +123,7 @@
     (function () {
       'use strict';
 
-      var VERSION = '0.10.0';
+      var VERSION = '0.10.1';
 
       var CFG = {
         titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
@@ -314,25 +316,21 @@
           'a.k-rea:hover .k-pastille{transform:translate(calc(var(--k-rx,0px)*-1),var(--k-ry,0px))}' +
           'a.k-rea:hover .tag.is-home-rea{transform:translate(var(--k-rx,0px),var(--k-ry,0px))}' +
           '.k-rea:hover .k-pastille svg{opacity:1;transform:none;transition-delay:120ms}}',
-        /* Cartes formule (choix F2 du 16/12, 14 h 32) : fond qui fonce, photo recadrée dans la carte,
-           étiquette qui suit la photo, bouton contour rempli depuis son coin et libellé qui roule.
-           Le même état s'affiche quand un élément de la carte a le focus clavier. */
-        'a.k-cf-btn{position:relative;isolation:isolate;overflow:hidden}',
-        '.k-cf-fond{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:#0c0a09;clip-path:circle(0% at 100% 0%);transition:clip-path 340ms cubic-bezier(.32,.72,0,1);pointer-events:none}',
+        /* Cartes formule (choix F2 du 16/12, 14 h 32 ; bouton « Fond blanc », 14 h 45) : fond qui fonce,
+           photo recadrée dans la carte, étiquette qui suit la photo, bouton contour qui passe en fond
+           blanc en fondu et libellé qui roule. Même état quand un élément de la carte a le focus clavier. */
         '@media (hover:hover) and (pointer:fine){' +
           '.formule_card.k-cf{transition:background-color 700ms var(--k-ease)}' +
           '.formule_card.k-cf .formule_card_image{clip-path:inset(0px round 0px);transition:clip-path 700ms cubic-bezier(.32,.72,0,1)}' +
           '.formule_card.k-cf .formule_card_image .tag{transition:transform 700ms cubic-bezier(.32,.72,0,1)}' +
-          '.formule_card.k-cf a.k-cf-btn{transition-property:color,border-color!important;transition-duration:340ms!important;transition-timing-function:cubic-bezier(.32,.72,0,1)!important}' +
-          '.formule_card.k-cf a.k-cf-btn *{color:inherit!important}' +
+          '.formule_card.k-cf a.k-cf-btn{transition-property:background-color,border-color!important;transition-duration:450ms!important;transition-timing-function:var(--k-ease)!important}' +
           ['.formule_card.k-cf:hover', '.formule_card.k-cf:has(:focus-visible)'].map(function (h) {
             return h + '{background-color:#dbd8cd}' +
               h + ' .formule_card_image{clip-path:inset(8px round 8px)}' +
               'html ' + h + ' .formule_card_img{transform:scale(1.08)}' +
               h + ' .formule_card_image .tag{transform:translate(8px,8px)}' +
               'html ' + h + ' .formule_card_title{text-decoration:none!important}' +
-              h + ' a.k-cf-btn{color:#fff!important;border-color:#0c0a09!important}' +
-              h + ' .k-cf-fond{clip-path:circle(160% at 100% 0%)}';
+              h + ' a.k-cf-btn{background-color:#fff!important;border-color:#fff!important}';
           }).join('') + '}',
         /* Accordéons (choix A2 et A4 du 16/12), à la souris seulement */
         '.k-apercu{contain:inline-size;box-sizing:border-box;max-width:100%;min-width:0;margin:0;overflow:hidden;max-height:0;opacity:0;white-space:nowrap;text-overflow:ellipsis;color:#8d7f69;font-size:15px;line-height:1.5;pointer-events:none;transition:max-height 450ms var(--k-ease),opacity 450ms var(--k-ease),margin 450ms var(--k-ease)}',
@@ -897,12 +895,12 @@
         // L'élément qui porte tout le texte de la boîte ; sinon on enveloppe le texte (une fois).
         // Texte mêlé à d'autres éléments : on ne touche à rien.
         function interieur(boite) {
-          var n = [].filter.call(boite.childNodes, function (x) { return (x.nodeType === 1 && !x.classList.contains('k-cf-fond')) || (x.nodeType === 3 && x.nodeValue.trim()); });
+          var n = [].filter.call(boite.childNodes, function (x) { return x.nodeType === 1 || (x.nodeType === 3 && x.nodeValue.trim()); });
           if (n.length === 1 && n[0].nodeType === 1) return n[0].matches('img,svg') ? null : n[0];
           if (!n.length || n.some(function (x) { return x.nodeType === 1; })) return null;
           var sp = document.createElement('span');
           sp.className = 'k-roule-txt';
-          [].slice.call(boite.childNodes).forEach(function (x) { if (!(x.nodeType === 1 && x.classList.contains('k-cf-fond'))) sp.appendChild(x); });
+          while (boite.firstChild) sp.appendChild(boite.firstChild);
           boite.appendChild(sp);
           return sp;
         }
@@ -1076,8 +1074,7 @@
         });
       }
       // Cartes formule (F2, 16/12, 14 h 32) : la carte reçoit k-cf ; chaque bouton contour reçoit
-      // son fond noir (k-cf-fond) qui se déplie depuis le coin supérieur droit. Un bouton plein
-      // garde le seul texte qui roule. Les boutons de KapamCartesFormule (f11) arrivent après :
+      // k-cf-btn (fond blanc au survol de la carte). Un bouton plein garde le seul texte qui roule. Les boutons de KapamCartesFormule (f11) arrivent après :
       // la fonction repasse avec l'observateur des cartes.
       function cartesFormule() {
         $$('.formule_card').forEach(function (c) {
@@ -1090,10 +1087,6 @@
             var fond = getComputedStyle(b).backgroundColor;
             if (!/rgba\(.*,\s*0\)|transparent/.test(fond)) return;
             b.classList.add('k-cf-btn');
-            var f = document.createElement('span');
-            f.className = 'k-cf-fond';
-            f.setAttribute('aria-hidden', 'true');
-            b.insertBefore(f, b.firstChild);
           });
         });
       }
