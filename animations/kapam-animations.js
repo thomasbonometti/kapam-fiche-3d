@@ -459,7 +459,7 @@
       var titre = h.querySelector('h1');
       var suite = ['.text-size-16', '.button-group', '.is-home-hero-star'].map(function (s) { return h.querySelector(s); }).filter(Boolean);
       if (titre && window.SplitText) {
-        var sp = masquer(window.SplitText.create(titre, { type: 'lines', mask: 'lines' }));
+        var sp = masquer(window.SplitText.create(titre, { type: 'lines', mask: 'lines', reduceWhiteSpace: false }));
         gsap.set(sp.lines, { yPercent: DEPART });
         gsap.to(sp.lines, { yPercent: 0, duration: 0.9, ease: CFG.ease, stagger: 0.08, onComplete: function () { sp.revert(); } });
       } else if (titre) {
@@ -506,6 +506,8 @@
 
   /* ---------- 15 : titres de section, ligne par ligne ---------- */
 
+  // reduceWhiteSpace: false partout : sinon SplitText change l'espace fine insécable
+  // avant « ? » ou « : » en espace normale, et le « ? » peut passer seul à la ligne.
   // Lignes dans un masque : le masque déborde un peu (jambages, accents) pendant
   // l'animation, et le découpage est défait à la fin. Rien ne reste dans le titre.
   function masquer(sp) {
@@ -530,7 +532,7 @@
     };
     track(el, function () {
       // Découpé au moment de jouer : les retours à la ligne sont ceux de l'écran du moment.
-      sp = masquer(window.SplitText.create(el, { type: 'lines', mask: 'lines' }));
+      sp = masquer(window.SplitText.create(el, { type: 'lines', mask: 'lines', reduceWhiteSpace: false }));
       gsap.set(sp.lines, { yPercent: DEPART });
       gsap.set(el, { clearProps: 'opacity,visibility' });
       gsap.to(sp.lines, { yPercent: 0, duration: CFG.slow, ease: CFG.ease, stagger: CFG.stagger, onComplete: fin });
@@ -709,7 +711,7 @@
         if (titre) gsap.delayedCall(t0 + 0.1, function () {
           if (fini) return;
           if (window.SplitText) {
-            sp = masquer(window.SplitText.create(titre, { type: 'lines', mask: 'lines' }));
+            sp = masquer(window.SplitText.create(titre, { type: 'lines', mask: 'lines', reduceWhiteSpace: false }));
             gsap.set(sp.lines, { yPercent: DEPART });
             gsap.set(titre, { clearProps: 'opacity,visibility' });
             gsap.to(sp.lines, { yPercent: 0, duration: CFG.slow, ease: CFG.ease, stagger: CFG.stagger,
