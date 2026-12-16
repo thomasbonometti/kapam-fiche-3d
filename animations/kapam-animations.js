@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.5.1 (16/12/2026)
+ * Kapam · animations du site · v0.5.2 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.5.1';
+  var VERSION = '0.5.2';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -780,7 +780,9 @@
       slot.classList.add('k-trait-hote');
       slot.appendChild(trait);
       var bloc = slot.parentElement, img = bloc && bloc.querySelector('.tabs-component_img');
-      var actif = null, source = img ? img.currentSrc || img.src : '';
+      // Identité de l'image : attributs src/srcset (currentSrc change quand le navigateur prend une autre taille).
+      var ident = function () { return img ? (img.getAttribute('src') || '') + '|' + (img.getAttribute('srcset') || '') : ''; };
+      var actif = null, source = ident();
       function placer() {
         var o = slot.querySelector('.tabs-component_dropdown.is-open');
         if (!o) { trait.style.opacity = '0'; return; }
@@ -788,8 +790,8 @@
         trait.style.height = o.offsetHeight + 'px';
         trait.style.opacity = '1';
         // Fondu seulement si l'image change vraiment (sur l'accueil, c'est toujours la même photo).
-        var src = img ? img.currentSrc || img.src : '';
-        if (o !== actif && actif !== null && img && motion && source && src && src !== source) { // image chargée en différé : pas de fondu au premier vrai src
+        var src = ident();
+        if (o !== actif && actif !== null && img && motion && src !== source) {
           gsap.fromTo(img, { opacity: 0.6 }, { opacity: 1, duration: 0.5, ease: CFG.ease, clearProps: 'opacity' });
         }
         source = src;
