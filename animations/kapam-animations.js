@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.9.0 (16/12/2026)
+ * Kapam · animations du site · v0.9.1 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -43,7 +43,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.9.0';
+  var VERSION = '0.9.1';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -264,7 +264,10 @@
     '.k-morphe{position:absolute;inset:0;pointer-events:none;will-change:clip-path}',
     // Le site bloque le défilement à l'ouverture des volets : la barre de défilement disparaissait
     // et toute la page se décalait de sa largeur. La place de la barre reste réservée.
-    'html{scrollbar-gutter:stable}',
+    // Gouttière de la barre de défilement réservée seulement pendant que le site bloque le
+    // défilement (volets, menu) : sinon la page glisse de 15 px ; le reste du temps, rien ne
+    // change (une gouttière permanente rétrécissait les largeurs en vw).
+    'html.k-gouttiere{scrollbar-gutter:stable}',
     /* 56 : feuille de style de Lenis 1.3.30 */
     'html.lenis,html.lenis body{height:auto}',
     '.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}',
@@ -1728,6 +1731,16 @@
   }
 
   safe('écoutes', ecoutes);
+  safe('gouttière', function () {
+    var verif = function () {
+      var b = document.body, ho = getComputedStyle(html).overflowY, bo = b ? getComputedStyle(b).overflowY : '';
+      html.classList.toggle('k-gouttiere', /hidden|clip/.test(ho) || /hidden|clip/.test(bo));
+    };
+    var mo = new MutationObserver(verif);
+    mo.observe(html, { attributes: true, attributeFilter: ['class', 'style'] });
+    var corps = function () { if (document.body) mo.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] }); };
+    if (document.body) corps(); else document.addEventListener('DOMContentLoaded', corps);
+  });
   // Cartes : dès que la page est lue (la flèche remplace « Voir le van » avant l'affichage)
   var pret = function () { safe('cartes van et réalisations', cartes2); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pret); else pret();
