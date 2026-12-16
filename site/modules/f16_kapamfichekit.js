@@ -1,4 +1,4 @@
-/* KapamFicheKit 1.0.0 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
+/* KapamFicheKit 1.0.1 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
    le 16/12/2026 (15 h 22) : maquette Figma « Fiches kit · actuel et proposé (16/12) », section 6.
    - Sous la description, une ligne de compatibilité à la place du lien seul :
      véhicule connu et compatible : « Compatible avec votre Ford Transit Custom · Changer » ;
@@ -19,6 +19,8 @@
    - « Ajouter à mon devis » en pleine largeur, suivi de « Ajouté avec : véhicule · finition · housse ».
    - Sorties vers le configurateur (« Configurer mon kit ») : icône Phosphor ArrowUpRight, comme sur les
      landings.
+   - 1.0.1 (retour de Thomas, 16/12, 15 h 38) : encart compact, plus de contour autour de la case quand le
+     montage est coché (l'anneau de l'état coché de la case pleine largeur ne sert plus).
 */
 (function () {
   var D = document, W = window;
@@ -62,6 +64,7 @@
     '.kp-atelier-compact>*{margin:0;padding:0}' +
     '.kp-atelier-compact>.fiche-kit_atelier_titre,.kp-atelier-compact>.fiche-kit_atelier_texte:not(.is-note){display:none}' +
     '.kp-atelier-compact>.fiche-kit_case-montage{grid-column:1;grid-row:1;width:auto;padding:0;border:0;background:none;gap:10px;align-items:center;text-align:left}' +
+    '.fiche-kit_atelier.kp-atelier-compact>.fiche-kit_case-montage:not(:focus-visible){box-shadow:none!important}' +
     '.kp-atelier-compact .fiche-kit_case-montage_prix{margin-left:-4px;color:#0c0a09}' +
     '.kp-atelier-compact .fiche-kit_case-montage>.span::after{content:" ·"}' +
     '.kp-atelier-compact>.fiche-kit_lien{grid-column:2;grid-row:1;justify-self:end;align-self:center;padding:0;font-size:14px;font-weight:500;color:#0c0a09;text-decoration:underline 1px;text-underline-offset:3px}' +

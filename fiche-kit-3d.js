@@ -6,7 +6,11 @@
      de la liste CMS « Vues 3D » ([data-k3f="vues"] img) et deviennent les vignettes ([data-champ="vignettes"]).
      Les photos ne suivent pas les choix : seule la 3D change.
    - Les sélecteurs du configurateur v11 (finition, stratifié si Best, housses de literie) remplacent
-     les boutons radio du formulaire de la fiche.
+     les boutons radio du formulaire de la fiche. En Best, « Mobilier bicolore » ajoute un deuxième stratifié
+     (v1.1.0, 07/12/2026, demande de Willy au point du 07/12).
+     v1.2.1 (16/12/2026) : le mobilier bicolore revient. La v1.2.0 du 15/12 (remises du CMS) était partie de
+     la branche principale, sans la branche « bicolore » (v1.1.0 et v1.1.1) : les deux sont réunies.
+     Triply : « même tarif que Soft » retiré (plus vrai avec les remises ; variante B validée par Thomas le 16/12).
    - Le prix « À partir de » est lu dans la grille du CMS de la page ([data-item="grille"]),
      plus les suppléments du tissu et du stratifié.
    - Les choix du visiteur sont écrits dans des champs cachés du formulaire « Ajouter à mon devis »
@@ -33,10 +37,13 @@ var KITS = {
 };
 var FINITIONS = {
   Soft:{ sous:"Bois brut, finition essentielle", photo:"img/finitions/soft.webp" },
-  Triply:{ sous:"Bois triply, même tarif que Soft", photo:"img/finitions/triply.webp" },
+  Triply:{ sous:"Bois triply", photo:"img/finitions/triply.webp" },
   Best:{ sous:"Stratifié, finition supérieure", photo:"img/finitions/best.webp" }
 };
-var DEFAUT = { stratifie_decor:"u_H852_W03", literie_decor:"t_coton_sapin" };   // Best : décor provisoire (Design 1), à faire choisir par Willy
+var DEFAUT = { stratifie_decor:"u_H852_W03", stratifie2_decor:"u_025_CST", literie_decor:"t_coton_sapin" };   // Best : décors provisoires (Design 1), à faire choisir par Willy
+/* Mobilier bicolore (Best) : un deuxième stratifié, comme dans le configurateur v11 (option « Mobilier bicolore »).
+   Supplément du configurateur : 249 € en L1, 299 € en L2. La fiche part des prix L1 (« À partir de »), donc 249 €. (07/12/2026) */
+var BICOLORE = { id:"3e370bd669cd81ca97bee98459905ce5", sup:249, supL2:299 };   // libellé « + 249 à 299 € » demandé par Mathilde (Pastel 166, 14/12/2026)
 
 /* ---------- Outils ---------- */
 function $(s, r){ return (r || document).querySelector(s); }
@@ -86,7 +93,9 @@ KIT.finitions = KIT.finitions.filter(function(f){ return f === "Soft" || PRIX[f]
 
 /* État lu par le module 3D (mêmes noms que dans le configurateur) */
 window.etat = { kit:KIT.code, modele3d:KIT.modele3d, finition:"Soft", vehiculeId:null, longueur:null, montage:"soi-meme", options:{},
-  attributs:{ stratifie:"Basic / Design 1", stratifie_decor:DEFAUT.stratifie_decor, stratifie_famille:"Tous", literie:"Coton 100 %", literie_decor:DEFAUT.literie_decor } };
+  attributs:{ stratifie:"Basic / Design 1", stratifie_decor:DEFAUT.stratifie_decor, stratifie_famille:"Tous",
+    stratifie2:"Basic / Design 1", stratifie2_decor:DEFAUT.stratifie2_decor, stratifie2_famille:"Tous",
+    literie:"Coton 100 %", literie_decor:DEFAUT.literie_decor } };
 window.C = { options:[], vehicules:[] };
 window.etat3d = function(){ return { sol:"s_blanc_fiche", paroi:"p_tole", vitres:{ droite:false, gauche:false, arriere:false }, marchepied:false }; };
 window.urlDecor = function(d){ return d && d.image ? adresse(d.image) : ""; };
@@ -181,7 +190,12 @@ css.textContent = [
 ".k3f-decor img,.k3f-decor .k3f-aplat{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;margin:0}",
 ".k3f-decor[aria-pressed=\"true\"]{outline:2px solid var(--k3f-ink);outline-offset:2px;border-color:transparent}",
 ".k3f-decor[aria-pressed=\"true\"]::after{content:\"✓\";position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;background:var(--k3f-ink);color:var(--k3f-blanc);font:700 11px/18px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--k3f-blanc);pointer-events:none}",
-"@media (max-width:767px){.k3f-decors{grid-template-columns:repeat(auto-fill,40px)}.k3f-decor{width:40px;height:40px}}"
+"@media (max-width:767px){.k3f-decors{grid-template-columns:repeat(auto-fill,40px)}.k3f-decor{width:40px;height:40px}}",
+/* Mobilier bicolore : case à cocher (sans vignette) */
+".k3f-choix.k3f-bicolore{grid-template-columns:16px minmax(0,1fr)}",
+".k3f-choix.k3f-bicolore::before{border-radius:4px}",
+".k3f-choix.k3f-bicolore[aria-pressed=\"true\"]::before{border-radius:4px;background:var(--k3f-ink);box-shadow:inset 0 0 0 3px var(--k3f-blanc)}",
+".k3f-choix.k3f-bicolore .k3f-corps,.k3f-choix.k3f-bicolore .k3f-prix-t{grid-column:2}"
 ].join("\n");
 document.head.appendChild(css);
 
@@ -284,9 +298,13 @@ function prix(){
   if(st){ dont.push((t.gamme === "Velours" ? "velours" : "toile Vercors") + " +" + NBSP + euros(st)); }
   var s = etat.finition === "Best" ? decorDe("Stratifié", etat.attributs.stratifie_decor) : null, ss = s && +s.sup || 0;
   if(ss){ dont.push("stratifié Design 2 · 3 · 4 +" + NBSP + euros(ss)); }
-  var f = PRIX[etat.finition] ? etat.finition : "Soft";
-  return { total:base + st + ss, avant:AVANT[f] ? AVANT[f] + st + ss : 0, dont:dont, tissu:t, stratifie:s };
+  var bi = bicolore(), s2 = bi ? decorDe("Stratifié", etat.attributs.stratifie2_decor) : null, sb = bi ? BICOLORE.sup : 0, ss2 = s2 && +s2.sup || 0;
+  if(sb){ dont.push("mobilier bicolore +" + NBSP + euros(sb)); }
+  if(ss2){ dont.push("2e stratifié Design 2 · 3 · 4 +" + NBSP + euros(ss2)); }
+  var f = PRIX[etat.finition] ? etat.finition : "Soft", sup = st + ss + sb + ss2;
+  return { total:base + sup, avant:AVANT[f] ? AVANT[f] + sup : 0, dont:dont, tissu:t, stratifie:s, bicolore:bi, stratifie2:s2, supBicolore:sb };
 }
+function bicolore(){ return etat.finition === "Best" && !!etat.options[BICOLORE.id]; }
 
 /* ---------- Sélecteurs (repris du configurateur v11) ---------- */
 function blocNuancier(o){
@@ -337,11 +355,24 @@ function choix(){
   return { kit:cle, finition:etat.finition,
     tissu:p.tissu ? { id:p.tissu.id, nom:p.tissu.nom, gamme:p.tissu.gamme, supplement:+p.tissu.sup || 0 } : null,
     stratifie:p.stratifie ? { id:p.stratifie.id, nom:p.stratifie.nom, gamme:p.stratifie.gamme, supplement:+p.stratifie.sup || 0 } : null,
+    bicolore:p.bicolore ? { supplement:p.supBicolore,
+      stratifie2:p.stratifie2 ? { id:p.stratifie2.id, nom:p.stratifie2.nom, gamme:p.stratifie2.gamme, supplement:+p.stratifie2.sup || 0 } : null } : null,
     prix:p.total };
+}
+function blocBicolore(){
+  var actif = bicolore();
+  return '<div class="k3f-nuancier"><div class="k3f-pile">' +
+    '<button type="button" class="k3f-choix k3f-bicolore" data-k3f-bicolore aria-pressed="' + actif + '">' +
+      '<span class="k3f-corps"><span class="k3f-titre">Mobilier bicolore</span><span class="k3f-sous">Un deuxième stratifié au choix</span></span>' +
+      '<span class="k3f-prix-t">+' + NBSP + nombre(BICOLORE.sup) + NBSP + 'à' + NBSP + euros(BICOLORE.supL2) + '</span></button></div></div>';
 }
 function rendreSelecteurs(){
   var h = blocFinitions();
-  if(etat.finition === "Best") h += blocNuancier({ cle:"stratifie", titre:"Mobilier · stratifié", nuancier:"Stratifié" });
+  if(etat.finition === "Best"){
+    h += blocNuancier({ cle:"stratifie", titre:"Mobilier · stratifié", nuancier:"Stratifié" });
+    h += blocBicolore();
+    if(bicolore()) h += blocNuancier({ cle:"stratifie2", titre:"Mobilier · 2e stratifié", nuancier:"Stratifié" });
+  }
   h += blocNuancier({ cle:"literie", titre:"Housses de literie", nuancier:"Tissu" });
   $("[data-k3f-selecteurs]", bloc).innerHTML = h;
   var p = prix(), c = choix();
@@ -354,7 +385,8 @@ function rendreSelecteurs(){
   if(dontEl) dontEl.textContent = p.dont.length ? "dont " + p.dont.join(", ") : "";
   $('[data-k3f-champ="finition"]', bloc).value = c.finition;
   $('[data-k3f-champ="tissu"]', bloc).value = c.tissu ? c.tissu.nom + " (" + c.tissu.gamme + ")" : "";
-  $('[data-k3f-champ="stratifie"]', bloc).value = c.stratifie ? c.stratifie.nom + " (" + c.stratifie.gamme + ")" : "";
+  $('[data-k3f-champ="stratifie"]', bloc).value = c.stratifie ? c.stratifie.nom + " (" + c.stratifie.gamme + ")" +
+    (c.bicolore ? " + " + (c.bicolore.stratifie2 ? c.bicolore.stratifie2.nom + " (" + c.bicolore.stratifie2.gamme + ")" : "2e stratifié à choisir") + ", mobilier bicolore" : "") : "";
   window.dispatchEvent(new CustomEvent("kapam:fiche-choix", { detail:c }));
 }
 function maj3d(){ if(api()) api().synchro(); }
@@ -365,6 +397,10 @@ document.addEventListener("click", function(e){
   var d = t.dataset;
   if(d.k3fVue != null){ vueCourante = +d.k3fVue; rendreGalerie(); if(vueCourante < 0) maj3d(); return; }
   if(d.k3fFinition){ etat.finition = d.k3fFinition; rendreSelecteurs(); retourA3d(); maj3d(); return; }
+  if(t.hasAttribute("data-k3f-bicolore")){
+    if(etat.options[BICOLORE.id]) delete etat.options[BICOLORE.id]; else etat.options[BICOLORE.id] = true;
+    rendreSelecteurs(); retourA3d(); maj3d(); return;
+  }
   if(d.k3fGamme){
     var c = d.k3fGamme, nu = c === "literie" ? "Tissu" : "Stratifié", g = d.valeur;
     etat.attributs[c] = g;
@@ -432,7 +468,7 @@ addEventListener("scroll", function(){ if(!rafDock) rafDock = requestAnimationFr
 addEventListener("resize", function(){ if(!rafDock) rafDock = requestAnimationFrame(placerDock); });
 
 /* ---------- Démarrage : nuanciers et sélecteurs tout de suite, la 3D après la page, quand le cadre approche ---------- */
-window.kapamFiche = { choix:choix, version:"1.0.0" };
+window.kapamFiche = { choix:choix, version:"1.2.1" };
 Promise.all([
   fetch(BASE + "nuanciers.json").then(function(r){ return r.json(); }),
   fetch(BASE + "options.json").then(function(r){ return r.json(); })
