@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.4.1 (16/12/2026)
+ * Kapam · animations du site · v0.4.2 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.4.1';
+  var VERSION = '0.4.2';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -977,7 +977,7 @@
           { clipPath: decoupe(rc2, vue2, 0), backgroundColor: fond },
           { backgroundColor: fond, offset: 0.75 },
           { clipPath: decoupe(r, vue2, rayon), backgroundColor: depuis }
-        ], { duration: 340, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).onfinish = function () {
+        ], { duration: 360, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }).onfinish = function () {
           suite();
           f.remove();
           carte.getAnimations().forEach(function (a) { a.cancel(); });
@@ -1044,7 +1044,7 @@
           c.classList.add('k-menu-sort');
           var rf = c.getBoundingClientRect();
           enCours = c.animate([{ clipPath: decoupe(rf, rf, 0) }, { clipPath: decoupe(b.getBoundingClientRect(), rf, 12) }],
-            { duration: 340, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+            { duration: 360, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
           enCours.onfinish = function () {
             // Le panneau repart hors écran d'un coup (il est entièrement découpé), puis on rend la main au site.
             c.style.transition = 'none';
