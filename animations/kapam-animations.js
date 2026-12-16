@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.5.0 (16/12/2026)
+ * Kapam · animations du site · v0.5.1 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.5.0';
+  var VERSION = '0.5.1';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -789,7 +789,7 @@
         trait.style.opacity = '1';
         // Fondu seulement si l'image change vraiment (sur l'accueil, c'est toujours la même photo).
         var src = img ? img.currentSrc || img.src : '';
-        if (o !== actif && actif !== null && img && motion && src !== source) {
+        if (o !== actif && actif !== null && img && motion && source && src && src !== source) { // image chargée en différé : pas de fondu au premier vrai src
           gsap.fromTo(img, { opacity: 0.6 }, { opacity: 1, duration: 0.5, ease: CFG.ease, clearProps: 'opacity' });
         }
         source = src;
