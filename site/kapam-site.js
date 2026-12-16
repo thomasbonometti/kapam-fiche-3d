@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.7.2).
+/*! Kapam · script unique du site (KapamSite 1.7.3).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.7.2', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.7.3', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -55,7 +55,7 @@
     (function(){document.head.insertAdjacentHTML('beforeend','<style id="kmp">@media (max-width:767px){.swiper-mobile-element-wr .swiper-pagination{gap:0!important;height:2px!important;background:#e7e5e4!important;border-radius:2px}.swiper-mobile-element-wr .swiper-pagination-bullet{height:2px!important;margin:0!important;background:0 0!important;border-radius:2px!important}.swiper-mobile-element-wr .swiper-pagination-bullet-active{background:#0c0a09!important}.swiper-mobile-btn-wr{width:auto!important;gap:0!important}.swiper-mobile-element-wr :is(.swiper-button-prev,.swiper-button-next){border:0!important;background:0 0!important;width:40px!important;height:40px!important}.swiper-mobile-element-wr [class*=swiper-button] img{width:18px!important;height:18px!important}.swiper-mobile-element-wr .swiper-button-disabled{opacity:.3!important}}</style>')})();
   });
   lance('KapamAnimations', function () {
-    /* KapamAnimations 0.9.5 (en-tête). Animations et survols du site : morphing des volets et du menu
+    /* KapamAnimations 0.9.6 (en-tête). Animations et survols du site : morphing des volets et du menu
        mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
        sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
        (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -66,7 +66,7 @@
        l'accueil masque le hero avant l'affichage. Le reste démarre à DOMContentLoaded (GSAP et
        ScrollTrigger sont chargés en fin de page, SplitText est chargé par le module). */
     /*!
-     * Kapam · animations du site · v0.9.5 (16/12/2026)
+     * Kapam · animations du site · v0.9.6 (16/12/2026)
      *
      * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
      *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -75,7 +75,7 @@
      *   Héros ........ 10 titre de l'accueil · 11 sortie du hero · 12 logos qui défilent
      *                  13 zoom lent des photos de hero · 14 ancres et section repérée
      *   Au scroll .... 15 titres (avec le texte et le bouton de leur en-tête, puis les cartes)
-     *                  16 cartes · 17 images · 19 citation · 20 étapes · 21 icônes
+     *                  16 cartes · 17 images · 19 citation · 20 étapes (21 icônes retiré le 16/12)
      *   Accordéons ... 30 FAQ « + » en « × » · 31 une seule question ouverte · 32 image des
      *                  accordéons · 33 trait qui glisse
      *   Mon devis .... 34 volet · 35 bouton « Ajouté » · 36 toast · 38 ligne et sous-total
@@ -110,7 +110,7 @@
     (function () {
       'use strict';
 
-      var VERSION = '0.9.5';
+      var VERSION = '0.9.6';
 
       var CFG = {
         titles: '.heading-style-h2, .ctaf_titre',
@@ -238,6 +238,7 @@
         '.k-rl-in{transition:transform 700ms var(--k-ease)}',
         '.k-rl .k-rl-in{text-shadow:0 var(--k-rh,1.5em) currentColor}',
         '.k-rl-h .k-rl-in{transform:translateY(calc(-1 * var(--k-rh,1.5em)))}',
+        '.k-soul.k-rl .k-rl-in{transition-delay:90ms}',
         '.k-roule-txt{display:inline-block}',
         '.button-primary.k-plein.k-rl-h{background-color:#211d1a!important}',
         /* Carte van (choix V2 du 16/12) : « Voir le van » devient une flèche ronde en bas à droite,
@@ -560,7 +561,6 @@
         safe('images', function () { images(gsap); });
         safe('citation', function () { citation(gsap); });
         safe('étapes', function () { etapes(gsap); });
-        safe('icônes', function () { icones(gsap); });
         safe('défilement lissé', lissage);
       }
 
@@ -860,10 +860,36 @@
               void inn.offsetWidth;
             }
             boite.classList.add('k-rl-h');
-          } else {
-            boite.classList.remove('k-rl-h');
-            boite._kRt = setTimeout(function () { boite.classList.remove('k-rl'); }, 760);
+            return true;
           }
+          var etait = boite.classList.contains('k-rl-h');
+          boite.classList.remove('k-rl-h');
+          boite._kRt = setTimeout(function () { boite.classList.remove('k-rl'); }, 760);
+          return etait;
+        }
+        // Liens soulignés (demande de Thomas, 16/12, 13 h 24) : le texte qui roule ne croise plus
+        // le trait. Le trait file vers la droite pendant que le texte part, reste caché pendant le
+        // passage des jambages, puis se redessine depuis la gauche une fois le texte posé.
+        // Même chose en sortant du survol. On repart toujours de l'état affiché (survols rapides).
+        // Le texte d'un lien part 90 ms après le trait (CSS .k-soul.k-rl), le temps que le trait s'efface.
+        var TRAIT = { duree: 800, cache: 0.16, revient: 0.47 };
+        function trait(c) {
+          if (!c.animate) return;
+          var cs = getComputedStyle(c);
+          var tailles = (cs.backgroundSize || '').split(' ');
+          var large = tailles[0] || '100%', ep = tailles[1] || '1px';
+          var x = cs.backgroundPositionX || '0%';
+          if (/^0(px|%)?$/.test(x)) x = '0%';
+          // trait entier : il peut filer vers la droite ; sinon il se replie vers son ancrage
+          if (/%$/.test(large) && parseFloat(large) >= 99.5) x = '100%';
+          if (c._kTrait) c._kTrait.cancel();
+          c._kTrait = c.animate([
+            { offset: 0, backgroundSize: large + ' ' + ep, backgroundPositionX: x, easing: 'cubic-bezier(.4,0,.2,1)' },
+            { offset: TRAIT.cache, backgroundSize: '0% ' + ep, backgroundPositionX: x },
+            { offset: TRAIT.revient, backgroundSize: '0% ' + ep, backgroundPositionX: '0%', easing: 'cubic-bezier(.22,1,.36,1)' },
+            { offset: 1, backgroundSize: '100% ' + ep, backgroundPositionX: '0%' }
+          ], { duration: TRAIT.duree });
+          c._kTrait.onfinish = function () { c._kTrait = null; };
         }
         function lien(el, on) {
           var c = el._kCible;
@@ -875,7 +901,7 @@
             // un lien dans un texte : il roule seulement s'il tient sur une ligne
             if (getComputedStyle(c).display === 'inline' && c.getClientRects().length > 1) return;
           }
-          if (c) rouler(c, on);
+          if (c && rouler(c, on)) trait(c);
         }
         function bouton(el, on) {
           if (el._kOk === undefined) {
@@ -1182,53 +1208,8 @@
 
       /* ---------- 21 : icônes des engagements qui se tracent ---------- */
 
-      var svgCache = {};
-      function icones(gsap) {
-        $$('.slider-argument_icon, .fiche-kit_argument-item img').forEach(function (img) {
-          if (excluded(img) || !rendered(img) || inView(img) || !/\.svg(\?|$)/i.test(img.currentSrc || img.src)) return;
-          var carrousel = img.closest('.swiper');
-          if (!carrousel && inRail(img)) return;
-          var src = img.currentSrc || img.src;
-          var p = svgCache[src] || (svgCache[src] = fetch(src).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }));
-          p.then(function (txt) {
-            if (!txt || !img.isConnected || inView(img)) return;
-            var doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
-            var svg = doc.documentElement;
-            if (!svg || svg.nodeName.toLowerCase() !== 'svg') return;
-            $$('script, foreignObject', svg).forEach(function (n) { n.remove(); });
-            $$('*', svg).concat([svg]).forEach(function (n) {
-              [].slice.call(n.attributes).forEach(function (a) { if (/^on/i.test(a.name) || /javascript:/i.test(a.value)) n.removeAttribute(a.name); });
-            });
-            var r = img.getBoundingClientRect();
-            svg.setAttribute('width', Math.round(r.width));
-            svg.setAttribute('height', Math.round(r.height));
-            svg.setAttribute('aria-hidden', 'true');
-            svg.setAttribute('class', img.className);
-            svg = document.importNode(svg, true);
-            img.replaceWith(svg);
-            var formes = $$('path, circle, rect, line, polyline, polygon, ellipse', svg);
-            formes.forEach(function (f) {
-              var couleur = getComputedStyle(f).fill;
-              if (!couleur || couleur === 'none') couleur = getComputedStyle(f).stroke || CFG.encre;
-              var L = f.getTotalLength ? f.getTotalLength() : 100;
-              f.setAttribute('stroke', couleur === 'none' ? CFG.encre : couleur);
-              f.style.strokeWidth = '0.8';
-              f.style.strokeDasharray = L;
-              f.style.strokeDashoffset = L;
-              f.style.fillOpacity = '0';
-            });
-            // Dans un carrousel, les icônes hors écran se tracent avec celles qu'on voit.
-            var repere = carrousel || svg;
-            var show = function () { formes.forEach(function (f) { f.style.strokeDashoffset = 0; f.style.fillOpacity = 1; f.style.strokeOpacity = 0; }); done(repere); };
-            track(repere, function () {
-              gsap.timeline({ onComplete: show })
-                .to(formes, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut', stagger: 0.05 })
-                .to(formes, { fillOpacity: 1, duration: 0.35, ease: 'power1.out' }, '-=0.25')
-                .to(formes, { strokeOpacity: 0, duration: 0.2 }, '-=0.15');
-            }, show);
-          });
-        });
-      }
+      // Retiré le 16/12 (13 h 24) à la demande de Thomas : les icônes restent telles quelles.
+      // L'ancien code est dans l'historique du dépôt (KapamAnimations 0.9.5).
 
       /* ---------- 4, 6, 7, 8 : en-tête ---------- */
 
