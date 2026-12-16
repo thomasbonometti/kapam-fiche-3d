@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.6.2 (16/12/2026)
+ * Kapam · animations du site · v0.7.0 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -16,7 +16,10 @@
  *   Fiche kit .... 43 quart de tour · 44 finitions et prix · 45 pastilles de tissu
  *   Configurateur  47 glissement entre étapes · 48 total qui roule (sans agrandissement)
  *   Morphing       volets de devis et menu mobile depuis le coin supérieur droit (16/12)
- *   Accueil        parallaxe de la vidéo du hero (16/12)
+ *   Accueil        parallaxe de la vidéo du hero ; bloc CTA « Comment obtenir un devis »
+ *                  qui se déplie depuis le coin supérieur droit (16/12)
+ *   Liens          trait redessiné au survol (au lieu de s'épaissir) ; menu : le trait
+ *                  repart vers la droite (16/12)
  *   56             défilement lissé Lenis 1.3.30 (souris et pavé tactile, pas au doigt, pas sur le configurateur)
  *
  * L'idée 18 (compteurs) est faite par le script de site KapamCartesChiffres :
@@ -36,10 +39,12 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.6.2';
+  var VERSION = '0.7.0';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
+    // Liens soulignés en permanence, dont le trait s'épaississait au survol
+    soulignes: '[data-wf--button-primary--variant="lien-texte"], .button-primary.w-variant-cc65e007-c794-1e70-2f20-24f0925ef4b8, a.contact_infos_item, .w-richtext a',
     cards: [
       '.formule_card', '.home_rea_item', '.swiper-slide.is-argument', '.swiper-slide.is-vente-van',
       '.fiche-kit_autre-kit_item', '.formule-etapes_carte', '.formule-cible_carte', '.formule-rea_item',
@@ -115,10 +120,24 @@
 
     /* 6 : lien du menu souligné au survol, et sur la page en cours */
     '@media (min-width:992px){a.nav_link,.nav_link.is-dropdown-toggle>div:first-child{position:relative}' +
-      'a.nav_link::after,.nav_link.is-dropdown-toggle>div:first-child::after{content:"";position:absolute;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform var(--k-base) var(--k-ease);pointer-events:none}' +
+      'a.nav_link::after,.nav_link.is-dropdown-toggle>div:first-child::after{content:"";position:absolute;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform 420ms var(--k-ease);pointer-events:none}' +
       'a.nav_link::after{left:8px;right:8px;bottom:6px}' +
       '.nav_link.is-dropdown-toggle>div:first-child::after{left:0;right:0;bottom:-2px}' +
-      'a.nav_link:hover::after,a.nav_link.w--current::after,.nav_dropdown:hover .nav_link.is-dropdown-toggle>div:first-child::after,.nav_link.k-actif>div:first-child::after{transform:scaleX(1)}}',
+      'a.nav_link:hover::after,a.nav_link.w--current::after,.nav_dropdown:hover .nav_link.is-dropdown-toggle>div:first-child::after,.nav_link.k-actif>div:first-child::after{transform:scaleX(1);transform-origin:left}}',
+
+    /* Liens soulignés : au survol, le trait part vers la droite et se redessine depuis la
+       gauche ; en sortant, il fait le chemin inverse. Remplace l'épaississement du trait. */
+    '.k-soul{text-decoration:none!important;background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-size:100% var(--k-se,1px);background-position:0 calc(100% - var(--k-sb,0px));-webkit-box-decoration-break:clone;box-decoration-break:clone}',
+    '.k-soul.k-soul-entre{animation:kSoulEntre 680ms both}',
+    '.k-soul.k-soul-sort{animation:kSoulSort 560ms both}',
+    '@keyframes kSoulEntre{0%{background-size:100% var(--k-se,1px);background-position-x:100%;animation-timing-function:cubic-bezier(.6,0,.85,.35)}' +
+      '36%{background-size:0% var(--k-se,1px);background-position-x:100%}' +
+      '36.1%{background-size:0% var(--k-se,1px);background-position-x:0%;animation-timing-function:cubic-bezier(.16,1,.3,1)}' +
+      '100%{background-size:100% var(--k-se,1px);background-position-x:0%}}',
+    '@keyframes kSoulSort{0%{background-size:100% var(--k-se,1px);background-position-x:0%;animation-timing-function:cubic-bezier(.6,0,.85,.35)}' +
+      '36%{background-size:0% var(--k-se,1px);background-position-x:0%}' +
+      '36.1%{background-size:0% var(--k-se,1px);background-position-x:100%;animation-timing-function:cubic-bezier(.16,1,.3,1)}' +
+      '100%{background-size:100% var(--k-se,1px);background-position-x:100%}}',
 
     /* 7 : bascule « Demander un devis » / « Mon devis » et compteur */
     '.devis-btn-number{display:inline-block}',
@@ -378,8 +397,10 @@
 
     if (!motion) { html.classList.remove('k-intro'); return; }
 
+    safe('liens soulignés', soulignes);
     safe('hero', function () { hero(gsap); });
     safe('zoom des héros', zoomHeros);
+    safe('bloc CTA', function () { ctaDeplie(gsap); });
     safe('titres', function () { titres(gsap); });
     safe('cartes', function () { cartes(gsap); });
     safe('images', function () { images(gsap); });
@@ -522,7 +543,7 @@
 
   function titres(gsap) {
     $$(CFG.titles).filter(function (el) {
-      return !excluded(el) && rendered(el) && !inView(el) && !el.closest(CFG.cards) && !inRail(el);
+      return !excluded(el) && rendered(el) && !inView(el) && !el.closest(CFG.cards) && !inRail(el) && !el.closest('[data-k-cta]');
     }).forEach(function (el) {
       if (window.SplitText) lignes(gsap, el); else monte(gsap, el);
       entourage(gsap, el);
@@ -568,6 +589,130 @@
       gsap.fromTo(avant, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: CFG.ease, stagger: 0.06, clearProps: 'opacity,visibility,transform' });
       gsap.fromTo(apres, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: CFG.ease, delay: 0.22, stagger: 0.08, clearProps: 'opacity,visibility,transform' });
     }, fin);
+  }
+
+  /* ---------- Liens soulignés : le trait se redessine au survol ---------- */
+
+  function soulignes() {
+    if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var ctx = document.createElement('canvas').getContext('2d');
+    // Place le trait de fond là où était le soulignement : sous la ligne de base, avec le
+    // décalage du site. Une seule ligne et une boîte à la largeur du texte (liens « bloc »).
+    function mesure(el) {
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return n.nodeValue.trim() ? 1 : 3; } });
+      var t = w.nextNode();
+      if (!t) return false;
+      var r = document.createRange(); r.selectNodeContents(t);
+      var rects = r.getClientRects();
+      if (!rects.length) return false;
+      var cs = getComputedStyle(el), ts = getComputedStyle(t.parentElement);
+      var enLigne = cs.display === 'inline';
+      var boite = enLigne ? el.getClientRects()[0] : el.getBoundingClientRect();
+      if (!boite) return false;
+      if (!enLigne) {
+        var hauts = {}; for (var i = 0; i < rects.length; i++) hauts[Math.round(rects[i].top)] = 1;
+        if (Object.keys(hauts).length > 1 || boite.width - r.getBoundingClientRect().width > 6) return false;
+      }
+      ctx.font = ts.fontStyle + ' ' + ts.fontWeight + ' ' + ts.fontSize + ' ' + ts.fontFamily;
+      var desc = ctx.measureText('Hg').fontBoundingBoxDescent;
+      if (typeof desc !== 'number') return false;
+      var fs = parseFloat(ts.fontSize), ep = fs >= 28 ? Math.round(fs / 20) : 1;
+      var decal = parseFloat(cs.textUnderlineOffset); if (isNaN(decal)) decal = 0;
+      var trait = rects[0].bottom - desc + decal + Math.max(1, Math.round(fs * 0.09)) + ep; // bas du trait
+      var bas = boite.bottom - (parseFloat(cs.paddingBottom) || 0) - (parseFloat(cs.borderBottomWidth) || 0);
+      el.style.setProperty('--k-sb', Math.max(0, bas - trait).toFixed(1) + 'px');
+      el.style.setProperty('--k-se', ep + 'px');
+      return true;
+    }
+    function jouer(el, sens) {
+      if (el._kSoul) return;                   // un passage rapide ne coupe pas l'effet en cours
+      if (sens === 'entre' && !mesure(el)) return;
+      if (sens === 'sort' && !el.classList.contains('k-soul')) return;
+      el._kSoul = sens;
+      el.classList.add('k-soul', 'k-soul-' + sens);
+    }
+    document.addEventListener('animationend', function (e) {
+      var n = e.animationName;
+      if (n !== 'kSoulEntre' && n !== 'kSoulSort') return;
+      e.target.classList.remove('k-soul-entre', 'k-soul-sort');
+      e.target._kSoul = null;
+    });
+    document.addEventListener('pointerover', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var el = e.target.closest && e.target.closest(CFG.soulignes);
+      if (!el || (e.relatedTarget && el.contains(e.relatedTarget)) || !anime()) return;
+      jouer(el, 'entre');
+    });
+    document.addEventListener('pointerout', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var el = e.target.closest && e.target.closest(CFG.soulignes);
+      if (!el || (e.relatedTarget && el.contains(e.relatedTarget)) || !anime()) return;
+      jouer(el, 'sort');
+    });
+  }
+
+  /* ---------- Bloc CTA « Comment obtenir un devis » : la carte se déplie ---------- */
+
+  // Comme les volets de devis : la carte (photo comprise) part du coin supérieur droit et
+  // se déplie ; le cadre blanc du texte arrive quand elle est assez grande, puis le titre
+  // ligne par ligne, l'accroche et les boutons. Pour l'instant sur l'accueil seulement.
+  var CTA = { pages: ['/'], duree: 1100, texte: 0.55, seuil: 0.3 };
+  function ctaDeplie(gsap) {
+    var page = location.pathname.replace(/\/+$/, '') || '/';
+    if (CTA.pages.indexOf(page) < 0 || !('IntersectionObserver' in window)) return;
+    $$('.ctaf_carte').forEach(function (carte) {
+      if (excluded(carte) || !rendered(carte) || inView(carte)) return;
+      var texte = carte.querySelector('.ctaf_texte');
+      if (!texte) return;
+      var img = carte.querySelector('.ctaf_img');
+      var titre = texte.querySelector('.ctaf_titre');
+      var suite = $$('.ctaf_accroche, .ctaf_actions > *', texte);
+      var rayon = parseFloat(getComputedStyle(carte).borderTopLeftRadius) || 16;
+      var b0 = carte.getBoundingClientRect();
+      carte.setAttribute('data-k-cta', '');
+      carte.style.clipPath = decoupe(coin(b0), b0, rayon);
+      gsap.set(texte, { autoAlpha: 0, y: dist() });
+      if (titre) gsap.set(titre, { autoAlpha: 0 });
+      gsap.set(suite, { autoAlpha: 0, y: 14 });
+      var anim = null, sp = null, fini = false, joue = false;
+      var show = function () {
+        if (fini) return; fini = true;
+        if (anim) anim.cancel();
+        if (sp) { sp.revert(); sp = null; }
+        carte.style.clipPath = '';
+        gsap.killTweensOf([texte, titre, img].concat(suite).filter(Boolean));
+        gsap.set([texte, titre, img].concat(suite).filter(Boolean), { clearProps: 'opacity,visibility,transform' });
+        done(carte);
+      };
+      var play = function () {
+        if (joue || fini) return; joue = true;
+        var b = carte.getBoundingClientRect();
+        anim = carte.animate([{ clipPath: decoupe(coin(b), b, rayon) }, { clipPath: decoupe(b, b, rayon) }],
+          { duration: CTA.duree, easing: MORPH.easeOuvre, fill: 'forwards' });
+        if (img) gsap.fromTo(img, { scale: 1.12, transformOrigin: '100% 0%' }, { scale: 1, duration: 1.6, ease: 'power3.out' });
+        var t0 = CTA.duree * CTA.texte / 1000;
+        gsap.to(texte, { autoAlpha: 1, y: 0, duration: 0.7, ease: CFG.ease, delay: t0 });
+        if (titre) gsap.delayedCall(t0 + 0.1, function () {
+          if (fini) return;
+          if (window.SplitText) {
+            sp = masquer(window.SplitText.create(titre, { type: 'lines', mask: 'lines' }));
+            gsap.set(sp.lines, { yPercent: DEPART });
+            gsap.set(titre, { clearProps: 'opacity,visibility' });
+            gsap.to(sp.lines, { yPercent: 0, duration: CFG.slow, ease: CFG.ease, stagger: CFG.stagger,
+              onComplete: function () { if (sp) { sp.revert(); sp = null; } } });
+          } else gsap.fromTo(titre, { autoAlpha: 0, y: dist() }, { autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease });
+        });
+        gsap.to(suite, { autoAlpha: 1, y: 0, duration: 0.6, ease: CFG.ease, delay: t0 + 0.32, stagger: 0.08 });
+        gsap.delayedCall(Math.max(1.7, t0 + 1.4), show);
+      };
+      carte.setAttribute('data-k-pending', '');
+      pending.push({ el: carte, play: play, show: show });
+      // Déclenché quand un tiers de la carte est à l'écran : le dépli se voit en entier.
+      var o = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { o.disconnect(); play(); } });
+      }, { threshold: CTA.seuil });
+      o.observe(carte);
+    });
   }
 
   /* ---------- 19 : citation de l'accueil, ligne par ligne ---------- */
