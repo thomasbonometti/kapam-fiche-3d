@@ -127,6 +127,7 @@
 
     /* Liens soulignés : au survol, le trait part vers la droite et se redessine depuis la
        gauche ; en sortant, il fait le chemin inverse. Remplace l'épaississement du trait. */
+    '.k-soul-hote{text-decoration:none!important}',
     '.k-soul{text-decoration:none!important;background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-size:100% var(--k-se,1px);background-position:0 calc(100% - var(--k-sb,0px));-webkit-box-decoration-break:clone;box-decoration-break:clone}',
     '.k-soul.k-soul-entre{animation:kSoulEntre 680ms both}',
     '.k-soul.k-soul-sort{animation:kSoulSort 560ms both}',
@@ -597,39 +598,52 @@
     if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     var ctx = document.createElement('canvas').getContext('2d');
     // Place le trait de fond là où était le soulignement : sous la ligne de base, avec le
-    // décalage du site. Une seule ligne et une boîte à la largeur du texte (liens « bloc »).
+    // décalage du site. Le trait va sur le lien, ou sur son texte quand le lien porte aussi
+    // une icône (contact) : il faut une seule ligne et une boîte à la largeur du texte.
+    function tient(c, r, rects) {
+      if (getComputedStyle(c).display === 'inline') return true;
+      var hauts = {}; for (var i = 0; i < rects.length; i++) hauts[Math.round(rects[i].top)] = 1;
+      return Object.keys(hauts).length === 1 && c.getBoundingClientRect().width - r.getBoundingClientRect().width <= 6;
+    }
     function mesure(el) {
       var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return n.nodeValue.trim() ? 1 : 3; } });
       var t = w.nextNode();
-      if (!t) return false;
+      if (!t) return null;
       var r = document.createRange(); r.selectNodeContents(t);
       var rects = r.getClientRects();
-      if (!rects.length) return false;
-      var cs = getComputedStyle(el), ts = getComputedStyle(t.parentElement);
-      var enLigne = cs.display === 'inline';
-      var boite = enLigne ? el.getClientRects()[0] : el.getBoundingClientRect();
-      if (!boite) return false;
-      if (!enLigne) {
-        var hauts = {}; for (var i = 0; i < rects.length; i++) hauts[Math.round(rects[i].top)] = 1;
-        if (Object.keys(hauts).length > 1 || boite.width - r.getBoundingClientRect().width > 6) return false;
+      if (!rects.length) return null;
+      var cible = el;
+      if (!tient(el, r, rects)) {
+        cible = t.parentElement;
+        if (cible === el || !el.contains(cible) || !tient(cible, r, rects)) return null;
       }
+      var cs = getComputedStyle(cible), ts = getComputedStyle(t.parentElement);
+      var boite = cs.display === 'inline' ? cible.getClientRects()[0] : cible.getBoundingClientRect();
+      if (!boite) return null;
       ctx.font = ts.fontStyle + ' ' + ts.fontWeight + ' ' + ts.fontSize + ' ' + ts.fontFamily;
       var desc = ctx.measureText('Hg').fontBoundingBoxDescent;
-      if (typeof desc !== 'number') return false;
+      if (typeof desc !== 'number') return null;
       var fs = parseFloat(ts.fontSize), ep = fs >= 28 ? Math.round(fs / 20) : 1;
-      var decal = parseFloat(cs.textUnderlineOffset); if (isNaN(decal)) decal = 0;
+      var decal = parseFloat(getComputedStyle(el).textUnderlineOffset); if (isNaN(decal)) decal = 0;
       var trait = rects[0].bottom - desc + decal + Math.max(1, Math.round(fs * 0.09)) + ep; // bas du trait
       var bas = boite.bottom - (parseFloat(cs.paddingBottom) || 0) - (parseFloat(cs.borderBottomWidth) || 0);
-      el.style.setProperty('--k-sb', Math.max(0, bas - trait).toFixed(1) + 'px');
-      el.style.setProperty('--k-se', ep + 'px');
-      return true;
+      cible.style.setProperty('--k-sb', Math.max(0, bas - trait).toFixed(1) + 'px');
+      cible.style.setProperty('--k-se', ep + 'px');
+      return cible;
     }
     function jouer(el, sens) {
-      if (el._kSoul) return;                   // un passage rapide ne coupe pas l'effet en cours
-      if (sens === 'entre' && !mesure(el)) return;
-      if (sens === 'sort' && !el.classList.contains('k-soul')) return;
-      el._kSoul = sens;
-      el.classList.add('k-soul', 'k-soul-' + sens);
+      if (el._kCible && el._kCible._kSoul) return;   // un passage rapide ne coupe pas l'effet en cours
+      var c;
+      if (sens === 'entre') {
+        c = el._kCible = mesure(el);
+        if (!c) return;
+        if (c !== el) el.classList.add('k-soul-hote');
+      } else {
+        c = el._kCible;
+        if (!c || !c.classList.contains('k-soul')) return;
+      }
+      c._kSoul = sens;
+      c.classList.add('k-soul', 'k-soul-' + sens);
     }
     document.addEventListener('animationend', function (e) {
       var n = e.animationName;
