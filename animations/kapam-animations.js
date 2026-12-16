@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.4.5 (16/12/2026)
+ * Kapam · animations du site · v0.4.6 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.4.5';
+  var VERSION = '0.4.6';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -177,6 +177,9 @@
     '.modal_van-compatible:not(.k-morph):has(.modal-compat_carte.is-devis) .modal-compat_overlay{animation:kFondu var(--k-base) var(--k-ease)}',
     /* 34 bis : morphing, le volet grandit depuis le coin supérieur droit */
     '.k-morphe{position:absolute;inset:0;pointer-events:none;will-change:clip-path}',
+    // Le site bloque le défilement à l'ouverture des volets : la barre de défilement disparaissait
+    // et toute la page se décalait de sa largeur. La place de la barre reste réservée.
+    'html{scrollbar-gutter:stable}',
     '.k-morph .modal-compat_carte.is-devis{animation:none}',
     '.k-volet-sort .modal-compat_carte.is-devis{transform:translateX(100%);transition:transform 260ms cubic-bezier(.5,0,.75,0)}',
     '.k-volet-sort .modal-compat_overlay{opacity:0;transition:opacity 260ms ease}',
@@ -942,10 +945,13 @@
     forme.style.background = fond;
     m.insertBefore(forme, carte);
     var dur = MORPH.ouvre, debut = Math.round(dur * MORPH.contenu);
+    // forwards : la forme garde sa découpe finale jusqu'à son retrait.
     forme.animate([{ clipPath: decoupe(coin(), vue, MORPH.rayon) }, { clipPath: decoupe(rc, vue, 0) }],
-      { duration: dur, easing: MORPH.easeOuvre, fill: 'forwards' }).onfinish = function () { forme.remove(); }; // forwards : pas d'image sans découpe avant le retrait
+      { duration: dur, easing: MORPH.easeOuvre, fill: 'forwards' });
     if (ov) ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });
-    carte.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: debut, easing: 'linear', fill: 'backwards' });
+    // La forme blanche reste sous le volet tant qu'il n'est pas entièrement opaque (sinon il clignote).
+    carte.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: debut, easing: 'linear', fill: 'backwards' })
+      .onfinish = function () { forme.remove(); };
     $$(':scope > *', carte).filter(shown).forEach(function (el, i) {
       el.animate([{ transform: 'translateY(14px)' }, { transform: 'none' }],
         { duration: 450, delay: debut + i * 50, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
