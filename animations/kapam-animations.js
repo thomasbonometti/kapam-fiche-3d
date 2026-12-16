@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.4.6 (16/12/2026)
+ * Kapam · animations du site · v0.4.7 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.4.6';
+  var VERSION = '0.4.7';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -127,8 +127,8 @@
     '.nav_content.k-menu-morph,.nav_content.k-menu-sort{transition:none !important;left:0 !important}',
     // Tout le contenu (logo, croix, liens, bouton du bas) attend que le panneau soit presque ouvert.
     '@keyframes kApparait{from{opacity:0}}',
-    '.nav_content.k-menu-morph>*{animation:kApparait 220ms linear 440ms backwards}',
-    '.nav_content.k-menu-morph .is-nav-links>:not(.navbar_mobile-open),.nav_content.k-menu-morph .nav_mobile-contact{animation:kMasque 600ms cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(440ms + var(--k-i,0) * 45ms)}',
+    '.nav_content.k-menu-morph>*{animation:kApparait 220ms linear 350ms backwards}',
+    '.nav_content.k-menu-morph .is-nav-links>:not(.navbar_mobile-open),.nav_content.k-menu-morph .nav_mobile-contact{animation:kMasque 600ms cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(350ms + var(--k-i,0) * 45ms)}',
 
     /* 9 : panneau de recherche */
     '.recherche-panneau_boite{animation:kDescend var(--k-base) var(--k-ease)}',
@@ -930,7 +930,8 @@
 
   // Coin supérieur droit de l'écran : point de départ (et d'arrivée) des morphings.
   function coin() { return { top: 0, right: innerWidth, bottom: 0, left: innerWidth }; }
-  var MORPH = { ouvre: 560, ferme: 360, contenu: 0.78, rayon: 32, easeOuvre: 'cubic-bezier(.65,0,.25,1)', easeFerme: 'cubic-bezier(.65,0,.35,1)' };
+  // Ouverture qui démarre tout de suite et se pose en douceur (pas de temps mort au début).
+  var MORPH = { ouvre: 560, ferme: 360, contenu: 0.62, rayon: 32, easeOuvre: 'cubic-bezier(.32,.72,0,1)', easeFerme: 'cubic-bezier(.65,0,.35,1)' };
 
   // Le volet s'ouvre : une forme part du coin supérieur droit et grandit jusqu'au volet.
   // Le contenu n'arrive qu'une fois la forme presque à sa taille.
