@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.13.0).
+/*! Kapam · script unique du site (KapamSite 1.13.1).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit, KapamPagesBoutique. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.13.0', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.13.1', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -3590,7 +3590,7 @@
       })();
     });
     lance('KapamFicheKit', function () {
-      /* KapamFicheKit 1.0.1 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
+      /* KapamFicheKit 1.0.2 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
          le 16/12/2026 (15 h 22) : maquette Figma « Fiches kit · actuel et proposé (16/12) », section 6.
          - Sous la description, une ligne de compatibilité à la place du lien seul :
            véhicule connu et compatible : « Compatible avec votre Ford Transit Custom · Changer » ;
@@ -3611,6 +3611,7 @@
          - « Ajouter à mon devis » en pleine largeur, suivi de « Ajouté avec : véhicule · finition · housse ».
          - Sorties vers le configurateur (« Configurer mon kit ») : icône Phosphor ArrowUpRight, comme sur les
            landings.
+         - 1.0.2 (lot 4 Pastel, 287) : remise de la finition Soft à côté du titre « Soft », lue dans l’offre du kit.
          - 1.0.1 (retour de Thomas, 16/12, 15 h 38) : encart compact, plus de contour autour de la case quand le
            montage est coché (l'anneau de l'état coché de la case pleine largeur ne sert plus).
       */
@@ -3861,6 +3862,39 @@
         [].forEach.call(cibles, function (c) { mo.observe(c, { childList: true, characterData: true, subtree: true }); });
         // Le bouton revient à son libellé après la confirmation de 2 s : on remet le montant ensuite.
         setInterval(maj, 1000);
+      })();
+
+      /* 287 (retour de Thomas, recette Pastel, lot 4 du 16/12) : le bloc remise sous le prix est archivé
+         dans le Designer (.fiche-kit_remise masqué, « N offres en cours sur ce kit » disparaît avec lui).
+         La remise de la finition Soft s'affiche à côté du titre « Soft » dans le choix des finitions.
+         Valeur lue dans la carte de l'offre « … finition Soft » de l'encart des offres du kit (CMS
+         Offres spéciales) : rien d'écrit en dur, rien n'apparaît si le kit n'a pas cette offre. */
+      (function () {
+        if (!/^\/config-kits\//.test(location.pathname)) return;
+        var D = document;
+        var gain = '';
+        [].some.call(D.querySelectorAll('.offre-carte_titre'), function (t) {
+          if (!/finition\s+soft/i.test(t.textContent)) return false;
+          var carte = t.closest('a, .w-dyn-item') || t.parentNode;
+          var g = carte && carte.querySelector('.offre-carte_gain');
+          gain = g ? g.textContent.replace(/\s+/g, ' ').trim() : '';
+          return !!gain;
+        });
+        if (!gain) return;
+        if (!D.getElementById('kapam-remise-finition')) {
+          var st = D.createElement('style');
+          st.id = 'kapam-remise-finition';
+          st.textContent = '.kp-remise-finition{margin-left:6px;padding:1px 8px!important;font-size:12px!important;line-height:16px!important;vertical-align:middle;white-space:nowrap}';
+          D.head.appendChild(st);
+        }
+        [].forEach.call(D.querySelectorAll('.fiche-kit_selec_radio-title'), function (l) {
+          if (l.querySelector('.kp-remise-finition')) return;
+          if (l.textContent.replace(/\s+/g, ' ').trim().toLowerCase() !== 'soft') return;
+          var s = D.createElement('span');
+          s.className = 'fiche-kit_remise-chip kp-remise-finition';
+          s.textContent = gain.replace(/ %/, ' %');
+          l.appendChild(s);
+        });
       })();
     });
     lance('KapamPagesBoutique', function () {
