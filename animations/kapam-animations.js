@@ -672,7 +672,7 @@
   // Comme les volets de devis : la carte (photo comprise) part du coin supérieur droit et
   // se déplie ; le cadre blanc du texte arrive quand elle est assez grande, puis le titre
   // ligne par ligne, l'accroche et les boutons. Pour l'instant sur l'accueil seulement.
-  var CTA = { pages: ['/'], duree: 1100, texte: 0.55, seuil: 0.3 };
+  var CTA = { pages: ['/'], duree: 1100, texte: 0.55, seuil: 0.4 };
   function ctaDeplie(gsap) {
     var page = location.pathname.replace(/\/+$/, '') || '/';
     if (CTA.pages.indexOf(page) < 0 || !('IntersectionObserver' in window)) return;
@@ -697,7 +697,8 @@
         if (sp) { sp.revert(); sp = null; }
         carte.style.clipPath = '';
         gsap.killTweensOf([texte, titre, img].concat(suite).filter(Boolean));
-        gsap.set([texte, titre, img].concat(suite).filter(Boolean), { clearProps: 'opacity,visibility,transform' });
+        gsap.set([texte, titre].concat(suite).filter(Boolean), { clearProps: 'opacity,visibility,transform' });
+        if (img) gsap.set(img, { clearProps: 'transform,transformOrigin' });
         done(carte);
       };
       var play = function () {
@@ -723,7 +724,7 @@
       };
       carte.setAttribute('data-k-pending', '');
       pending.push({ el: carte, play: play, show: show });
-      // Déclenché quand un tiers de la carte est à l'écran : le dépli se voit en entier.
+      // Déclenché quand 40 % de la carte sont à l'écran : le dépli se voit en entier.
       // On observe son parent : la carte découpée n'est presque pas « vue » par le navigateur.
       var repere = carte.parentElement && rendered(carte.parentElement) && getComputedStyle(carte.parentElement).display !== 'contents'
         ? carte.parentElement : (carte.closest('section') || carte);
