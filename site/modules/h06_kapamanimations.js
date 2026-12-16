@@ -1,4 +1,4 @@
-/* KapamAnimations 0.9.6 (en-tête). Animations et survols du site : morphing des volets et du menu
+/* KapamAnimations 0.9.7 (en-tête). Animations et survols du site : morphing des volets et du menu
    mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
    sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
    (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -9,7 +9,7 @@
    l'accueil masque le hero avant l'affichage. Le reste démarre à DOMContentLoaded (GSAP et
    ScrollTrigger sont chargés en fin de page, SplitText est chargé par le module). */
 /*!
- * Kapam · animations du site · v0.9.6 (16/12/2026)
+ * Kapam · animations du site · v0.9.7 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -53,7 +53,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.9.6';
+  var VERSION = '0.9.7';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -981,6 +981,9 @@
       dd._kAl = true;
       p.style.paddingLeft = '0px';
       p.style.paddingLeft = Math.max(0, Math.round(ti.getBoundingClientRect().left - p.getBoundingClientRect().left)) + 'px';
+      // À droite, l'aperçu s'arrête où s'arrête la réponse (marge de faq_text dans Webflow, 16/12).
+      var src = dd.querySelector('.faq_text, .tabs-component_rich-text p, .tabs-component_list p');
+      p.style.paddingRight = src ? getComputedStyle(src).paddingRight : '0px';
       setTimeout(function () { dd._kAl = false; }, 1000);
     });
   }
