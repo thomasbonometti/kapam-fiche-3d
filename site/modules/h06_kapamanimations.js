@@ -1,4 +1,4 @@
-/* KapamAnimations 0.10.2 (en-tête). Animations et survols du site : morphing des volets et du menu
+/* KapamAnimations 0.10.3 (en-tête). Animations et survols du site : morphing des volets et du menu
    mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
    sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
    (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -19,12 +19,14 @@
    cartes formule, au survol, le fond fonce, la photo se recadre dans la carte (8 px, rayon 8 px),
    l'étiquette la suit, et le bouton contour se remplit de noir depuis son coin pendant que son
    libellé roule. Le titre ne se souligne plus.
+   0.10.3 (retour de Thomas, 16/12, 15 h 22) : sélecteur des housses des fiches kit, la pastille de la
+   matière choisie n'a plus d'anneau ni d'agrandissement (double trait avec le contour de la puce).
    0.10.2 (retour de Thomas, 16/12, 15 h 25) : « Comment fonctionne le devis Kapam ? » monte du bas de Mon devis
    sur un fond assombri, et redescend à la fermeture (croix ou clic sur le fond).
    0.10.1 (retour de Thomas, 16/12, 14 h 42 : pas de passage du vide au plein) : le bouton contour
    passe en fond blanc, en fondu, au lieu de se remplir de noir (choix « Fond blanc », 14 h 45). */
 /*!
- * Kapam · animations du site · v0.10.2 (16/12/2026)
+ * Kapam · animations du site · v0.10.3 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -68,7 +70,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.10.2';
+  var VERSION = '0.10.3';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
@@ -401,8 +403,8 @@
     '@keyframes kTraceC{from{stroke-dashoffset:126}}',
 
     /* 45 : pastilles de tissu et nom du coloris */
-    '.k3f-pastille .k3f-ech{transition:transform var(--k-base) var(--k-ease),box-shadow var(--k-base) var(--k-ease)}',
-    '.k3f-pastille[aria-checked="true"] .k3f-ech{transform:scale(1.08);box-shadow:0 0 0 2px #fff,0 0 0 3px var(--k-encre)}',
+    // 0.10.3 : plus d'anneau ni d'agrandissement sur la pastille de la matière choisie. La puce a déjà
+    // son contour noir : l'anneau touchait ce contour et faisait un double trait (retour de Thomas, 16/12, 15 h 22).
     // Les pastilles sont recréées à chaque choix : une animation d'entrée, pas une transition.
     '.k3f-decor[aria-pressed="true"]{transform:scale(1.08);animation:kGrossit var(--k-base) var(--k-ease)}',
     '@keyframes kGrossit{from{transform:scale(1)}}',

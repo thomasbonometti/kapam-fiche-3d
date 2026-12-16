@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.10.2).
+/*! Kapam · script unique du site (KapamSite 1.11.0).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations.
-   Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings. */
+   Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.10.2', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.11.0', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -55,7 +55,7 @@
     (function(){document.head.insertAdjacentHTML('beforeend','<style id="kmp">@media (max-width:767px){.swiper-mobile-element-wr .swiper-pagination{gap:0!important;height:2px!important;background:#e7e5e4!important;border-radius:2px}.swiper-mobile-element-wr .swiper-pagination-bullet{height:2px!important;margin:0!important;background:0 0!important;border-radius:2px!important}.swiper-mobile-element-wr .swiper-pagination-bullet-active{background:#0c0a09!important}.swiper-mobile-btn-wr{width:auto!important;gap:0!important}.swiper-mobile-element-wr :is(.swiper-button-prev,.swiper-button-next){border:0!important;background:0 0!important;width:40px!important;height:40px!important}.swiper-mobile-element-wr [class*=swiper-button] img{width:18px!important;height:18px!important}.swiper-mobile-element-wr .swiper-button-disabled{opacity:.3!important}}</style>')})();
   });
   lance('KapamAnimations', function () {
-    /* KapamAnimations 0.10.2 (en-tête). Animations et survols du site : morphing des volets et du menu
+    /* KapamAnimations 0.10.3 (en-tête). Animations et survols du site : morphing des volets et du menu
        mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
        sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
        (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -76,12 +76,14 @@
        cartes formule, au survol, le fond fonce, la photo se recadre dans la carte (8 px, rayon 8 px),
        l'étiquette la suit, et le bouton contour se remplit de noir depuis son coin pendant que son
        libellé roule. Le titre ne se souligne plus.
+       0.10.3 (retour de Thomas, 16/12, 15 h 22) : sélecteur des housses des fiches kit, la pastille de la
+       matière choisie n'a plus d'anneau ni d'agrandissement (double trait avec le contour de la puce).
        0.10.2 (retour de Thomas, 16/12, 15 h 25) : « Comment fonctionne le devis Kapam ? » monte du bas de Mon devis
        sur un fond assombri, et redescend à la fermeture (croix ou clic sur le fond).
        0.10.1 (retour de Thomas, 16/12, 14 h 42 : pas de passage du vide au plein) : le bouton contour
        passe en fond blanc, en fondu, au lieu de se remplir de noir (choix « Fond blanc », 14 h 45). */
     /*!
-     * Kapam · animations du site · v0.10.2 (16/12/2026)
+     * Kapam · animations du site · v0.10.3 (16/12/2026)
      *
      * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
      *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -125,7 +127,7 @@
     (function () {
       'use strict';
 
-      var VERSION = '0.10.2';
+      var VERSION = '0.10.3';
 
       var CFG = {
         titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
@@ -458,8 +460,8 @@
         '@keyframes kTraceC{from{stroke-dashoffset:126}}',
 
         /* 45 : pastilles de tissu et nom du coloris */
-        '.k3f-pastille .k3f-ech{transition:transform var(--k-base) var(--k-ease),box-shadow var(--k-base) var(--k-ease)}',
-        '.k3f-pastille[aria-checked="true"] .k3f-ech{transform:scale(1.08);box-shadow:0 0 0 2px #fff,0 0 0 3px var(--k-encre)}',
+        // 0.10.3 : plus d'anneau ni d'agrandissement sur la pastille de la matière choisie. La puce a déjà
+        // son contour noir : l'anneau touchait ce contour et faisait un double trait (retour de Thomas, 16/12, 15 h 22).
         // Les pastilles sont recréées à chaque choix : une animation d'entrée, pas une transition.
         '.k3f-decor[aria-pressed="true"]{transform:scale(1.08);animation:kGrossit var(--k-base) var(--k-ease)}',
         '@keyframes kGrossit{from{transform:scale(1)}}',
@@ -2618,7 +2620,7 @@
       })();
     });
     lance('KapamVoletDevis', function () {
-      /* KapamVoletDevis 1.3.0 (pied de page). Volet « Demander un devis » (#devis-drawer) : ce qui lui
+      /* KapamVoletDevis 1.4.0 (pied de page). Volet « Demander un devis » (#devis-drawer) : ce qui lui
          est propre. Le style commun à tous les volets (flottant sur ordinateur, feuille sur mobile,
          barre de défilement, focus à l'ouverture) est dans KapamVolets (f13).
          Validé par Thomas le 16/12/2026 (tests dans un onglet du staging, avant / après).
@@ -2646,6 +2648,10 @@
              le formulaire repart à zéro à la fermeture ;
            · « Mon devis » : « · » au lieu de « — » dans le nom des lignes ;
            · premier ajout : « Voir mon devis » en bouton plein, « Continuer mes choix » en lien.
+         - 1.4.0 (16/12/2026, variante B des fiches kit validée par Thomas à 15 h 22) : le véhicule choisi
+           sur une fiche kit (KapamFicheKit, kapam.fiche.vehicules) s'affiche sur la ligne du kit dans
+           Mon devis (« Véhicule : … » au lieu de « Véhicule à préciser »), sert à remplir le menu Véhicule
+           du volet et part dans le récapitulatif joint à la demande.
            Les textes fixes (accroche, note sous le bouton, « Demander un devis » dans Mon devis,
            « Continuer mes choix ») sont dans le composant FOOTER du Designer, pas ici.
       */
@@ -2848,9 +2854,13 @@
           if (lignes.some(function (l) { return l.cle === 'kit' || estKitFiche(l); })) return 'kit-diy';
           return null;
         }
+        function vehiculesFiches() { try { return JSON.parse(sessionStorage.getItem('kapam.fiche.vehicules')) || {}; } catch (e) { return {}; } }
+        function slugDeLigne(id) { var p = String(id || '').replace(/^element:/, '').split(':'); return p[0] === 'kit' ? p[1] || '' : ''; }
         function vehiculeConnu(lignes) {
           var cfg = lignes.filter(function (l) { return l.cle === 'kit'; })[0];
           if (cfg && /\s[—–-]\s/.test(cfg.titre || '')) return cfg.titre.split(/\s[—–-]\s/).pop();
+          var vf = vehiculesFiches(), fk = lignes.filter(function (l) { return estKitFiche(l) && vf[slugDeLigne(l.id)]; })[0];
+          if (fk) return vf[slugDeLigne(fk.id)];
           try { return sessionStorage.getItem(CLE_COMPAT) || ''; } catch (e) { return ''; }
         }
         function normer(t) { return (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
@@ -2892,7 +2902,13 @@
         function aLOuverture() {
           var lignes = lignesDevis();
           var rec = $('Recapitulatif');
-          if (rec && lignes.length && W.kapamMonDevis && W.kapamMonDevis.recap) { try { rec.value = W.kapamMonDevis.recap(); } catch (e) { /* liste indisponible */ } }
+          if (rec && lignes.length && W.kapamMonDevis && W.kapamMonDevis.recap) {
+            try {
+              var vf = vehiculesFiches(), plus = [];
+              lignes.forEach(function (l) { var v = estKitFiche(l) && vf[slugDeLigne(l.id)]; if (v) plus.push('Véhicule pour le ' + String(l.titre || '').replace(/^Kit\s/, 'kit ') + '\u00A0: ' + v); });
+              rec.value = W.kapamMonDevis.recap() + (plus.length ? '\n' + plus.join('\n') : '');
+            } catch (e) { /* liste indisponible */ }
+          }
           majSelection(lignes);
           if (!radios.some(function (r) { return r.checked; })) {
             var f = depuisRecap ? formuleDesLignes(lignes) : formuleDeLaPage();
@@ -2980,10 +2996,13 @@
           [].forEach.call(recapZone.querySelectorAll('[data-champ="titre"]'), function (t) {
             if (/\s—\s/.test(t.textContent)) t.textContent = t.textContent.replace(/\s—\s/g, ' · ');
           });
+          var vf = vehiculesFiches();
           [].forEach.call(recapZone.querySelectorAll('[data-ligne^="element:kit:"]'), function (l) {
-            if (l.querySelector('.kp-ligne-vehicule')) return;
+            var v = vf[slugDeLigne(l.getAttribute('data-ligne'))], txt = v ? 'Véhicule\u00A0: ' + v : 'Véhicule à préciser';
+            var p = l.querySelector('.kp-ligne-vehicule');
+            if (p) { if (p.textContent !== txt) p.textContent = txt; return; }
             var ref = l.querySelector('[data-champ="detail"]') || l.querySelector('[data-champ="titre"]');
-            if (ref) ref.parentNode.insertBefore(el('p', 'kp-ligne-vehicule', 'Véhicule à préciser'), ref.nextSibling);
+            if (ref) ref.parentNode.insertBefore(el('p', 'kp-ligne-vehicule', txt), ref.nextSibling);
           });
         }
         if (recapZone) { retoucher(); new MutationObserver(retoucher).observe(recapZone, { childList: true, subtree: true, characterData: true }); }
@@ -3352,6 +3371,250 @@
             sM.value = CFG.marque; marque();
             var i = -1; DATA.forEach(function (d, j) { if (i < 0 && d.m === CFG.marque && CFG.modele.test(d.v)) i = j; });
             if (i > -1) { sV.value = String(i); modele(); }
+          }
+        }).catch(echec);
+      })();
+    });
+    lance('KapamFicheKit', function () {
+      /* KapamFicheKit 1.0.0 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
+         le 16/12/2026 (15 h 22) : maquette Figma « Fiches kit · actuel et proposé (16/12) », section 6.
+         - Sous la description, une ligne de compatibilité à la place du lien seul :
+           véhicule connu et compatible : « Compatible avec votre Ford Transit Custom · Changer » ;
+           véhicule connu, pas compatible : « Ce kit n’existe pas pour votre Renault Trafic 3 · Changer » ;
+           véhicule inconnu : le lien du volet des véhicules, renommé « Voir les véhicules compatibles ».
+           « Changer » descend au choix du véhicule.
+         - Choix du véhicule en version fine, juste avant « Ajouter à mon devis » : titre « Votre véhicule »,
+           état à droite (Compatible / Non compatible), menus Marque et Modèle de 40 px. Données lues dans le
+           tableau de /compatibilite (CMS), comme le module des landings. Non compatible : une ligne avec les
+           kits qui conviennent ; marque absente : « Autre marque : sur devis » et le volet de devis.
+           Le bouton d’ajout reste actif sans véhicule.
+         - Véhicule connu : choisi ici (kapam.compat.choix), ou dans le module d’une landing ou d’une page
+           formule (kapam.compat.vehicule, écrit par KapamVoletDevis). Le véhicule choisi sur la fiche est
+           gardé par kit (kapam.fiche.vehicules) : Mon devis l’affiche sur la ligne du kit et le volet de
+           devis le reprend (KapamVoletDevis 1.4.0).
+         - Encart atelier compact : case, prix et « En savoir plus » sur une ligne, la préparation du
+           fourgon dessous ; titre et paragraphe masqués (rien n’est supprimé dans le Designer).
+         - « Ajouter à mon devis » en pleine largeur, suivi de « Ajouté avec : véhicule · finition · housse ».
+         - Sorties vers le configurateur (« Configurer mon kit ») : icône Phosphor ArrowUpRight, comme sur les
+           landings.
+      */
+      (function () {
+        var D = document, W = window;
+        if (!/^\/config-kits\//.test(location.pathname)) return;
+        var fiche = D.querySelector('[data-fiche="kit"]');
+        var form = fiche && fiche.querySelector('form.fiche-kit_form-selec');
+        var bouton = form && form.querySelector('input[type="submit"], button[type="submit"]');
+        if (!form || !bouton) return;
+        var slug = (fiche.getAttribute('data-slug') || location.pathname.replace(/\/$/, '').split('/').pop() || '').toLowerCase();
+        var NB = ' ';
+        var KITS = { travel: 'Kit Travel', mado: 'Kit Mado', madel: 'Kit Madel', combi: 'Kit Combi' };
+        var CLE_COMPAT = 'kapam.compat.vehicule', CLE_CHOIX = 'kapam.compat.choix', CLE_KITS = 'kapam.fiche.vehicules';
+        var AUTRE = '__autre';
+        var ICONE_OK = '<svg viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>';
+        var ICONE_NON = '<svg viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm-8-80V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,172Z"/></svg>';
+        var FLECHE = '<svg class="kp-icone-sortie" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg>';
+        var CARET = 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 256 256\' fill=\'%2344403c\'%3E%3Cpath d=\'M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z\'/%3E%3C/svg%3E")';
+
+        var st = D.createElement('style');
+        st.id = 'kapam-fiche-kit';
+        st.textContent =
+          '.kp-masque{display:none!important}' +
+          '.kp-ligne-compat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0;font-family:Geist,Arial,sans-serif;font-size:14px;line-height:1.5;color:#0c0a09}' +
+          '.kp-ligne-compat.est-ok{color:#166534}.kp-ligne-compat.est-non{color:#b91c1c}' +
+          '.kp-ligne-compat svg,.kp-vf_etat svg{width:16px;height:16px;flex:none;fill:currentColor}' +
+          '.kp-ligne-compat_sep{color:#a8a29e}' +
+          '.kp-lien-btn{padding:0;border:0;background:none;font:inherit;font-weight:500;color:#0c0a09;text-decoration:underline 1px;text-underline-offset:3px;cursor:pointer}' +
+          '.kp-lien-btn:hover,.kp-vf_info a:hover{opacity:.7}' +
+          '.kp-vf{display:flex;flex-direction:column;gap:10px;margin:28px 0 24px;scroll-margin-top:140px}' +
+          '.kp-vf .k3f-tete{align-items:center}' +
+          '.kp-vf_etat{display:inline-flex;align-items:center;gap:6px;font:500 14px/1.5 Geist,Arial,sans-serif}' +
+          '.kp-vf_etat.est-ok{color:#166534}.kp-vf_etat.est-non{color:#b91c1c}' +
+          '.kp-vf_champs{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px}' +
+          '.kp-vf_select{appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:40px;margin:0;padding:0 34px 0 12px;border:1px solid #a8a29e;border-radius:8px;background:#fff ' + CARET + ' no-repeat right 12px center/14px;font:400 14px/38px Geist,Arial,sans-serif;color:#0c0a09;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}' +
+          '.kp-vf_select.est-vide{color:#78716c}' +
+          '.kp-vf_select:disabled{border-color:#e2ded5;color:#a8a29e;cursor:default}' +
+          '.kp-vf_select:focus-visible{outline:2px solid #0c0a09;outline-offset:2px}' +
+          '.kp-vf_info{margin:0;font:400 14px/1.5 Geist,Arial,sans-serif;color:#57534e;text-wrap:pretty}' +
+          '.kp-vf_info a{font-weight:500;color:#0c0a09;text-decoration:underline 1px;text-underline-offset:3px}' +
+          '.fiche-kit_atelier.kp-atelier-compact{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;row-gap:6px;margin-top:0;padding:16px 20px;border-radius:12px}' +
+          '.kp-atelier-compact>*{margin:0;padding:0}' +
+          '.kp-atelier-compact>.fiche-kit_atelier_titre,.kp-atelier-compact>.fiche-kit_atelier_texte:not(.is-note){display:none}' +
+          '.kp-atelier-compact>.fiche-kit_case-montage{grid-column:1;grid-row:1;width:auto;padding:0;border:0;background:none;gap:10px;align-items:center;text-align:left}' +
+          '.kp-atelier-compact .fiche-kit_case-montage_prix{margin-left:-4px;color:#0c0a09}' +
+          '.kp-atelier-compact .fiche-kit_case-montage>.span::after{content:" ·"}' +
+          '.kp-atelier-compact>.fiche-kit_lien{grid-column:2;grid-row:1;justify-self:end;align-self:center;padding:0;font-size:14px;font-weight:500;color:#0c0a09;text-decoration:underline 1px;text-underline-offset:3px}' +
+          '.kp-atelier-compact>.fiche-kit_lien .fiche-kit_lien_icone{display:none}' +
+          '.kp-atelier-compact>.is-note{grid-column:1/-1;padding:0;font-size:12px}' +
+          '.section_fiche-kit .fiche-kit_form-selec input[type="submit"]{display:block;width:100%}' +
+          '.kp-ajoute{margin:10px 0 0;font:400 12px/1.5 Geist,Arial,sans-serif;color:#57534e}' +
+          'a.button-primary.kp-sortie{display:inline-flex;align-items:center;gap:8px}' +
+          '.kp-icone-sortie{width:16px;height:16px;flex:none;fill:currentColor}' +
+          '@media (max-width:479px){.kp-vf_champs{grid-template-columns:minmax(0,40%) minmax(0,1fr)}' +
+            '.fiche-kit_atelier.kp-atelier-compact{grid-template-columns:minmax(0,1fr)}' +
+            '.kp-atelier-compact>.fiche-kit_lien{grid-column:1;grid-row:auto;justify-self:start}}';
+        D.head.appendChild(st);
+
+        function lire(cle, json) { try { var v = sessionStorage.getItem(cle); return json ? (v ? JSON.parse(v) : null) : (v || ''); } catch (e) { return json ? null : ''; } }
+        function ecrire(cle, v) { try { if (v === null) sessionStorage.removeItem(cle); else sessionStorage.setItem(cle, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
+        function normer(t) { return (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
+        function el(tag, cls, html) { var e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+        /* ---------- Sorties vers le configurateur : icône ---------- */
+        [].forEach.call(D.querySelectorAll('a.button-primary[href^="/configurateur"]'), function (b) {
+          if (b.querySelector('.kp-icone-sortie')) return;
+          b.classList.add('kp-sortie');
+          b.insertAdjacentHTML('beforeend', FLECHE);
+        });
+
+        /* ---------- Encart atelier compact ---------- */
+        var atelier = form.querySelector('.fiche-kit_atelier');
+        if (atelier) {
+          atelier.classList.add('kp-atelier-compact');
+          var lib = atelier.querySelector('.fiche-kit_case-montage > .span');
+          if (lib && /à mon devis\s*$/.test(lib.textContent)) lib.textContent = lib.textContent.replace(/\s*à mon devis\s*$/, '');
+          var plus = atelier.querySelector('a.fiche-kit_lien');
+          if (plus) [].forEach.call(plus.childNodes, function (n) { if (n.nodeType === 3 && /En savoir plus/.test(n.nodeValue)) n.nodeValue = 'En savoir plus'; });
+        }
+
+        /* ---------- Ligne de compatibilité sous la description ---------- */
+        var entete = fiche.querySelector('.fiche-kit_entete');
+        var lienModal = entete && entete.querySelector('[data-modal="kit-compatible"]');
+        var lienTexte = lienModal && lienModal.querySelector('a');
+        if (lienTexte) lienTexte.textContent = 'Voir les véhicules compatibles';
+        var ligne = el('p', 'kp-ligne-compat kp-masque');
+        ligne.setAttribute('aria-live', 'polite');
+        if (lienModal) lienModal.parentNode.insertBefore(ligne, lienModal.nextSibling);
+        else if (entete) entete.appendChild(ligne);
+
+        /* ---------- Choix du véhicule, juste avant le bouton ---------- */
+        var box = el('div', 'kp-vf');
+        box.id = 'votre-vehicule';
+        box.setAttribute('data-kp-compat', '');
+        box.innerHTML = '<div class="k3f-tete"><span class="k3f-champ">Votre véhicule</span><span class="kp-vf_etat" aria-live="polite"></span></div>' +
+          '<div class="kp-vf_champs"><select class="kp-vf_select est-vide" data-kp-marque aria-label="Marque de votre véhicule" disabled><option value="">Marque</option></select>' +
+          '<select class="kp-vf_select est-vide" data-kp-modele aria-label="Modèle de votre véhicule" disabled><option value="">Modèle</option></select></div>' +
+          '<p class="kp-vf_info" hidden></p>';
+        bouton.parentNode.insertBefore(box, bouton);
+        var sM = box.querySelector('[data-kp-marque]'), sV = box.querySelector('[data-kp-modele]');
+        var etat = box.querySelector('.kp-vf_etat'), info = box.querySelector('.kp-vf_info');
+        var ajoute = el('p', 'kp-ajoute');
+        bouton.parentNode.insertBefore(ajoute, bouton.nextSibling);
+
+        var DATA = [], choisi = null;
+        var DEVIS = '<button type="button" class="kp-lien-btn" data-devis-ouvrir data-devis-formule="kit-diy">Demander un devis</button>';
+        function opt(sel, v, t) { var o = D.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }
+        function vider(sel, t) { sel.innerHTML = ''; opt(sel, '', t); }
+        function nomCourt(d) { return d.m + ' ' + d.v; }
+        function nomLong(d) { return nomCourt(d) + (d.a ? ' · ' + d.a : ''); }
+        function vide() { sM.classList.toggle('est-vide', !sM.value); sV.classList.toggle('est-vide', !sV.value); }
+
+        function texteAjoute() {
+          var c = null;
+          try { c = W.kapamFiche && W.kapamFiche.choix ? W.kapamFiche.choix() : null; } catch (e) { c = null; }
+          var parts = [];
+          if (choisi) parts.push(nomCourt(choisi.d));
+          if (c && c.finition) parts.push(String(c.finition));
+          if (c && c.tissu && c.tissu.nom) parts.push(c.tissu.nom);
+          if (!choisi) parts.push('véhicule à préciser');
+          ajoute.textContent = parts.length > 1 || choisi ? 'Ajouté avec' + NB + ': ' + parts.join(' · ') : '';
+        }
+
+        function afficher() {
+          ligne.className = 'kp-ligne-compat';
+          if (!choisi) {
+            etat.className = 'kp-vf_etat'; etat.innerHTML = '';
+            ligne.classList.add('kp-masque');
+            if (lienModal) lienModal.classList.remove('kp-masque');
+          } else {
+            var d = choisi.d, ok = choisi.ok;
+            etat.className = 'kp-vf_etat ' + (ok ? 'est-ok' : 'est-non');
+            etat.innerHTML = (ok ? ICONE_OK : ICONE_NON) + '<span>' + (ok ? 'Compatible' : 'Non compatible') + '</span>';
+            ligne.classList.add(ok ? 'est-ok' : 'est-non');
+            ligne.innerHTML = (ok ? ICONE_OK : ICONE_NON) + '<span>' + (ok ? 'Compatible avec votre ' : 'Ce kit n’existe pas pour votre ') + nomCourt(d) + '</span>' +
+              '<span class="kp-ligne-compat_sep" aria-hidden="true">·</span><button type="button" class="kp-lien-btn" data-kp-changer>Changer</button>';
+            if (lienModal) lienModal.classList.add('kp-masque');
+          }
+          texteAjoute();
+        }
+
+        function infoNonCompatible(d) {
+          var autres = d.k.filter(function (k) { return k !== slug && KITS[k]; });
+          if (!autres.length) return 'Aucun kit n’est encore prévu pour ce véhicule. ' + DEVIS;
+          return 'Ce kit n’existe pas pour ce véhicule. Compatibles' + NB + ': ' + autres.map(function (k) { return '<a href="/config-kits/' + k + '">' + KITS[k] + '</a>'; }).join(' · ');
+        }
+
+        function garder(d) {
+          var kits = lire(CLE_KITS, true) || {};
+          if (d) { kits[slug] = nomLong(d); ecrire(CLE_CHOIX, { m: d.m, v: d.v, a: d.a }); ecrire(CLE_COMPAT, nomCourt(d)); }
+          else delete kits[slug];
+          ecrire(CLE_KITS, kits);
+        }
+
+        function choisir(i, enregistrer) {
+          var d = DATA[i];
+          info.hidden = true; info.innerHTML = '';
+          if (!d) { choisi = null; if (enregistrer) garder(null); afficher(); return; }
+          var ok = d.k.indexOf(slug) > -1;
+          choisi = { d: d, ok: ok };
+          if (!ok) { info.innerHTML = infoNonCompatible(d); info.hidden = false; }
+          if (enregistrer) garder(d);
+          afficher();
+        }
+
+        function marque() {
+          var m = sM.value; vider(sV, 'Modèle');
+          info.hidden = true; info.innerHTML = '';
+          if (!m) { sV.disabled = true; choisi = null; garder(null); afficher(); vide(); return; }
+          if (m === AUTRE) {
+            sV.disabled = true; choisi = null; garder(null); afficher();
+            info.innerHTML = 'Autre marque' + NB + ': sur devis. Décrivez votre utilitaire dans votre demande. ' + DEVIS; info.hidden = false; vide(); return;
+          }
+          DATA.forEach(function (d, i) { if (d.m === m) opt(sV, String(i), d.v + (d.a ? ' · ' + d.a : '')); });
+          sV.disabled = false; choisi = null; garder(null); afficher(); vide();
+        }
+
+        sM.addEventListener('change', marque);
+        sV.addEventListener('change', function () { vide(); choisir(sV.value === '' ? -1 : +sV.value, true); });
+        D.addEventListener('click', function (e) {
+          if (!e.target.closest || !e.target.closest('[data-kp-changer]')) return;
+          e.preventDefault();
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(function () { try { sM.focus({ preventScroll: true }); } catch (er) { sM.focus(); } }, 450);
+        });
+        W.addEventListener('kapam:fiche-choix', texteAjoute);
+        W.addEventListener('load', texteAjoute);
+
+        function retrouver() {
+          var c = lire(CLE_CHOIX, true), i = -1;
+          if (c && c.m) DATA.forEach(function (d, j) { if (i < 0 && d.m === c.m && d.v === c.v && (d.a || '') === (c.a || '')) i = j; });
+          if (i < 0) {
+            var n = normer(lire(CLE_COMPAT));
+            if (n) DATA.forEach(function (d, j) { if (i < 0 && normer(nomCourt(d)) === n) i = j; });
+          }
+          return i;
+        }
+
+        function echec() {
+          sM.style.display = sV.style.display = 'none';
+          info.innerHTML = 'Consultez la <a href="/compatibilite">liste des véhicules compatibles</a>.'; info.hidden = false;
+          afficher();
+        }
+
+        afficher();
+        fetch('/compatibilite').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (h) {
+          var doc = new DOMParser().parseFromString(h, 'text/html');
+          [].forEach.call(doc.querySelectorAll('.compat_table .compat_row:not(.compat_head)'), function (r) {
+            var v = r.querySelector('.compat_vehicule'); if (!v) return;
+            var mq = v.querySelector('.compat_marque'), m = mq ? mq.textContent.trim() : ''; if (!m) return;
+            var mod = [].slice.call(v.children).filter(function (c) { return c !== mq; }).map(function (c) { return c.textContent.trim(); }).join(' ').trim(), an = r.querySelector('.compat_annees');
+            DATA.push({ m: m, v: mod, a: an ? an.textContent.trim() : '', k: [].map.call(r.querySelectorAll('.compat_chip'), function (c) { return c.textContent.toLowerCase().replace(/^kit\s+/, '').trim(); }) });
+          });
+          if (!DATA.length) throw 0;
+          var mq = []; DATA.forEach(function (d) { if (mq.indexOf(d.m) < 0) mq.push(d.m); });
+          mq.forEach(function (m) { opt(sM, m, m); }); opt(sM, AUTRE, 'Autre marque'); sM.disabled = false;
+          var i = retrouver();
+          if (i > -1) {
+            sM.value = DATA[i].m; marque(); sV.value = String(i); vide(); choisir(i, true);
           }
         }).catch(echec);
       })();
