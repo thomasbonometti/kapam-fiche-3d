@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.6.0 (16/12/2026)
+ * Kapam · animations du site · v0.6.1 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -35,7 +35,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.6.0';
+  var VERSION = '0.6.1';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -397,7 +397,8 @@
   var LENIS = {
     src: 'https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js',
     sri: 'sha384-z+kih++H4MusvnV4RVSUxpzFn/GVoeNl+dnM4RUkmy8lIBvvB4E1q9sINYhS9Bcj',
-    exclus: '.modal_van-compatible, .nav_content, .nav_dropdown_list, .recherche-panneau, .k3f-hote, .k3f-dock, canvas, iframe, [data-lenis-prevent]'
+    // La 3D des fiches n'est pas exclue : elle ne prend la molette qu'avec Ctrl, que Lenis laisse passer.
+    exclus: '.modal_van-compatible, .nav_content, .nav_dropdown_list, .recherche-panneau, [data-lenis-prevent]'
   };
   function lissage() {
     if (reduce || window.Lenis && window.__kapamLenis) return;
