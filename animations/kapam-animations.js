@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.7.1 (16/12/2026)
+ * Kapam · animations du site · v0.8.0 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -18,8 +18,9 @@
  *   Morphing       volets de devis et menu mobile depuis le coin supérieur droit (16/12)
  *   Accueil        parallaxe de la vidéo du hero ; bloc CTA « Comment obtenir un devis »
  *                  qui se déplie depuis le coin supérieur droit, photo en parallaxe (16/12)
- *   Liens          trait redessiné au survol (au lieu de s'épaissir) ; menu : le trait
- *                  repart vers la droite (16/12)
+ *   Survols        choix du 16/12 dans la planche : boutons et liens soulignés, le libellé
+ *                  roule (B2, L4 ; pas les boutons à icône) ; accordéons, l'icône réagit et
+ *                  l'aperçu de la réponse apparaît (A2, A4) ; menu : le trait repart à droite
  *   56             défilement lissé Lenis 1.3.30 (souris et pavé tactile, pas au doigt, pas sur le configurateur)
  *
  * L'idée 18 (compteurs) est faite par le script de site KapamCartesChiffres :
@@ -39,12 +40,14 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.7.1';
+  var VERSION = '0.8.0';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
     // Liens soulignés en permanence, dont le trait s'épaississait au survol
     soulignes: '[data-wf--button-primary--variant="lien-texte"], .button-primary.w-variant-cc65e007-c794-1e70-2f20-24f0925ef4b8, a.contact_infos_item, .w-richtext a',
+    // Boutons dont le libellé roule au survol (pas ceux qui portent une icône)
+    roulants: '.button-primary:not([data-wf--button-primary--variant="lien-texte"]):not(.w-variant-cc65e007-c794-1e70-2f20-24f0925ef4b8), .offres_ancre, .btn-devis-nav',
     cards: [
       '.formule_card', '.home_rea_item', '.swiper-slide.is-argument', '.swiper-slide.is-vente-van',
       '.fiche-kit_autre-kit_item', '.formule-etapes_carte', '.formule-cible_carte', '.formule-rea_item',
@@ -125,20 +128,31 @@
       '.nav_link.is-dropdown-toggle>div:first-child::after{left:0;right:0;bottom:-2px}' +
       'a.nav_link:hover::after,a.nav_link.w--current::after,.nav_dropdown:hover .nav_link.is-dropdown-toggle>div:first-child::after,.nav_link.k-actif>div:first-child::after{transform:scaleX(1);transform-origin:left}}',
 
-    /* Liens soulignés : au survol, le trait part vers la droite et se redessine depuis la
-       gauche ; en sortant, il fait le chemin inverse. Remplace l'épaississement du trait. */
+    /* Liens soulignés : le soulignement est redessiné en fond, pour rester fixe pendant que
+       le texte roule (et ne plus s'épaissir au survol). */
     '.k-soul-hote{text-decoration:none!important}',
     '.k-soul{text-decoration:none!important;background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-size:100% var(--k-se,1px);background-position:0 calc(100% - var(--k-sb,0px));-webkit-box-decoration-break:clone;box-decoration-break:clone}',
-    '.k-soul.k-soul-entre{animation:kSoulEntre 680ms both}',
-    '.k-soul.k-soul-sort{animation:kSoulSort 560ms both}',
-    '@keyframes kSoulEntre{0%{background-size:100% var(--k-se,1px);background-position-x:100%;animation-timing-function:cubic-bezier(.6,0,.85,.35)}' +
-      '36%{background-size:0% var(--k-se,1px);background-position-x:100%}' +
-      '36.1%{background-size:0% var(--k-se,1px);background-position-x:0%;animation-timing-function:cubic-bezier(.16,1,.3,1)}' +
-      '100%{background-size:100% var(--k-se,1px);background-position-x:0%}}',
-    '@keyframes kSoulSort{0%{background-size:100% var(--k-se,1px);background-position-x:0%;animation-timing-function:cubic-bezier(.6,0,.85,.35)}' +
-      '36%{background-size:0% var(--k-se,1px);background-position-x:0%}' +
-      '36.1%{background-size:0% var(--k-se,1px);background-position-x:100%;animation-timing-function:cubic-bezier(.16,1,.3,1)}' +
-      '100%{background-size:100% var(--k-se,1px);background-position-x:100%}}',
+    /* Texte qui roule (choix B2 et L4 du 16/12) : le libellé monte, une copie arrive par le bas.
+       La copie est l'ombre du texte, décalée d'une hauteur de boîte, découpée par la boîte. */
+    '.k-roule{clip-path:inset(0)}',
+    '.k-roule-in{transition:transform 700ms var(--k-ease)}',
+    '.k-roule .k-roule-in{text-shadow:0 var(--k-rh,1.5em) currentColor}',
+    '.k-roule-h .k-roule-in{transform:translateY(calc(-1 * var(--k-rh,1.5em)))}',
+    '.k-roule-txt{display:inline-block}',
+    '.button-primary.k-plein.k-roule-h{background-color:#211d1a!important}',
+    /* Accordéons (choix A2 et A4 du 16/12), à la souris seulement */
+    '.k-apercu{margin:0;overflow:hidden;max-height:0;opacity:0;white-space:nowrap;text-overflow:ellipsis;color:#8d7f69;font-size:15px;line-height:1.5;pointer-events:none;transition:max-height 450ms var(--k-ease),opacity 450ms var(--k-ease),margin 450ms var(--k-ease)}',
+    '@media (hover:hover) and (pointer:fine){' +
+      '.faq_icon-wr{transition:border-radius 700ms cubic-bezier(.32,.72,0,1),transform 700ms cubic-bezier(.32,.72,0,1)}' +
+      '.faq_dropdown:hover .faq_icon-wr{border-radius:50%;transform:rotate(90deg)}' +
+      '.tabs-component_icon-wr{transition:background-color 450ms var(--k-ease),border-radius 700ms cubic-bezier(.32,.72,0,1)}' +
+      '.tabs-component_dropdown:hover .tabs-component_icon-wr{background-color:#0c0a09;border-radius:50%}' +
+      '.tabs-component_icon{transition:filter 450ms var(--k-ease)}' +
+      '.tabs-component_dropdown:hover .tabs-component_icon{filter:invert(1)}' +
+      '.tabs-component_chevron{transition:transform 700ms var(--k-ease)}' +
+      '.tabs-component_dropdown:hover:not(.is-open) .tabs-component_chevron{transform:translateY(3px)}' +
+      '.tabs-component_toggle:hover .tabs-component_toggle-title{text-decoration:none!important}' +
+      '.faq_dropdown:hover:not(.is-open) .k-apercu,.tabs-component_dropdown:hover:not(.is-open) .k-apercu{max-height:1.6em;opacity:1;margin-top:6px}}',
 
     /* 7 : bascule « Demander un devis » / « Mon devis » et compteur */
     '.devis-btn-number{display:inline-block}',
@@ -398,7 +412,8 @@
 
     if (!motion) { html.classList.remove('k-intro'); return; }
 
-    safe('liens soulignés', soulignes);
+    safe('survols', survols);
+    safe('aperçus des accordéons', apercus);
     safe('hero', function () { hero(gsap); });
     safe('zoom des héros', zoomHeros);
     safe('bloc CTA', function () { ctaDeplie(gsap); });
@@ -596,7 +611,7 @@
 
   /* ---------- Liens soulignés : le trait se redessine au survol ---------- */
 
-  function soulignes() {
+  function survols() {
     if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     var ctx = document.createElement('canvas').getContext('2d');
     // Place le trait de fond là où était le soulignement : sous la ligne de base, avec le
@@ -633,37 +648,94 @@
       cible.style.setProperty('--k-se', ep + 'px');
       return cible;
     }
-    function jouer(el, sens) {
-      if (el._kCible && el._kCible._kSoul) return;   // un passage rapide ne coupe pas l'effet en cours
-      var c;
-      if (sens === 'entre') {
+    // L'élément qui porte tout le texte de la boîte ; sinon on enveloppe le texte (une fois).
+    // Texte mêlé à d'autres éléments : on ne touche à rien.
+    function interieur(boite) {
+      var n = [].filter.call(boite.childNodes, function (x) { return x.nodeType === 1 || (x.nodeType === 3 && x.nodeValue.trim()); });
+      if (n.length === 1 && n[0].nodeType === 1) return n[0].matches('img,svg') ? null : n[0];
+      if (!n.length || n.some(function (x) { return x.nodeType === 1; })) return null;
+      var sp = document.createElement('span');
+      sp.className = 'k-roule-txt';
+      while (boite.firstChild) sp.appendChild(boite.firstChild);
+      boite.appendChild(sp);
+      return sp;
+    }
+    function rouler(boite, on) {
+      if (boite._kIn === undefined) boite._kIn = interieur(boite);
+      var inn = boite._kIn;
+      if (!inn || !boite.contains(inn)) { boite._kIn = undefined; return; }
+      clearTimeout(boite._kRt);
+      if (on) {
+        var r = boite.getClientRects()[0];
+        if (!r) return;
+        boite.style.setProperty('--k-rh', Math.ceil(r.height) + 'px');
+        if (!boite.classList.contains('k-roule')) {
+          inn.classList.add('k-roule-in');
+          boite.classList.add('k-roule');
+          void inn.offsetWidth;
+        }
+        boite.classList.add('k-roule-h');
+      } else {
+        boite.classList.remove('k-roule-h');
+        boite._kRt = setTimeout(function () { boite.classList.remove('k-roule'); }, 760);
+      }
+    }
+    function lien(el, on) {
+      var c = el._kCible;
+      if (on && !(c && c.classList.contains('k-roule'))) {
         c = el._kCible = mesure(el);
         if (!c) return;
         if (c !== el) el.classList.add('k-soul-hote');
-      } else {
-        c = el._kCible;
-        if (!c || !c.classList.contains('k-soul')) return;
+        c.classList.add('k-soul');
+        // un lien dans un texte : il roule seulement s'il tient sur une ligne
+        if (getComputedStyle(c).display === 'inline' && c.getClientRects().length > 1) return;
       }
-      c._kSoul = sens;
-      c.classList.add('k-soul', 'k-soul-' + sens);
+      if (c) rouler(c, on);
     }
-    document.addEventListener('animationend', function (e) {
-      var n = e.animationName;
-      if (n !== 'kSoulEntre' && n !== 'kSoulSort') return;
-      e.target.classList.remove('k-soul-entre', 'k-soul-sort');
-      e.target._kSoul = null;
+    function bouton(el, on) {
+      if (el._kOk === undefined) {
+        el._kOk = !el.querySelector('img, svg, [class*="icon"], [class*="icone"]');
+        if (getComputedStyle(el).backgroundColor === 'rgb(12, 10, 9)') el.classList.add('k-plein');
+      }
+      if (el._kOk) rouler(el, on);
+    }
+    function survol(e, on) {
+      if ((e.pointerType && e.pointerType !== 'mouse') || !anime() || !e.target.closest) return;
+      var el = e.target.closest(CFG.soulignes);
+      if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) { lien(el, on); return; }
+      el = e.target.closest(CFG.roulants);
+      if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) bouton(el, on);
+    }
+    document.addEventListener('pointerover', function (e) { survol(e, true); });
+    document.addEventListener('pointerout', function (e) { survol(e, false); });
+  }
+
+  /* ---------- Accordéons : aperçu de la réponse au survol (choix A4) ---------- */
+
+  function apercus() {
+    if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    $$('.faq_dropdown, .tabs-component_dropdown').forEach(function (dd) {
+      if (dd.querySelector('.k-apercu')) return;
+      var tg = dd.querySelector('.faq_toggle, .tabs-component_toggle');
+      var src = dd.querySelector('.faq_text, .tabs-component_rich-text p, .tabs-component_list p');
+      var t = src && src.textContent.replace(/\s+/g, ' ').trim();
+      if (!tg || !t) return;
+      var p = document.createElement('div');
+      p.className = 'k-apercu';
+      p.setAttribute('aria-hidden', 'true');
+      p.textContent = t;
+      tg.insertAdjacentElement('afterend', p);
     });
+    // L'aperçu s'aligne sur le titre (après la tuile d'icône dans « Votre van »).
     document.addEventListener('pointerover', function (e) {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      var el = e.target.closest && e.target.closest(CFG.soulignes);
-      if (!el || (e.relatedTarget && el.contains(e.relatedTarget)) || !anime()) return;
-      jouer(el, 'entre');
-    });
-    document.addEventListener('pointerout', function (e) {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      var el = e.target.closest && e.target.closest(CFG.soulignes);
-      if (!el || (e.relatedTarget && el.contains(e.relatedTarget)) || !anime()) return;
-      jouer(el, 'sort');
+      var dd = e.target.closest && e.target.closest('.faq_dropdown, .tabs-component_dropdown');
+      var p = dd && dd.querySelector('.k-apercu');
+      var ti = dd && dd.querySelector('.faq_title, .tabs-component_toggle-title');
+      if (!p || !ti || dd._kAl) return;
+      dd._kAl = true;
+      p.style.paddingLeft = '0px';
+      p.style.paddingLeft = Math.max(0, Math.round(ti.getBoundingClientRect().left - p.getBoundingClientRect().left)) + 'px';
+      setTimeout(function () { dd._kAl = false; }, 1000);
     });
   }
 
