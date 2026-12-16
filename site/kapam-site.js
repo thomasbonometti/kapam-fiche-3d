@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.2.0).
+/*! Kapam · script unique du site (KapamSite 1.3.0).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamEspacements, KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.2.0', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.3.0', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -455,8 +455,11 @@
       })();
     });
     lance('KapamVoletDevis', function () {
-      /* KapamVoletDevis 1.0.0 (pied de page). Volet « Demander un devis » (#devis-drawer).
-         Validé par Thomas le 16/12/2026 (test dans un onglet du staging, avant / après).
+      /* KapamVoletDevis 1.1.0 (pied de page). Volet « Demander un devis » (#devis-drawer).
+         Validé par Thomas le 16/12/2026 (tests dans un onglet du staging, avant / après).
+         - 1.1.0 (version B validée à 11 h 08) : ordinateur et tablette, volet flottant, 16 px de marge
+           en haut, en bas et à droite, coins arrondis à 16 px, ombre douce, 560 px de large ;
+           Prénom / Nom et Téléphone / Code postal côte à côte, les autres champs sur toute la largeur.
          - Ordinateur et tablette (768 px et plus) : barre de défilement fine, couleur des bordures
            des champs, sans rail ; la zone qui défile va jusqu'aux bords droit et bas du volet, les
            champs restent alignés sur la croix ; léger dégradé en bas pour montrer que ça continue.
@@ -472,8 +475,16 @@
         var D = document;
         var s = D.createElement('style');
         s.id = 'kapam-volet-devis';
+        var G = '#devis-drawer .devis-drawer_groupe:has(>input[name=Prenom])';
         s.textContent =
           '@media (min-width:768px){' +
+            '#devis-drawer.modal_van-compatible{padding:16px}' +
+            '#devis-drawer .modal-compat_carte.is-devis{max-width:560px;border-radius:16px;' +
+              'box-shadow:0 24px 64px rgba(12,10,9,.2),0 2px 8px rgba(12,10,9,.08)}' +
+            G + '{display:grid;grid-template-columns:1fr 1fr;gap:14px}' +
+            G + '>*{margin:0}' +
+            G + '>:is(.devis-drawer_label,input[name=Email],select){grid-column:1/-1}' +
+            '#devis-drawer .modal-compat_scroll::-webkit-scrollbar-track{margin:16px 0}' +
             '#devis-drawer .modal-compat_scroll{' +
               'margin-right:-2rem;padding-right:calc(2rem - 12px);margin-bottom:-2rem;padding-bottom:56px;' +
               'scrollbar-gutter:stable;' +
