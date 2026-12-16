@@ -50,6 +50,7 @@ La fiche réalisation (gabarit « Réalisations Template ») monte la même vue 
 - Accordéons : FAQ « + » en « × », question cliquée gardée en place, image des accordéons, trait des onglets.
 - « Mon devis » : volet qui glisse, bouton « ✓ Ajouté à votre devis », toast avec barre de 3 s, ligne ajoutée et sous-total qui roule, retrait avec « Annuler » (5 s), montage en atelier, envoi (chargement puis coche), modale du premier ajout.
 - Fiche kit : quart de tour de la 3D à l'arrivée, fondu de la 3D entre finitions et prix qui roule, coloris et nom du tissu.
+- Morphing (prototype du 16/12) : le bouton cliqué grandit jusqu'au volet de demande de devis ou de « Mon devis », puis le contenu arrive en cascade ; à la fermeture, le volet revient vers le bouton. Le menu mobile grandit depuis le burger et ses liens montent dans leur masque. Sans bouton de départ visible : glissement habituel.
 - Configurateur : glissement entre étapes, total qui roule. Aucun code de Nathan n'est modifié : le script écoute les changements.
 - Ne cache jamais ce qui est déjà à l'écran au chargement, ni un élément non affiché ; `data-anim="off"` exclut un élément. `?anim=0` coupe tout pour la session (`?anim=1` le remet) ; rien ne tourne quand le navigateur est piloté (captures d'audit). `KapamAnim.revealAll()` montre tout d'un coup.
 
