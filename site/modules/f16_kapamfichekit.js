@@ -1,4 +1,4 @@
-/* KapamFicheKit 1.0.2 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
+/* KapamFicheKit 1.0.3 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
    le 16/12/2026 (15 h 22) : maquette Figma « Fiches kit · actuel et proposé (16/12) », section 6.
    - Sous la description, une ligne de compatibilité à la place du lien seul :
      véhicule connu et compatible : « Compatible avec votre Ford Transit Custom · Changer » ;
@@ -20,6 +20,7 @@
    - Sorties vers le configurateur (« Configurer mon kit ») : icône Phosphor ArrowUpRight, comme sur les
      landings.
    - 1.0.2 (lot 4 Pastel, 287) : remise de la finition Soft à côté du titre « Soft », lue dans l’offre du kit.
+   - 1.0.3 (correctifs 16/12, 287) : la pastille était posée dans la liste CMS masquée (0 px) ; elle l'est maintenant dans le choix des finitions visible (.k3f-titre), reposée après chaque reconstruction.
    - 1.0.1 (retour de Thomas, 16/12, 15 h 38) : encart compact, plus de contour autour de la case quand le
      montage est coché (l'anneau de l'état coché de la case pleine largeur ne sert plus).
 */
@@ -295,12 +296,23 @@
     st.textContent = '.kp-remise-finition{margin-left:6px;padding:1px 8px!important;font-size:12px!important;line-height:16px!important;vertical-align:middle;white-space:nowrap}';
     D.head.appendChild(st);
   }
-  [].forEach.call(D.querySelectorAll('.fiche-kit_selec_radio-title'), function (l) {
-    if (l.querySelector('.kp-remise-finition')) return;
-    if (l.textContent.replace(/\s+/g, ' ').trim().toLowerCase() !== 'soft') return;
-    var s = D.createElement('span');
-    s.className = 'fiche-kit_remise-chip kp-remise-finition';
-    s.textContent = gain.replace(/ %/, ' %');
-    l.appendChild(s);
-  });
+  /* Le choix des finitions visible est construit par fiche-kit-3d (.k3f-titre), qui le reconstruit
+     à chaque changement : la pastille est reposée par un observateur. Les anciens libellés du CMS
+     (.fiche-kit_selec_radio-title) sont dans une liste masquée : on n'y pose rien. */
+  function pose() {
+    [].forEach.call(D.querySelectorAll('.k3f-titre'), function (l) {
+      if (l.querySelector('.kp-remise-finition')) return;
+      if (l.textContent.replace(/\s+/g, ' ').trim().toLowerCase() !== 'soft') return;
+      var s = D.createElement('span');
+      s.className = 'fiche-kit_remise-chip kp-remise-finition';
+      s.textContent = gain;
+      l.appendChild(s);
+    });
+  }
+  pose();
+  var tm = null;
+  new MutationObserver(function () {
+    clearTimeout(tm);
+    tm = setTimeout(pose, 50);
+  }).observe(D.body, { childList: true, subtree: true });
 })();
