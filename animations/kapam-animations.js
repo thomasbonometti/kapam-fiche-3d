@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.6.1 (16/12/2026)
+ * Kapam · animations du site · v0.6.2 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -35,7 +35,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.6.1';
+  var VERSION = '0.6.2';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -522,7 +522,49 @@
   function titres(gsap) {
     $$(CFG.titles).filter(function (el) {
       return !excluded(el) && rendered(el) && !inView(el) && !el.closest(CFG.cards) && !inRail(el);
-    }).forEach(function (el) { if (window.SplitText) lignes(gsap, el); else monte(gsap, el); });
+    }).forEach(function (el) {
+      if (window.SplitText) lignes(gsap, el); else monte(gsap, el);
+      entourage(gsap, el);
+    });
+  }
+
+  // L'en-tête d'une section se révèle d'un seul geste : le surtitre au-dessus du titre, puis
+  // le titre ligne par ligne, puis le texte et le bouton qui l'accompagnent (avant, le texte et
+  // le bouton étaient déjà là quand le titre apparaissait).
+  var COMPAGNON = 'p, ul, [class*="text-size"], [class*="tagline"], [class*="eyebrow"], [class*="surtitre"], .button-group, a[class*="button"], [class*="rich-text"]';
+  function compagnons(t) {
+    var r0 = t.getBoundingClientRect(), liste = [];
+    var ok = function (c) {
+      if (c === t || c.contains(t) || !rendered(c) || excluded(c) || c.hasAttribute('data-k-pending')) return false;
+      if (c.matches(CFG.titles) || c.closest(CFG.cards) || c.querySelector(CFG.cards) || c.querySelector('img, video, canvas, iframe, form')) return false;
+      if (!c.matches(COMPAGNON) || c.querySelectorAll('*').length > 40) return false;
+      var r = c.getBoundingClientRect();
+      return r.top < r0.bottom + 400 && r.bottom > r0.top - 200; // tout près du titre seulement
+    };
+    var bloc = t.parentElement;
+    if (!bloc) return liste;
+    $$(':scope > *', bloc).forEach(function (c) { if (ok(c)) liste.push(c); });
+    // Rangée d'en-tête : titre et texte d'un côté, bouton de l'autre
+    var rangee = bloc.parentElement;
+    if (rangee && rangee.children.length <= 4 && !bloc.matches('.main-wrapper, section, [class*="container"], [class*="padding-global"]')) {
+      $$(':scope > *', rangee).forEach(function (c) { if (c !== bloc && ok(c)) liste.push(c); });
+    }
+    return liste;
+  }
+  function entourage(gsap, t) {
+    var liste = compagnons(t);
+    if (!liste.length) return;
+    var top = t.getBoundingClientRect().top;
+    var avant = liste.filter(function (c) { return c.getBoundingClientRect().top < top; });
+    var apres = liste.filter(function (c) { return avant.indexOf(c) < 0; })
+      .sort(function (a, b) { return a.getBoundingClientRect().top - b.getBoundingClientRect().top; });
+    gsap.set(liste, { autoAlpha: 0 });
+    var fin = function () { gsap.set(liste, { clearProps: 'opacity,visibility,transform' }); };
+    // Même déclencheur que le titre : on suit son entrée à l'écran.
+    track(t, function () {
+      gsap.fromTo(avant, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: CFG.ease, stagger: 0.06, clearProps: 'opacity,visibility,transform' });
+      gsap.fromTo(apres, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: CFG.ease, delay: 0.22, stagger: 0.08, clearProps: 'opacity,visibility,transform' });
+    }, fin);
   }
 
   /* ---------- 19 : citation de l'accueil, ligne par ligne ---------- */
