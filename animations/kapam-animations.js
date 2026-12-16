@@ -531,6 +531,7 @@
   // L'en-tête d'une section se révèle d'un seul geste : le surtitre au-dessus du titre, puis
   // le titre ligne par ligne, puis le texte et le bouton qui l'accompagnent (avant, le texte et
   // le bouton étaient déjà là quand le titre apparaissait).
+  var enteteJoue = null;
   var COMPAGNON = 'p, ul, [class*="text-size"], [class*="tagline"], [class*="eyebrow"], [class*="surtitre"], .button-group, a[class*="button"], [class*="rich-text"]';
   function compagnons(t) {
     var r0 = t.getBoundingClientRect(), liste = [];
@@ -553,7 +554,7 @@
   }
   function entourage(gsap, t) {
     var liste = compagnons(t);
-    if (!liste.length) return;
+    if (!liste.length) { track(t, function () { enteteJoue = { el: t, at: Date.now() }; }, function () {}); return; }
     var top = t.getBoundingClientRect().top;
     var avant = liste.filter(function (c) { return c.getBoundingClientRect().top < top; });
     var apres = liste.filter(function (c) { return avant.indexOf(c) < 0; })
@@ -562,6 +563,7 @@
     var fin = function () { gsap.set(liste, { clearProps: 'opacity,visibility,transform' }); };
     // Même déclencheur que le titre : on suit son entrée à l'écran.
     track(t, function () {
+      enteteJoue = { el: t, at: Date.now() };
       gsap.fromTo(avant, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: CFG.ease, stagger: 0.06, clearProps: 'opacity,visibility,transform' });
       gsap.fromTo(apres, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: CFG.ease, delay: 0.22, stagger: 0.08, clearProps: 'opacity,visibility,transform' });
     }, fin);
@@ -593,7 +595,16 @@
       var each = cards.length > 1 ? Math.min(CFG.stagger, CFG.staggerMax / (cards.length - 1)) : 0;
       var show = function () { gsap.set(cards, { clearProps: 'opacity,visibility,transform' }); done(anchor); };
       track(anchor, function () {
-        gsap.to(cards, { autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease, stagger: each, onComplete: show });
+        // Si l'en-tête de la même section vient de partir (défilement rapide), les cartes
+        // l'attendent : titre, texte et bouton d'abord, cartes ensuite.
+        Promise.resolve().then(function () {
+          var delai = 0, e = enteteJoue;
+          if (e && Date.now() - e.at < 700) {
+            var bloc = anchor.closest('section, [class*="padding-global"], [class*="container"]');
+            if (bloc && bloc.contains(e.el)) delai = Math.max(0, 0.45 - (Date.now() - e.at) / 1000);
+          }
+          gsap.to(cards, { autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease, stagger: each, delay: delai, onComplete: show });
+        });
       }, show);
     });
   }
