@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.5.2 (16/12/2026)
+ * Kapam · animations du site · v0.6.0 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -14,6 +14,9 @@
  *                  39 retrait et « Annuler » · 40 montage atelier · 41 envoi · 42 1er ajout
  *   Fiche kit .... 43 quart de tour · 44 finitions et prix · 45 pastilles de tissu
  *   Configurateur  47 glissement entre étapes · 48 total qui roule (sans agrandissement)
+ *   Morphing       volets de devis et menu mobile depuis le coin supérieur droit (16/12)
+ *   Accueil        parallaxe de la vidéo du hero (16/12)
+ *   56             défilement lissé Lenis 1.3.30 (souris et pavé tactile, pas au doigt, pas sur le configurateur)
  *
  * L'idée 18 (compteurs) est faite par le script de site KapamCartesChiffres :
  * ce script ne touche jamais à .home_chiffre_title.
@@ -32,7 +35,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.5.2';
+  var VERSION = '0.6.0';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -180,6 +183,12 @@
     // Le site bloque le défilement à l'ouverture des volets : la barre de défilement disparaissait
     // et toute la page se décalait de sa largeur. La place de la barre reste réservée.
     'html{scrollbar-gutter:stable}',
+    /* 56 : feuille de style de Lenis 1.3.30 */
+    'html.lenis,html.lenis body{height:auto}',
+    '.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}',
+    '.lenis [data-lenis-prevent],.lenis [data-lenis-prevent-wheel],.lenis [data-lenis-prevent-touch]{overscroll-behavior:contain}',
+    '.lenis.lenis-smooth iframe{pointer-events:none}',
+    '.lenis.lenis-autoToggle{transition-property:overflow;transition-duration:1ms;transition-behavior:allow-discrete}',
     '.k-morph .modal-compat_carte.is-devis{animation:none}',
     '.k-volet-sort .modal-compat_carte.is-devis{transform:translateX(100%);transition:transform 260ms cubic-bezier(.5,0,.75,0)}',
     '.k-volet-sort .modal-compat_overlay{opacity:0;transition:opacity 260ms ease}',
@@ -376,6 +385,43 @@
     safe('citation', function () { citation(gsap); });
     safe('étapes', function () { etapes(gsap); });
     safe('icônes', function () { icones(gsap); });
+    safe('défilement lissé', lissage);
+  }
+
+  /* ---------- 56 : défilement lissé (Lenis) ---------- */
+
+  // Souris et pavé tactile seulement : au doigt, le défilement du téléphone reste natif.
+  // Pas sur le configurateur. Coupé quand le site bloque le défilement (volets, menu)
+  // et dans les zones qui défilent ou réagissent elles-mêmes à la molette.
+  var lenis = null;
+  var LENIS = {
+    src: 'https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js',
+    sri: 'sha384-z+kih++H4MusvnV4RVSUxpzFn/GVoeNl+dnM4RUkmy8lIBvvB4E1q9sINYhS9Bcj',
+    exclus: '.modal_van-compatible, .nav_content, .nav_dropdown_list, .recherche-panneau, .k3f-hote, .k3f-dock, canvas, iframe, [data-lenis-prevent]'
+  };
+  function lissage() {
+    if (reduce || window.Lenis && window.__kapamLenis) return;
+    var go = function () {
+      if (!window.Lenis) return;
+      lenis = window.__kapamLenis = new window.Lenis({
+        lerp: 0.1,
+        smoothWheel: true,
+        syncTouch: false,
+        autoRaf: true,
+        autoToggle: true,          // s'arrête tout seul quand la page passe en overflow hidden
+        allowNestedScroll: true,   // les blocs qui défilent eux-mêmes gardent la molette
+        anchors: false,            // les ancres passent par ancres(), avec le décalage de l'en-tête
+        prevent: function (node) { return !!(node.closest && node.closest(LENIS.exclus)); }
+      });
+      if (window.ScrollTrigger) lenis.on('scroll', window.ScrollTrigger.update);
+    };
+    if (window.Lenis) return go();
+    var sc = document.createElement('script');
+    sc.src = LENIS.src;
+    sc.integrity = LENIS.sri;
+    sc.crossOrigin = 'anonymous';
+    sc.onload = go;
+    document.head.appendChild(sc);
   }
 
   /* ---------- 10, 11 : hero de l'accueil ---------- */
@@ -726,7 +772,8 @@
       var haut = hw ? Math.max(0, Math.min(hw.getBoundingClientRect().bottom, 96)) : 0;
       var y = cible.getBoundingClientRect().top + window.scrollY - haut - 24;
       html.classList.remove('k-entete-cache');
-      window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+      if (lenis) lenis.scrollTo(y, { duration: 1.1 });
+      else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
       var titre = cible.matches('h1, h2, h3') ? cible : cible.querySelector('h2, h3');
       if (!titre) return;
       var dernierY = -1, stable = 0, t0 = Date.now();
@@ -766,7 +813,11 @@
         (function tenir() {
           var maintenant = t.getBoundingClientRect().top + window.scrollY;
           var d = maintenant - avant;
-          if (Math.abs(d) > 0.5) { window.scrollTo(window.scrollX, window.scrollY + d); avant = maintenant; }
+          if (Math.abs(d) > 0.5) {
+            if (lenis) lenis.scrollTo(window.scrollY + d, { immediate: true, force: true });
+            else window.scrollTo(window.scrollX, window.scrollY + d);
+            avant = maintenant;
+          }
           if (performance.now() - debut < 650) requestAnimationFrame(tenir);
         })();
       }, 0);
