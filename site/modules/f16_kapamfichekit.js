@@ -64,9 +64,9 @@
     '.kp-atelier-compact>.fiche-kit_case-montage{grid-column:1;grid-row:1;width:auto;padding:0;border:0;background:none;gap:10px;align-items:center;text-align:left}' +
     '.kp-atelier-compact .fiche-kit_case-montage_prix{margin-left:-4px;color:#0c0a09}' +
     '.kp-atelier-compact .fiche-kit_case-montage>.span::after{content:" ·"}' +
-    '.kp-atelier-compact>.fiche-kit_lien{grid-column:2;grid-row:1;justify-self:end;align-self:center;font-size:14px;font-weight:500;color:#0c0a09;text-decoration:underline 1px;text-underline-offset:3px}' +
+    '.kp-atelier-compact>.fiche-kit_lien{grid-column:2;grid-row:1;justify-self:end;align-self:center;padding:0;font-size:14px;font-weight:500;color:#0c0a09;text-decoration:underline 1px;text-underline-offset:3px}' +
     '.kp-atelier-compact>.fiche-kit_lien .fiche-kit_lien_icone{display:none}' +
-    '.kp-atelier-compact>.is-note{grid-column:1/-1;font-size:12px}' +
+    '.kp-atelier-compact>.is-note{grid-column:1/-1;padding:0;font-size:12px}' +
     '.section_fiche-kit .fiche-kit_form-selec input[type="submit"]{display:block;width:100%}' +
     '.kp-ajoute{margin:10px 0 0;font:400 12px/1.5 Geist,Arial,sans-serif;color:#57534e}' +
     'a.button-primary.kp-sortie{display:inline-flex;align-items:center;gap:8px}' +
