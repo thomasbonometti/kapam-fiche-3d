@@ -1,4 +1,4 @@
-/* KapamAnimations 0.9.3 (en-tête). Animations et survols du site : morphing des volets et du menu
+/* KapamAnimations 0.9.4 (en-tête). Animations et survols du site : morphing des volets et du menu
    mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
    sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
    (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -9,7 +9,7 @@
    l'accueil masque le hero avant l'affichage. Le reste démarre à DOMContentLoaded (GSAP et
    ScrollTrigger sont chargés en fin de page, SplitText est chargé par le module). */
 /*!
- * Kapam · animations du site · v0.9.3 (16/12/2026)
+ * Kapam · animations du site · v0.9.4 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -53,7 +53,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.9.3';
+  var VERSION = '0.9.4';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -166,12 +166,14 @@
     '.k-roule-txt{display:inline-block}',
     '.button-primary.k-plein.k-rl-h{background-color:#211d1a!important}',
     /* Carte van (choix V2 du 16/12) : « Voir le van » devient une flèche ronde en bas à droite,
-       toute la carte mène à la fiche ; au survol, la photo se recadre et la flèche se remplit. */
+       toute la carte mène à la fiche ; au survol, la photo se recadre et la flèche se remplit.
+       0.9.4 (demande de Thomas, 16/12, 12 h) : flèche plus rapide, remplissage 300 ms (au lieu de
+       700), couleur 200 ms (450), diagonale de la flèche 360 ms sans délai (600 ms après 80 ms). */
     '.swiper-slide.is-vente-van .slider-vente-van_prix-wr a[href]:not(.k-fleche){visibility:hidden;animation:kSecours 0s 2s forwards}',
     '.k-sr{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}',
     'a.k-fleche{display:inline-flex;flex:none;width:44px;height:44px;padding:0;background:none!important;text-decoration:none!important;border:0!important}',
-    '.k-fl{position:relative;isolation:isolate;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:#0c0a09;overflow:hidden;transition:color 450ms var(--k-ease)}',
-    '.k-fl-fond{position:absolute;inset:0;z-index:-1;background:#0c0a09;clip-path:circle(0% at 100% 0%);transition:clip-path 700ms cubic-bezier(.32,.72,0,1)}',
+    '.k-fl{position:relative;isolation:isolate;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:#0c0a09;overflow:hidden;transition:color 200ms var(--k-ease)}',
+    '.k-fl-fond{position:absolute;inset:0;z-index:-1;background:#0c0a09;clip-path:circle(0% at 100% 0%);transition:clip-path 300ms cubic-bezier(.32,.72,0,1)}',
     '.k-fl svg{width:18px;height:18px}',
     'a.k-fleche:focus-visible{outline:none}a.k-fleche:focus-visible .k-fl{outline:2px solid #0c0a09;outline-offset:3px}',
     '.k-van .slider-vente-van_text-wr{cursor:pointer}',
@@ -192,7 +194,7 @@
       'html .swiper-slide.is-vente-van.k-van:hover .slider-vente-van-model_img{transform:scale(1.08)}' +
       '.k-van:hover .k-fl,a.k-fleche:focus-visible .k-fl{color:#fff}' +
       '.k-van:hover .k-fl-fond,a.k-fleche:focus-visible .k-fl-fond{clip-path:circle(150% at 100% 0%)}' +
-      '.k-van:hover .k-fl svg{animation:kFlDiag 600ms var(--k-ease) 80ms both}' +
+      '.k-van:hover .k-fl svg{animation:kFlDiag 360ms var(--k-ease) both}' +
       'html .k-rea:hover .home_rea_img-thumb{opacity:1;transform:scale(1.08);clip-path:inset(5.3% round 18.5px);filter:brightness(.92)}' +
       'html .k-rea:hover .home_rea_title{text-decoration:none!important}' +
       '.k-rea:hover .k-pastille{clip-path:circle(75% at 50% 50%)}' +
