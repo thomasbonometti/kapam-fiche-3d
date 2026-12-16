@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.7.4).
+/*! Kapam · script unique du site (KapamSite 1.8.0).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations.
-   Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets. */
+   Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.7.4', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.8.0', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -55,7 +55,7 @@
     (function(){document.head.insertAdjacentHTML('beforeend','<style id="kmp">@media (max-width:767px){.swiper-mobile-element-wr .swiper-pagination{gap:0!important;height:2px!important;background:#e7e5e4!important;border-radius:2px}.swiper-mobile-element-wr .swiper-pagination-bullet{height:2px!important;margin:0!important;background:0 0!important;border-radius:2px!important}.swiper-mobile-element-wr .swiper-pagination-bullet-active{background:#0c0a09!important}.swiper-mobile-btn-wr{width:auto!important;gap:0!important}.swiper-mobile-element-wr :is(.swiper-button-prev,.swiper-button-next){border:0!important;background:0 0!important;width:40px!important;height:40px!important}.swiper-mobile-element-wr [class*=swiper-button] img{width:18px!important;height:18px!important}.swiper-mobile-element-wr .swiper-button-disabled{opacity:.3!important}}</style>')})();
   });
   lance('KapamAnimations', function () {
-    /* KapamAnimations 0.9.7 (en-tête). Animations et survols du site : morphing des volets et du menu
+    /* KapamAnimations 0.9.8 (en-tête). Animations et survols du site : morphing des volets et du menu
        mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
        sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
        (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -64,9 +64,14 @@
        animations-lot-1 (animations/kapam-animations.js, testé par favori) : ce module est désormais la source.
        Lancé tout de suite en en-tête : ses écoutes passent avant celles du script du devis, et l'intro de
        l'accueil masque le hero avant l'affichage. Le reste démarre à DOMContentLoaded (GSAP et
-       ScrollTrigger sont chargés en fin de page, SplitText est chargé par le module). */
+       ScrollTrigger sont chargés en fin de page, SplitText est chargé par le module).
+       0.9.8 (fiche réalisation, demande de Thomas, 16/12, 13 h 30) : entrée du titre et de la fiche,
+       couverture dépliée depuis son coin supérieur droit puis en parallaxe, citation ligne par ligne,
+       photos du rail révélées, bloc kit et autres réalisations en cascade ; cartes « Autres
+       réalisations » avec la flèche ronde des cartes van ; CTA final « Grand titre et pellicule » :
+       la photo du centre se déplie, les autres glissent depuis le centre, puis parallaxe. */
     /*!
-     * Kapam · animations du site · v0.9.7 (16/12/2026)
+     * Kapam · animations du site · v0.9.8 (16/12/2026)
      *
      * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
      *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -110,10 +115,10 @@
     (function () {
       'use strict';
 
-      var VERSION = '0.9.7';
+      var VERSION = '0.9.8';
 
       var CFG = {
-        titles: '.heading-style-h2, .ctaf_titre',
+        titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
         // Liens soulignés en permanence, dont le trait s'épaississait au survol
         soulignes: '[data-wf--button-primary--variant="lien-texte"], .button-primary.w-variant-cc65e007-c794-1e70-2f20-24f0925ef4b8, a.contact_infos_item, .w-richtext a',
         // Boutons dont le libellé roule au survol (pas ceux qui portent une icône)
@@ -123,7 +128,7 @@
           '.fiche-kit_autre-kit_item', '.formule-etapes_carte', '.formule-cible_carte', '.formule-rea_item',
           '.offres_grid > .w-dyn-item', '.boutique_gammes_item', '.boutique_savoir_bloc',
           '.fiche-kit_reassurance_item', '.fiche-kit_argument-item', '.landing_vente-van_exemple_item',
-          '.fiche-kit_devis_item'
+          '.fiche-kit_devis_item', '.rea-v2_autres-liste > .w-dyn-item', '.rea-v2_choix'
         ].join(', '),
         exclude: [
           'nav', 'footer', '.w-nav', '.footer', '.header-wr',
@@ -186,6 +191,11 @@
         hfDepart = (window.performance && performance.now()) || 0;
       }
 
+      // Fiche réalisation (0.9.8) : titre, fiche et photo de couverture cachés dès le premier
+      // affichage, puis entrée unique (voir ficheRea). Secours CSS : texte à 1,6 s, photo à 2,4 s.
+      var isRea = /^\/realisations\/[^/]+\/?$/.test(location.pathname);
+      if (isRea && !reduce && document.readyState === 'loading') html.classList.add('k-rea');
+
       /* ---------- CSS ---------- */
 
       var css = [
@@ -202,6 +212,23 @@
         '@media (min-width:768px){' +
           'html.k-hf .formule-hero_galerie_item.is-central{clip-path:inset(0% 0% 100% 100% round 16px);animation:kHfSecours 0s 2.4s forwards}' +
           'html.k-hf .formule-hero_galerie_item:not(.is-central){opacity:0;animation:kHfSecours 0s 2.4s forwards}}',
+        /* Fiche réalisation : même secours que l'accueil (texte) et les pages formules (photo) */
+        'html.k-rea .rea-v2_titre>*,html.k-rea .rea-v2_hero-bas>*{visibility:hidden;animation:kSecours 0s 1.6s forwards}',
+        'html.k-rea .rea-v2_couverture-cadre{clip-path:inset(0% 0% 100% 100% round 16px);animation:kHfSecours 0s 2.4s forwards}',
+        /* Cartes « Autres réalisations » : flèche ronde des cartes van, en bas à droite du texte */
+        '.k-autre .rea-v2_autre-texte{position:relative;min-height:44px;justify-content:center;padding-right:56px}',
+        '.k-autre .rea-v2_autre-texte>.k-fl{position:absolute;right:0;top:50%;margin-top:-22px}',
+        'a.k-autre:focus-visible{outline:none}a.k-autre:focus-visible .k-fl{outline:2px solid #0c0a09;outline-offset:3px}',
+        '@media (hover:hover) and (pointer:fine){' +
+          'a.k-autre{transition:background-color 700ms var(--k-ease)}' +
+          'a.k-autre:hover{background-color:#edece6}' +
+          '.k-autre .rea-v2_autre-cadre{transition:transform 700ms cubic-bezier(.32,.72,0,1),border-radius 700ms cubic-bezier(.32,.72,0,1)}' +
+          '.k-autre:hover .rea-v2_autre-cadre{transform:scale(.965);border-radius:12px}' +
+          'html .k-autre .rea-v2_autre-img{transition:transform 1.1s var(--k-ease)}' +
+          'html .k-autre:hover .rea-v2_autre-img{transform:scale(1.08)}' +
+          '.k-autre:hover .k-fl{color:#fff}.k-autre:hover .k-fl-fond{clip-path:circle(150% at 100% 0%)}' +
+          '.k-autre:hover .k-fl svg{animation:kFlDiag 360ms var(--k-ease) both}}',
+        'a.k-autre:focus-visible .k-fl{color:#fff}a.k-autre:focus-visible .k-fl-fond{clip-path:circle(150% at 100% 0%)}',
 
         /* 1 : survols et ouvertures existants, une seule courbe */
         '.button-primary,.nav_link,.footer_nav-link,.footer_social-link,.w-input,.w-select{transition-duration:var(--k-fast)!important;transition-timing-function:var(--k-ease)!important}',
@@ -514,7 +541,7 @@
       api.revealAll = function () {
         if (io) io.disconnect();
         pending.slice().forEach(function (p) { try { p.show(); } catch (e) {} });
-        html.classList.remove('k-intro');
+        html.classList.remove('k-intro', 'k-rea');
       };
 
       /* ================= démarrage ================= */
@@ -549,13 +576,15 @@
         safe('ancres', ancres);
         safe('fiche kit', function () { ficheKit(gsap, motion); });
 
-        if (!motion) { html.classList.remove('k-intro'); return; }
+        if (!motion) { html.classList.remove('k-intro', 'k-rea'); return; }
 
         safe('survols', survols);
         safe('aperçus des accordéons', apercus);
         safe('hero', function () { hero(gsap); });
         safe('zoom des héros', zoomHeros);
         safe('bloc CTA', function () { ctaDeplie(gsap); });
+        safe('pellicule du CTA', function () { pellicule(gsap); });
+        safe('fiche réalisation', function () { ficheRea(gsap); });
         safe('titres', function () { titres(gsap); });
         safe('cartes', function () { cartes(gsap); });
         safe('images', function () { images(gsap); });
@@ -986,9 +1015,24 @@
           a.appendChild(p);
         });
       }
+      // Cartes « Autres réalisations » des fiches réalisation (0.9.8, demande de Thomas, 16/12) :
+      // la flèche ronde des cartes van, en bas à droite du texte ; la carte entière est déjà un lien.
+      function cartesAutres() {
+        $$('a.rea-v2_autre-lien').forEach(function (a) {
+          var t = a.querySelector('.rea-v2_autre-texte');
+          if (a.classList.contains('k-autre') || !t) return;
+          a.classList.add('k-autre');
+          var fl = document.createElement('span');
+          fl.className = 'k-fl';
+          fl.setAttribute('aria-hidden', 'true');
+          fl.innerHTML = '<span class="k-fl-fond"></span>' + FLECHE;
+          t.appendChild(fl);
+        });
+      }
       function cartes2() {
         cartesVan();
         cartesRea();
+        cartesAutres();
         // Toute la carte van mène à la fiche : clic sur la photo (pas un glissement) ou sur le texte.
         document.addEventListener('click', function (e) {
           var c = e.target.closest && e.target.closest('.swiper-slide.is-vente-van.k-van');
@@ -1008,7 +1052,7 @@
         // Cartes ajoutées plus tard (carrousels, filtres)
         if (window.MutationObserver) {
           var t = null;
-          new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { cartesVan(); cartesRea(); }, 200); })
+          new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { cartesVan(); cartesRea(); cartesAutres(); }, 200); })
             .observe(document.body, { childList: true, subtree: true });
         }
       }
@@ -1131,6 +1175,185 @@
         });
       }
 
+      /* ---------- Fiche réalisation (0.9.8) ---------- */
+
+      // Demande de Thomas (16/12, 13 h 30) : aligner la fiche sur le reste du site.
+      // Hero : titre ligne par ligne puis le reste, comme l'accueil. Couverture : dépliée depuis son
+      // coin supérieur droit (geste des volets, du bloc CTA et des pages formules), puis en parallaxe
+      // sur ordinateur. Citation ligne par ligne, photos du rail révélées par un masque, en cascade.
+      // Le titre du bloc kit et celui des autres réalisations passent par titres(), leurs lignes et
+      // leurs cartes par cartes() (sélecteurs de CFG).
+      var REA = { attente: 700, limite: 2200, deplie: 800, photo: 1000, echelle: 1.1, parallaxe: 4 };
+      function ficheRea(gsap) {
+        var classe = html.classList.contains('k-rea');
+        var fin = function () { html.classList.remove('k-rea'); };
+        var hero = document.querySelector('.rea-v2_hero');
+        if (!hero || !rendered(hero)) { fin(); return; }
+        var ease = 'cubic-bezier(.32,.72,0,1)';
+
+        // Titre, sous-titre, « Le projet » et la fiche
+        if (classe) {
+          var h1 = hero.querySelector('.rea-v2_h1');
+          var suite = $$('.rea-v2_titre > *, .rea-v2_hero-bas > *', hero).filter(function (el) { return el !== h1 && rendered(el); });
+          if (h1 && window.SplitText) {
+            var sp = masquer(window.SplitText.create(h1, { type: 'lines', mask: 'lines', reduceWhiteSpace: false }));
+            gsap.set(sp.lines, { yPercent: DEPART });
+            h1.style.visibility = 'visible'; // la photo peut retenir la classe k-rea jusqu'à 0,7 s
+            gsap.to(sp.lines, { yPercent: 0, duration: 0.9, ease: CFG.ease, stagger: 0.08, onComplete: function () { sp.revert(); h1.style.visibility = ''; } });
+          } else if (h1) gsap.from(h1, { autoAlpha: 0, y: 16, duration: CFG.slow, ease: CFG.ease, clearProps: 'opacity,visibility,transform' });
+          suite.forEach(function (el, i) {
+            gsap.from(el, { autoAlpha: 0, y: 12, duration: 0.7, ease: CFG.ease, delay: 0.15 + i * 0.1, clearProps: 'opacity,visibility,transform' });
+          });
+        }
+
+        // Couverture
+        var cadre = document.querySelector('.rea-v2_couverture-cadre');
+        var img = cadre && $$('img', cadre).filter(rendered)[0];
+        if (cadre && rendered(cadre)) {
+          if (img && window.ScrollTrigger && mq(992)) {
+            gsap.set(img, { scale: REA.echelle, transformOrigin: '50% 50%' });
+            gsap.fromTo(img, { yPercent: -REA.parallaxe }, { yPercent: REA.parallaxe, ease: 'none',
+              scrollTrigger: { trigger: cadre, start: 'top bottom', end: 'bottom top', scrub: 0.5 } });
+          }
+          var deplie = function () {
+            var r = getComputedStyle(cadre).borderTopLeftRadius || '0px';
+            cadre.animate([{ clipPath: 'inset(0% 0% 100% 100% round ' + r + ')' }, { clipPath: 'inset(0% 0% 0% 0% round ' + r + ')' }],
+              { duration: REA.deplie, easing: ease, fill: 'backwards' });
+            // « scale » seul : se combine avec la parallaxe, posée en « transform »
+            if (img) img.animate([{ scale: '1.08' }, { scale: '1' }], { duration: REA.photo, easing: ease, fill: 'backwards' });
+          };
+          if (classe && inView(cadre) && cadre.animate) {
+            var lance = false;
+            var go = function () {
+              if (lance) return;
+              lance = true;
+              // Trop tard (page très lente) : le secours CSS a déjà tout montré.
+              if (html.classList.contains('k-rea') && ((window.performance && performance.now()) || 0) < REA.limite) deplie();
+              fin();
+            };
+            setTimeout(go, REA.attente);
+            if (!img || (img.complete && img.naturalWidth)) go();
+            else if (img.decode) img.decode().then(go, go);
+            else img.addEventListener('load', go);
+          } else if (classe && cadre.animate) {
+            // Sous la ligne de flottaison (mobile) : dépliée quand elle arrive à l'écran
+            var r0 = getComputedStyle(cadre).borderTopLeftRadius || '0px';
+            cadre.style.clipPath = 'inset(0% 0% 100% 100% round ' + r0 + ')';
+            fin();
+            var montre = function () { cadre.style.clipPath = ''; done(cadre); };
+            track(cadre, function () { deplie(); montre(); }, montre);
+          } else fin();
+        } else fin();
+
+        // Avis : la signature, puis la citation ligne par ligne
+        var avis = document.querySelector('.rea-v2_avis');
+        if (avis && rendered(avis) && !inView(avis)) {
+          var lab = avis.querySelector('.rea-v2_label'), cit = avis.querySelector('.rea-v2_citation');
+          if (lab && rendered(lab)) monte(gsap, lab);
+          if (cit && rendered(cit)) { if (window.SplitText) lignes(gsap, cit); else monte(gsap, cit); }
+        }
+
+        // Rail photos : les photos à l'écran se révèlent par un masque, l'une après l'autre
+        var wr = document.querySelector('.rea-v2_rail-wr');
+        if (wr && rendered(wr) && !inView(wr)) {
+          var vis = $$('.rea-v2_rail-img', wr).filter(function (i) {
+            var r = i.getBoundingClientRect();
+            return rendered(i) && r.left < window.innerWidth && r.right > 0;
+          });
+          if (vis.length) {
+            var rad = getComputedStyle(vis[0]).borderRadius, round = rad && rad !== '0px' ? ' round ' + rad : '';
+            gsap.set(vis, { clipPath: 'inset(100% 0% 0% 0%' + round + ')' });
+            var montreRail = function () { gsap.set(vis, { clearProps: 'clipPath' }); done(wr); };
+            track(wr, function () {
+              gsap.to(vis, { clipPath: 'inset(0% 0% 0% 0%' + round + ')', duration: 1, ease: CFG.ease, stagger: 0.1, onComplete: montreRail });
+            }, montreRail);
+          }
+          var ctrl = document.querySelector('.rea-v2_galerie .rea-v2_rail-controles');
+          if (ctrl && rendered(ctrl) && !inView(ctrl)) monte(gsap, ctrl);
+        }
+
+        // Bloc kit et autres réalisations : surtitre et bouton (titres et cartes : voir CFG)
+        $$('.rea-v2_kit-tete > .rea-v2_label, .rea-v2_kit-cta, .rea-v2_autres-cta').forEach(function (el) {
+          if (rendered(el) && !inView(el) && !el.hasAttribute('data-k-pending')) monte(gsap, el);
+        });
+      }
+
+      /* ---------- CTA final « Grand titre et pellicule » (0.9.8) ---------- */
+
+      // Demande de Thomas (16/12, 13 h 30, bloc « Racontez-nous votre projet » des fiches réalisation,
+      // valable partout où le composant « KAM / CTA final » est en variante 7) : les boutons arrivent
+      // après le titre ; la photo du centre se déplie depuis son coin supérieur droit, les autres
+      // glissent depuis le centre vers l'extérieur, en fondu (même geste que le hero des pages
+      // formules) ; puis, au défilement, les photos décalées montent un peu plus vite que les autres.
+      var PEL = { deplie: 750, photo: 900, glisse: 550, depart: 220, ecart: 110, decalage: 32, seuil: 0.3, parallaxe: 18 };
+      function pellicule(gsap) {
+        $$('.ctaf_pellicule').forEach(function (p) {
+          if (excluded(p) || !rendered(p)) return;
+          var items = $$('.ctaf_pellicule-item', p).filter(rendered);
+          if (!items.length) return;
+          var carte = p.closest('.ctaf_carte') || p.parentElement;
+          var actions = carte && carte.querySelector('.ctaf_actions');
+          if (actions && rendered(actions) && !inView(actions)) {
+            gsap.set(actions, { autoAlpha: 0, y: dist() });
+            var montreA = function () { gsap.set(actions, { clearProps: 'opacity,visibility,transform' }); done(actions); };
+            track(actions, function () { gsap.to(actions, { autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease, delay: 0.25, onComplete: montreA }); }, montreA);
+          }
+          // Parallaxe (768 px et plus) : en « transform », l'entrée passe par clip-path, scale et translate
+          if (window.ScrollTrigger && gsap.matchMedia) {
+            gsap.matchMedia().add('(min-width: 768px)', function () {
+              items.forEach(function (it, i) {
+                var a = i % 2 ? PEL.parallaxe : -PEL.parallaxe / 2;
+                gsap.fromTo(it, { y: a }, { y: -a, ease: 'none',
+                  scrollTrigger: { trigger: p, start: 'top bottom', end: 'bottom top', scrub: 0.5 } });
+              });
+            });
+          }
+          if (inView(p) || !p.animate) return;
+          // Photo du centre : la plus proche du milieu de l'écran (la pellicule déborde sur mobile)
+          var cx = window.innerWidth / 2;
+          var centre = items.slice().sort(function (a, b) {
+            var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+            return Math.abs(ra.left + ra.width / 2 - cx) - Math.abs(rb.left + rb.width / 2 - cx);
+          })[0];
+          var rayon = getComputedStyle(centre).borderTopLeftRadius || '0px';
+          var coinFerme = 'inset(0% 0% 100% 100% round ' + rayon + ')';
+          centre.style.clipPath = coinFerme;
+          var autres = items.filter(function (x) { return x !== centre; });
+          autres.forEach(function (it) { it.style.opacity = '0'; });
+          var fini = false;
+          var montre = function () {
+            if (fini) return; fini = true;
+            centre.style.clipPath = '';
+            autres.forEach(function (it) { it.style.opacity = ''; });
+            done(p);
+          };
+          p.setAttribute('data-k-pending', '');
+          pending.push({ el: p, play: function () {}, show: montre });
+          var o = new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+              if (!e.isIntersecting) return;
+              o.disconnect();
+              var ease = 'cubic-bezier(.32,.72,0,1)';
+              centre.animate([{ clipPath: coinFerme }, { clipPath: 'inset(0% 0% 0% 0% round ' + rayon + ')' }],
+                { duration: PEL.deplie, easing: ease, fill: 'backwards' });
+              var im = centre.querySelector('img');
+              if (im) im.animate([{ scale: '1.08' }, { scale: '1' }], { duration: PEL.photo, easing: ease, fill: 'backwards' });
+              var rc = centre.getBoundingClientRect(), c = rc.left + rc.width / 2;
+              autres.map(function (it) { var r = it.getBoundingClientRect(); return { it: it, d: r.left + r.width / 2 - c }; })
+                .sort(function (a, b) { return Math.abs(a.d) - Math.abs(b.d); })
+                .forEach(function (x, i) {
+                  var rang = Math.ceil((i + 1) / 2); // voisines d'abord, puis les photos du bord
+                  var dx = x.d < 0 ? PEL.decalage : -PEL.decalage;
+                  x.it.animate([{ opacity: 0, translate: dx + 'px 0' }, { opacity: 1, translate: '0 0' }],
+                    { duration: PEL.glisse, delay: PEL.depart + (rang - 1) * PEL.ecart, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+                });
+              montre();
+            });
+          }, { threshold: PEL.seuil });
+          o.observe(p);
+        });
+      }
+
       /* ---------- 16 : cartes en cascade, par groupe ---------- */
 
       function cartes(gsap) {
@@ -1168,7 +1391,7 @@
         var minW = window.innerWidth * 0.3;
         $$('.main-wrapper img').forEach(function (img) {
           if (excluded(img) || !rendered(img) || inView(img) || inRail(img)) return;
-          if (img.closest(CFG.cards) || img.closest('.home_hero, .ctaf_section, .logo-marquee, .tabs-component_page-slot, [class*="hero"], [class*="marquee"]')) return;
+          if (img.closest(CFG.cards) || img.closest('.home_hero, .ctaf_section, .rea-v2_couverture, .logo-marquee, .tabs-component_page-slot, [class*="hero"], [class*="marquee"]')) return;
           var r = img.getBoundingClientRect();
           if (r.width < minW || r.height < 160) return;
           var rad = getComputedStyle(img).borderRadius, round = rad && rad !== '0px' ? ' round ' + rad : '';
@@ -1854,7 +2077,7 @@
       }
       function fail(e) {
         try { api.revealAll(); } catch (_) {}
-        html.classList.remove('k-intro', 'k-hf');
+        html.classList.remove('k-intro', 'k-hf', 'k-rea');
         if (window.console) console.warn('[KapamAnim] désactivé :', e);
       }
 
@@ -2405,6 +2628,142 @@
           e.preventDefault();
           f[f.length - 1].focus();
         }, true);
+      })();
+    });
+    lance('KapamGlisser', function () {
+      /* KapamGlisser 1.0.0 (pied de page). Galeries qu'on fait glisser à la souris.
+         Demande de Thomas (16/12/2026, 13 h 30) : le rail photos des fiches réalisation doit pouvoir se
+         faire glisser à la souris, sur ordinateur comme en affichage mobile. Au doigt et au pavé tactile,
+         le défilement natif du navigateur reste (il glisse déjà, avec son élan) : ce module ne prend que
+         la souris.
+         - On attrape la galerie (curseur main), on la tire ; au lâcher, elle garde un peu d'élan puis se
+           cale sur la photo la plus proche (le même calage que le défilement natif).
+         - Un glissement n'ouvre pas le lien d'une carte ; un simple clic, si.
+         - Les flèches et la barre de progression du rail (script de la page) suivent le défilement.
+         - « Réduire les animations » : pas d'élan, la galerie se cale directement.
+         Concerne : le rail photos (.rea-v2_rail-wr) et les cartes « Autres réalisations » quand elles
+         défilent en carrousel (.rea-v2_autres-liste, sous 768 px). Ne fait rien tant qu'une galerie
+         tient en entier à l'écran. */
+      (function () {
+        'use strict';
+        if (window.__kapamGlisser) return;
+        window.__kapamGlisser = '1.0.0';
+
+        var SEL = '.rea-v2_rail-wr, .rea-v2_autres-liste';
+        var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+        var st = document.createElement('style');
+        st.id = 'kapam-glisser-css';
+        st.textContent = [
+          '@media (hover:hover) and (pointer:fine){.k-gl-ok{cursor:grab}}',
+          '.k-gl-on,.k-gl-on *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}',
+          '.k-gl-on{scroll-snap-type:none!important;scroll-behavior:auto!important}',
+          '.k-gl-on a{pointer-events:none}',
+          '.k-gl img{-webkit-user-drag:none}'
+        ].join('\n');
+        (document.head || document.documentElement).appendChild(st);
+
+        function defile(wr) { return wr.scrollWidth - wr.clientWidth > 8; }
+
+        // Positions de calage : le bord gauche de chaque élément, moins la marge de calage de la galerie
+        function calages(wr) {
+          var cs = getComputedStyle(wr);
+          var pad = parseFloat(cs.scrollPaddingLeft) || 0;
+          var bord = parseFloat(cs.borderLeftWidth) || 0;
+          var g = wr.getBoundingClientRect().left + bord;
+          var liste = wr.querySelector('.w-dyn-items') || wr;
+          var max = wr.scrollWidth - wr.clientWidth;
+          var pts = [0, max];
+          [].forEach.call(liste.children, function (el) {
+            if (!el.getClientRects().length) return;
+            var x = wr.scrollLeft + el.getBoundingClientRect().left - g - pad;
+            pts.push(Math.max(0, Math.min(max, x)));
+          });
+          return pts;
+        }
+
+        function init(wr) {
+          if (wr.__kgl) return;
+          wr.__kgl = true;
+          wr.classList.add('k-gl');
+          var maj = function () { wr.classList.toggle('k-gl-ok', defile(wr)); };
+          maj();
+          addEventListener('resize', maj);
+          addEventListener('load', maj);
+
+          var bas = false, bouge = false, x0 = 0, s0 = 0, pts = [], anim = 0, bloque = false, id = null;
+
+          var stop = function () { if (anim) { cancelAnimationFrame(anim); anim = 0; } };
+          var vers = function (cible) {
+            stop();
+            var depart = wr.scrollLeft, d = cible - depart;
+            if (Math.abs(d) < 1 || reduce) { wr.scrollLeft = cible; wr.classList.remove('k-gl-on'); return; }
+            var duree = Math.max(320, Math.min(900, 300 + Math.abs(d) * 0.4)), t0 = performance.now();
+            var pas = function (t) {
+              var k = Math.min(1, (t - t0) / duree), e = 1 - Math.pow(1 - k, 4);
+              wr.scrollLeft = depart + d * e;
+              if (k < 1) anim = requestAnimationFrame(pas);
+              else { anim = 0; wr.classList.remove('k-gl-on'); }
+            };
+            anim = requestAnimationFrame(pas);
+          };
+
+          wr.addEventListener('pointerdown', function (e) {
+            if (e.pointerType !== 'mouse' || e.button !== 0 || !defile(wr)) return;
+            if (e.target.closest('button, input, select, textarea, label, [data-rail]')) return;
+            stop();
+            bas = true; bouge = false; id = e.pointerId;
+            x0 = e.clientX; s0 = wr.scrollLeft;
+            pts = [{ t: e.timeStamp, x: e.clientX }];
+            e.preventDefault(); // pas de sélection de texte ni de glisser-déposer de l'image
+          });
+          wr.addEventListener('pointermove', function (e) {
+            if (!bas || e.pointerId !== id) return;
+            var dx = e.clientX - x0;
+            if (!bouge) {
+              if (Math.abs(dx) < 5) return;
+              bouge = true;
+              wr.classList.add('k-gl-on');
+              try { wr.setPointerCapture(id); } catch (_) {}
+            }
+            wr.scrollLeft = s0 - dx;
+            pts.push({ t: e.timeStamp, x: e.clientX });
+            while (pts.length > 2 && e.timeStamp - pts[0].t > 100) pts.shift();
+          });
+          var lache = function (e) {
+            if (!bas || (e && e.pointerId !== id)) return;
+            bas = false;
+            try { wr.releasePointerCapture(id); } catch (_) {}
+            if (!bouge) return;
+            // Le clic qui suit le lâcher n'ouvre pas la carte
+            bloque = true;
+            setTimeout(function () { bloque = false; }, 60);
+            var a = pts[0], b = pts[pts.length - 1], dt = b.t - a.t;
+            var v = dt > 0 && e && e.timeStamp - b.t < 80 ? (a.x - b.x) / dt : 0; // px/ms, sens du défilement
+            var elan = reduce ? 0 : Math.max(-wr.clientWidth, Math.min(wr.clientWidth, v * 260));
+            var cible = wr.scrollLeft + elan;
+            var cal = calages(wr), meilleur = cal[0];
+            cal.forEach(function (x) { if (Math.abs(x - cible) < Math.abs(meilleur - cible)) meilleur = x; });
+            vers(meilleur);
+          };
+          wr.addEventListener('pointerup', lache);
+          wr.addEventListener('pointercancel', lache);
+          wr.addEventListener('lostpointercapture', function () { if (bas) lache(null); });
+          wr.addEventListener('click', function (e) {
+            if (!bloque) return;
+            bloque = false;
+            e.preventDefault();
+            e.stopPropagation();
+          }, true);
+          wr.addEventListener('dragstart', function (e) { e.preventDefault(); });
+          // La molette, le pavé tactile ou le doigt reprennent la main pendant le calage
+          wr.addEventListener('wheel', function () { if (anim) { stop(); wr.classList.remove('k-gl-on'); } }, { passive: true });
+          wr.addEventListener('touchstart', function () { if (anim) { stop(); wr.classList.remove('k-gl-on'); } }, { passive: true });
+        }
+
+        var tout = function () { [].forEach.call(document.querySelectorAll(SEL), init); };
+        tout();
+        addEventListener('load', tout);
       })();
     });
   }

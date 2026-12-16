@@ -28,6 +28,11 @@ Les anciens scripts restent enregistrés dans Webflow (non appliqués) : on peut
 - Le module se protège d'un double lancement (`window.KapamAnim`) : si le favori est encore lancé sur une page, il ne fait rien.
 - Vérifier après publication : `window.KapamAnim.version` en plus de `window.__kapamSite`.
 
+## Galeries glissées à la souris (module f14)
+
+- `modules/f14_kapamglisser.js` (KapamGlisser, 16/12/2026) : le rail photos des fiches réalisation (`.rea-v2_rail-wr`) et les cartes « Autres réalisations » en carrousel (`.rea-v2_autres-liste`, sous 768 px) se font glisser à la souris, avec un peu d'élan puis un calage sur la photo la plus proche. Au doigt et au pavé tactile, le défilement natif reste. Indépendant des animations : il marche aussi avec « réduire les animations » ou `?anim=0`.
+- Pour l'étendre à une autre galerie qui défile en `overflow-x`, ajouter son sélecteur à `SEL`.
+
 ## Hors de ce fichier
 
 - Les scripts de page (boutique, offres, formules, réalisations, accueil) restent appliqués page par page.
