@@ -33,6 +33,12 @@ Les anciens scripts restent enregistrés dans Webflow (non appliqués) : on peut
 - `modules/f14_kapamglisser.js` (KapamGlisser, 16/12/2026) : le rail photos des fiches réalisation (`.rea-v2_rail-wr`) et les cartes « Autres réalisations » en carrousel (`.rea-v2_autres-liste`, sous 768 px) se font glisser à la souris, avec un peu d'élan puis un calage sur la photo la plus proche. Au doigt et au pavé tactile, le défilement natif reste. Indépendant des animations : il marche aussi avec « réduire les animations » ou `?anim=0`.
 - Pour l'étendre à une autre galerie qui défile en `overflow-x`, ajouter son sélecteur à `SEL`.
 
+## Parcours de devis (module f12) et landings SEO (module f15)
+
+- `modules/f12_kapamvoletdevis.js` (KapamVoletDevis 1.3.0, 16/12/2026) : volet « Demander un devis » (libellés visibles, erreurs en français, formule et véhicule repris de la page ou de Mon devis, bloc « Votre sélection », confirmation avec le message de la formule tiré du CMS Formules via `window.kapamDevis.formules`), « · » dans le nom des lignes de Mon devis, boutons du premier ajout. S'appuie sur `window.kapamMonDevis` et `window.kapamDevisDrawer` (site.js de Nathan et code libre du pied de page) sans les modifier.
+- `modules/f15_kapamlandings.js` (KapamLandings 1.0.0, 16/12/2026) : sur /kit-amenagement-trafic, -fourgon et -van seulement. Module de compatibilité au-dessus des cartes (ancre `#compatibilite-kit`, données de /compatibilite), lien et nom des cartes de kits, « 48 h », icône ArrowUpRight sur les sorties vers le configurateur.
+- L'ancien questionnaire de devis (`.devis_overlay`, composant FOOTER) n'est pas archivé : il contient `[data-devis-donnees]`, d'où viennent la liste du menu Véhicule et les messages de confirmation. À sortir de là avant de l'archiver.
+
 ## Hors de ce fichier
 
 - Les scripts de page (boutique, offres, formules, réalisations, accueil) restent appliqués page par page.
