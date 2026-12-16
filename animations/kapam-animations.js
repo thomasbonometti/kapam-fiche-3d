@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.8.0 (16/12/2026)
+ * Kapam · animations du site · v0.9.0 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -18,6 +18,9 @@
  *   Morphing       volets de devis et menu mobile depuis le coin supérieur droit (16/12)
  *   Accueil        parallaxe de la vidéo du hero ; bloc CTA « Comment obtenir un devis »
  *                  qui se déplie depuis le coin supérieur droit, photo en parallaxe (16/12)
+ *   Cartes         carte van (V2) : flèche ronde à la place de « Voir le van », carte entière
+ *                  cliquable, photo recadrée au survol ; cartes réalisation : photo recadrée
+ *                  et pastille dépliée depuis le coin (16/12)
  *   Survols        choix du 16/12 dans la planche : boutons et liens soulignés, le libellé
  *                  roule (B2, L4 ; pas les boutons à icône) ; accordéons, l'icône réagit et
  *                  l'aperçu de la réponse apparaît (A2, A4) ; menu : le trait repart à droite
@@ -40,7 +43,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.8.0';
+  var VERSION = '0.9.0';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -80,8 +83,20 @@
   } catch (e) { /* stockage indisponible */ }
   if (navigator.webdriver) off = true;
 
+  if (window.KapamAnim) return;   // déjà chargé (KapamSite, ou ancien favori de test)
   var api = window.KapamAnim = { version: VERSION, enabled: !off, revealAll: function () {} };
   if (off) return;
+
+  // SplitText (titres ligne par ligne) : chargé ici, depuis le même dossier GSAP que Webflow,
+  // pour ne dépendre d'aucune case à cocher dans les réglages du site.
+  var SPLIT = 'https://cdn.prod.website-files.com/gsap/3.15.0/SplitText.min.js';
+  if (!window.SplitText && !/^\/configurateur/.test(location.pathname)) {
+    try {
+      var st = document.createElement('script');
+      st.src = SPLIT; st.async = true; st.crossOrigin = 'anonymous';
+      (document.head || document.documentElement).appendChild(st);
+    } catch (e) {}
+  }
 
   var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var isConfig = /^\/configurateur/.test(location.pathname);
@@ -140,6 +155,38 @@
     '.k-roule-h .k-roule-in{transform:translateY(calc(-1 * var(--k-rh,1.5em)))}',
     '.k-roule-txt{display:inline-block}',
     '.button-primary.k-plein.k-roule-h{background-color:#211d1a!important}',
+    /* Carte van (choix V2 du 16/12) : « Voir le van » devient une flèche ronde en bas à droite,
+       toute la carte mène à la fiche ; au survol, la photo se recadre et la flèche se remplit. */
+    '.swiper-slide.is-vente-van .slider-vente-van_prix-wr a[href]:not(.k-fleche){visibility:hidden;animation:kSecours 0s 2s forwards}',
+    '.k-sr{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}',
+    'a.k-fleche{display:inline-flex;flex:none;width:44px;height:44px;padding:0;background:none!important;text-decoration:none!important;border:0!important}',
+    '.k-fl{position:relative;isolation:isolate;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:#0c0a09;overflow:hidden;transition:color 450ms var(--k-ease)}',
+    '.k-fl-fond{position:absolute;inset:0;z-index:-1;background:#0c0a09;clip-path:circle(0% at 100% 0%);transition:clip-path 700ms cubic-bezier(.32,.72,0,1)}',
+    '.k-fl svg{width:18px;height:18px}',
+    'a.k-fleche:focus-visible{outline:none}a.k-fleche:focus-visible .k-fl{outline:2px solid #0c0a09;outline-offset:3px}',
+    '.k-van .slider-vente-van_text-wr{cursor:pointer}',
+    '.k-chv{position:absolute;z-index:5;top:50%;width:34px;height:34px;margin-top:-17px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#0c0a09;display:none;place-items:center;cursor:pointer;opacity:0;transition:opacity 450ms var(--k-ease),transform 450ms var(--k-ease)}',
+    '.k-chv svg{width:16px;height:16px}.k-chv.k-p{left:10px;transform:translateX(-6px)}.k-chv.k-n{right:10px;transform:translateX(6px)}.k-chv[disabled]{visibility:hidden}',
+    '.k-pastille{position:absolute;z-index:3;top:12px;right:12px;width:52px;height:52px;border-radius:50%;background:#0c0a09;color:#fff;display:grid;place-items:center;pointer-events:none;clip-path:circle(0% at 100% 0%);transition:clip-path 700ms cubic-bezier(.32,.72,0,1)}',
+    '.k-pastille svg{width:20px;height:20px;opacity:0;transform:translate(-6px,6px);transition:opacity 450ms,transform 700ms var(--k-ease)}',
+    '.k-rea{position:relative}.k-rea .home_rea_img-thumb{clip-path:inset(0% round 16px);transition:transform 1.1s var(--k-ease),clip-path 700ms cubic-bezier(.32,.72,0,1),filter 700ms var(--k-ease)!important}',
+    '@keyframes kFlDiag{0%{transform:none;opacity:1}40%{transform:translate(9px,-9px);opacity:0}41%{transform:translate(-9px,9px);opacity:0}100%{transform:none;opacity:1}}',
+    '@media (hover:hover) and (pointer:fine){' +
+      '.k-chv{display:grid}' +
+      '.swiper.is-vente-van-gallerie:hover .k-chv{opacity:1;transform:none}' +
+      '.swiper-slide.is-vente-van.k-van{transition:background-color 700ms var(--k-ease)}' +
+      '.swiper-slide.is-vente-van.k-van:hover{background-color:#dbd8cd}' +
+      '.k-van .swiper.is-vente-van-gallerie{transition:transform 700ms cubic-bezier(.32,.72,0,1),border-radius 700ms cubic-bezier(.32,.72,0,1)}' +
+      '.k-van:hover .swiper.is-vente-van-gallerie{transform:scale(.965);border-radius:20px}' +
+      'html .swiper-slide.is-vente-van.k-van .slider-vente-van-model_img{transition:transform 1.1s var(--k-ease)}' +
+      'html .swiper-slide.is-vente-van.k-van:hover .slider-vente-van-model_img{transform:scale(1.08)}' +
+      '.k-van:hover .k-fl,a.k-fleche:focus-visible .k-fl{color:#fff}' +
+      '.k-van:hover .k-fl-fond,a.k-fleche:focus-visible .k-fl-fond{clip-path:circle(150% at 100% 0%)}' +
+      '.k-van:hover .k-fl svg{animation:kFlDiag 600ms var(--k-ease) 80ms both}' +
+      'html .k-rea:hover .home_rea_img-thumb{opacity:1;transform:scale(1.08);clip-path:inset(5.3% round 18.5px);filter:brightness(.92)}' +
+      'html .k-rea:hover .home_rea_title{text-decoration:none!important}' +
+      '.k-rea:hover .k-pastille{clip-path:circle(75% at 50% 50%)}' +
+      '.k-rea:hover .k-pastille svg{opacity:1;transform:none;transition-delay:120ms}}',
     /* Accordéons (choix A2 et A4 du 16/12), à la souris seulement */
     '.k-apercu{margin:0;overflow:hidden;max-height:0;opacity:0;white-space:nowrap;text-overflow:ellipsis;color:#8d7f69;font-size:15px;line-height:1.5;pointer-events:none;transition:max-height 450ms var(--k-ease),opacity 450ms var(--k-ease),margin 450ms var(--k-ease)}',
     '@media (hover:hover) and (pointer:fine){' +
@@ -702,12 +749,104 @@
     function survol(e, on) {
       if ((e.pointerType && e.pointerType !== 'mouse') || !anime() || !e.target.closest) return;
       var el = e.target.closest(CFG.soulignes);
+      if (el && el.classList.contains('k-fleche')) return;
       if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) { lien(el, on); return; }
       el = e.target.closest(CFG.roulants);
       if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) bouton(el, on);
     }
     document.addEventListener('pointerover', function (e) { survol(e, true); });
     document.addEventListener('pointerout', function (e) { survol(e, false); });
+  }
+
+  /* ---------- Cartes van (V2) et cartes réalisation (3 + 4) ---------- */
+
+  var FLECHE = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M200 64v104a8 8 0 0 1-16 0V83.31L69.66 197.66a8 8 0 0 1-11.32-11.32L172.69 72H88a8 8 0 0 1 0-16h104a8 8 0 0 1 8 8z"/></svg>';
+  var CARET = { p: 'M165.66 202.34a8 8 0 0 1-11.32 11.32l-80-80a8 8 0 0 1 0-11.32l80-80a8 8 0 0 1 11.32 11.32L91.31 128z', n: 'M181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128 90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32z' };
+  function ouvrir(a, e) {
+    if (!a || !a.href) return;
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1)) window.open(a.href, '_blank');
+    else location.href = a.href;
+  }
+  function cartesVan() {
+    $$('.swiper-slide.is-vente-van').forEach(function (c) {
+      if (c.classList.contains('k-van')) { galerieVan(c); return; }
+      var prix = c.querySelector('.slider-vente-van_prix-wr');
+      var a = prix && prix.querySelector('a[href]');
+      if (!a) return;
+      c.classList.add('k-van');
+      var titre = c.querySelector('.slider-vente-van_title');
+      a.classList.add('k-fleche');
+      a.setAttribute('aria-label', 'Voir le ' + (titre ? titre.textContent.trim() : 'van'));
+      [].forEach.call(a.children, function (x) { x.classList.add('k-sr'); });
+      var fl = document.createElement('span');
+      fl.className = 'k-fl';
+      fl.setAttribute('aria-hidden', 'true');
+      fl.innerHTML = '<span class="k-fl-fond"></span>' + FLECHE;
+      a.appendChild(fl);
+      galerieVan(c);
+    });
+  }
+  // Galerie : flèches au survol s'il y a plusieurs photos ; dans un carrousel, le glissement
+  // sur la photo reste à la photo. Attend que la galerie soit créée par le code du site.
+  function galerieVan(c) {
+      var g = c.querySelector('.swiper.is-vente-van-gallerie'), sw = g && g.swiper;
+      if (!sw || g._kChv) return;
+      g._kChv = true;
+      if (sw.slides && sw.slides.length > 1) {
+        if (g.parentElement && g.parentElement.closest('.swiper')) sw.params.nested = true;
+        ['p', 'n'].forEach(function (k) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'k-chv k-' + k;
+          b.setAttribute('aria-label', k === 'p' ? 'Photo précédente' : 'Photo suivante');
+          b.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="' + CARET[k] + '"/></svg>';
+          b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); k === 'p' ? sw.slidePrev() : sw.slideNext(); });
+          g.appendChild(b);
+        });
+        var etat = function () {
+          var p = g.querySelector('.k-chv.k-p'), n = g.querySelector('.k-chv.k-n');
+          if (p) p.disabled = sw.isBeginning && !sw.params.loop;
+          if (n) n.disabled = sw.isEnd && !sw.params.loop;
+        };
+        sw.on('slideChange', etat); etat();
+      }
+  }
+  function cartesRea() {
+    $$('.home_rea_link-block').forEach(function (a) {
+      if (a.classList.contains('k-rea') || !a.querySelector('.home_rea_img-thumb')) return;
+      a.classList.add('k-rea');
+      var p = document.createElement('span');
+      p.className = 'k-pastille';
+      p.setAttribute('aria-hidden', 'true');
+      p.innerHTML = FLECHE;
+      a.appendChild(p);
+    });
+  }
+  function cartes2() {
+    cartesVan();
+    cartesRea();
+    // Toute la carte van mène à la fiche : clic sur la photo (pas un glissement) ou sur le texte.
+    document.addEventListener('click', function (e) {
+      var c = e.target.closest && e.target.closest('.swiper-slide.is-vente-van.k-van');
+      if (!c || e.defaultPrevented || e.target.closest('a, button, input, select, textarea, label, .swiper-pagination')) return;
+      var a = c.querySelector('a.k-fleche');
+      var g = e.target.closest('.swiper.is-vente-van-gallerie');
+      if (g) {
+        if (g.swiper && g.swiper.allowClick === false) return;
+      } else if (!e.target.closest('.slider-vente-van_text-wr')) return;
+      ouvrir(a, e);
+    });
+    document.addEventListener('auxclick', function (e) {
+      if (e.button !== 1) return;
+      var c = e.target.closest && e.target.closest('.swiper-slide.is-vente-van.k-van');
+      if (c && !e.target.closest('a, button')) ouvrir(c.querySelector('a.k-fleche'), e);
+    });
+    // Cartes ajoutées plus tard (carrousels, filtres)
+    if (window.MutationObserver) {
+      var t = null;
+      new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { cartesVan(); cartesRea(); }, 200); })
+        .observe(document.body, { childList: true, subtree: true });
+    }
   }
 
   /* ---------- Accordéons : aperçu de la réponse au survol (choix A4) ---------- */
@@ -1307,13 +1446,14 @@
     m.classList.add('k-morph');
     var rc = carte.getBoundingClientRect(), vue = m.getBoundingClientRect();
     var fond = couleur(carte) || '#fff';
+    var rayonCarte = parseFloat(getComputedStyle(carte).borderTopLeftRadius) || 0;
     var forme = document.createElement('div');
     forme.className = 'k-morphe';
     forme.style.background = fond;
     m.insertBefore(forme, carte);
     var dur = MORPH.ouvre, debut = Math.round(dur * MORPH.contenu);
     // forwards : la forme garde sa découpe finale jusqu'à son retrait.
-    forme.animate([{ clipPath: decoupe(coin(vue), vue, MORPH.rayon) }, { clipPath: decoupe(rc, vue, 0) }],
+    forme.animate([{ clipPath: decoupe(coin(vue), vue, MORPH.rayon) }, { clipPath: decoupe(rc, vue, rayonCarte) }],
       { duration: dur, easing: MORPH.easeOuvre, fill: 'forwards' });
     if (ov) ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });
     // La forme blanche reste sous le volet tant qu'il n'est pas entièrement opaque (sinon il clignote).
@@ -1334,7 +1474,7 @@
         carte.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
         if (ov) ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MORPH.ferme, delay: 80, fill: 'forwards' });
         // fill both : découpée dès la première image, même pendant le délai (sinon flash blanc plein écran).
-        f.animate([{ clipPath: decoupe(rc2, vue2, 0) }, { clipPath: decoupe(coin(vue2), vue2, MORPH.rayon) }],
+        f.animate([{ clipPath: decoupe(rc2, vue2, rayonCarte) }, { clipPath: decoupe(coin(vue2), vue2, MORPH.rayon) }],
           { duration: MORPH.ferme, delay: 80, easing: MORPH.easeFerme, fill: 'both' }).onfinish = function () {
           suite();
           f.remove();
@@ -1569,12 +1709,16 @@
   function boot() {
     try {
       var go = function () { try { start(); } catch (e) { fail(e); } };
-      if (document.fonts && document.fonts.ready) {
-        // jamais plus de 1,2 s d'attente des polices
-        var lance = false, once = function () { if (!lance) { lance = true; go(); } };
-        document.fonts.ready.then(once);
-        setTimeout(once, 1200);
-      } else go();
+      // polices et SplitText, jamais plus de 1,2 s d'attente en tout
+      var lance = false, t0 = Date.now(), polices = !(document.fonts && document.fonts.ready);
+      var once = function () { if (!lance) { lance = true; go(); } };
+      var verif = function () {
+        if (lance) return;
+        if ((polices && window.SplitText) || Date.now() - t0 > 1200) once();
+        else setTimeout(verif, 40);
+      };
+      if (!polices) document.fonts.ready.then(function () { polices = true; verif(); });
+      verif();
     } catch (e) { fail(e); }
   }
   function fail(e) {
@@ -1584,6 +1728,10 @@
   }
 
   safe('écoutes', ecoutes);
+  // Cartes : dès que la page est lue (la flèche remplace « Voir le van » avant l'affichage)
+  var pret = function () { safe('cartes van et réalisations', cartes2); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pret); else pret();
+  window.addEventListener('load', function () { try { cartesVan(); } catch (e) {} });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
