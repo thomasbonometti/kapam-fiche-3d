@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.4.9 (16/12/2026)
+ * Kapam · animations du site · v0.5.0 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.4.9';
+  var VERSION = '0.5.0';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -401,12 +401,19 @@
     }
     html.classList.remove('k-intro');
 
-    // 11 : la vidéo se réduit et s'arrondit en quittant le hero (ordinateur seulement)
+    // 11 : la vidéo se réduit et s'arrondit en quittant le hero, avec une parallaxe (ordinateur seulement)
     var w = h && h.querySelector('.home_hero_video-wrapper');
     if (w && window.ScrollTrigger && gsap.matchMedia) {
       gsap.matchMedia().add('(min-width: 992px)', function () {
         gsap.to(w, {
           scale: 0.94, borderRadius: 24, ease: 'none',
+          scrollTrigger: { trigger: h, start: 'top top', end: 'bottom top', scrub: 0.4 }
+        });
+        // Parallaxe : la vidéo descend dans son cadre pendant qu'on fait défiler (elle va moins vite
+        // que la page). Le haut du cadre qui se libère reste sous l'en-tête, donc jamais visible.
+        var vid = w.querySelector('video');
+        if (vid) gsap.to(vid, {
+          yPercent: 20, ease: 'none',
           scrollTrigger: { trigger: h, start: 'top top', end: 'bottom top', scrub: 0.4 }
         });
       });
@@ -738,10 +745,11 @@
     var interne = false;
 
     // 31 : une seule question ouverte par liste, et la question cliquée ne bouge pas
-    // quand la réponse ouverte au-dessus se referme (FAQ et accordéons à image).
+    // quand la réponse ouverte au-dessus se referme. FAQ seulement : sur les accordéons à image
+    // (accueil), décaler la page faisait sauter l'image de gauche.
     document.addEventListener('click', function (e) {
       if (interne) return;
-      var t = e.target.closest && e.target.closest('.faq_toggle, .tabs-component_toggle');
+      var t = e.target.closest && e.target.closest('.faq_toggle');
       if (!t) return;
       var dd = t.closest('.faq_dropdown, .tabs-component_dropdown');
       var doc0 = t.getBoundingClientRect().top + window.scrollY;   // position dans la page, avant tout changement
@@ -772,16 +780,19 @@
       slot.classList.add('k-trait-hote');
       slot.appendChild(trait);
       var bloc = slot.parentElement, img = bloc && bloc.querySelector('.tabs-component_img');
-      var actif = null;
+      var actif = null, source = img ? img.currentSrc || img.src : '';
       function placer() {
         var o = slot.querySelector('.tabs-component_dropdown.is-open');
         if (!o) { trait.style.opacity = '0'; return; }
         trait.style.top = o.offsetTop + 'px';
         trait.style.height = o.offsetHeight + 'px';
         trait.style.opacity = '1';
-        if (o !== actif && actif !== null && img && motion) {
-          gsap.fromTo(img, { scale: 1.04, opacity: 0.75 }, { scale: 1, opacity: 1, duration: 0.7, ease: CFG.ease, clearProps: 'transform,opacity' });
+        // Fondu seulement si l'image change vraiment (sur l'accueil, c'est toujours la même photo).
+        var src = img ? img.currentSrc || img.src : '';
+        if (o !== actif && actif !== null && img && motion && src !== source) {
+          gsap.fromTo(img, { opacity: 0.6 }, { opacity: 1, duration: 0.5, ease: CFG.ease, clearProps: 'opacity' });
         }
+        source = src;
         actif = o;
       }
       $$('.tabs-component_dropdown', slot).forEach(function (d) {
