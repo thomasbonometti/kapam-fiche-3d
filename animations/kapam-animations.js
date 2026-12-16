@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.7.0 (16/12/2026)
+ * Kapam · animations du site · v0.7.1 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -17,7 +17,7 @@
  *   Configurateur  47 glissement entre étapes · 48 total qui roule (sans agrandissement)
  *   Morphing       volets de devis et menu mobile depuis le coin supérieur droit (16/12)
  *   Accueil        parallaxe de la vidéo du hero ; bloc CTA « Comment obtenir un devis »
- *                  qui se déplie depuis le coin supérieur droit (16/12)
+ *                  qui se déplie depuis le coin supérieur droit, photo en parallaxe (16/12)
  *   Liens          trait redessiné au survol (au lieu de s'épaissir) ; menu : le trait
  *                  repart vers la droite (16/12)
  *   56             défilement lissé Lenis 1.3.30 (souris et pavé tactile, pas au doigt, pas sur le configurateur)
@@ -39,7 +39,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.7.0';
+  var VERSION = '0.7.1';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -672,15 +672,23 @@
   // Comme les volets de devis : la carte (photo comprise) part du coin supérieur droit et
   // se déplie ; le cadre blanc du texte arrive quand elle est assez grande, puis le titre
   // ligne par ligne, l'accroche et les boutons. Pour l'instant sur l'accueil seulement.
-  var CTA = { pages: ['/'], duree: 1100, texte: 0.55, seuil: 0.4 };
+  var CTA = { pages: ['/'], duree: 1100, texte: 0.55, seuil: 0.4, echelle: 1.1, parallaxe: 4 };
   function ctaDeplie(gsap) {
     var page = location.pathname.replace(/\/+$/, '') || '/';
     if (CTA.pages.indexOf(page) < 0 || !('IntersectionObserver' in window)) return;
     $$('.ctaf_carte').forEach(function (carte) {
-      if (excluded(carte) || !rendered(carte) || inView(carte)) return;
+      if (excluded(carte) || !rendered(carte)) return;
+      var img = carte.querySelector('.ctaf_img');
+      // Parallaxe légère de la photo au scroll : agrandie de 10 %, elle glisse de ±4 %
+      // dans son cadre (jamais de bord visible). Aussi quand la carte est déjà à l'écran.
+      if (img && window.ScrollTrigger) {
+        gsap.set(img, { scale: CTA.echelle, transformOrigin: '50% 50%' });
+        gsap.fromTo(img, { yPercent: -CTA.parallaxe }, { yPercent: CTA.parallaxe, ease: 'none',
+          scrollTrigger: { trigger: carte, start: 'top bottom', end: 'bottom top', scrub: 0.5 } });
+      }
+      if (inView(carte)) return;
       var texte = carte.querySelector('.ctaf_texte');
       if (!texte) return;
-      var img = carte.querySelector('.ctaf_img');
       var titre = texte.querySelector('.ctaf_titre');
       var suite = $$('.ctaf_accroche, .ctaf_actions > *', texte);
       var rayon = parseFloat(getComputedStyle(carte).borderTopLeftRadius) || 16;
@@ -696,9 +704,10 @@
         if (anim) anim.cancel();
         if (sp) { sp.revert(); sp = null; }
         carte.style.clipPath = '';
-        gsap.killTweensOf([texte, titre, img].concat(suite).filter(Boolean));
+        gsap.killTweensOf([texte, titre].concat(suite).filter(Boolean));
+        if (img) gsap.killTweensOf(img, 'scale');
+        if (img) gsap.set(img, { scale: window.ScrollTrigger ? CTA.echelle : 1 });
         gsap.set([texte, titre].concat(suite).filter(Boolean), { clearProps: 'opacity,visibility,transform' });
-        if (img) gsap.set(img, { clearProps: 'transform,transformOrigin' });
         done(carte);
       };
       var play = function () {
@@ -706,7 +715,7 @@
         var b = carte.getBoundingClientRect();
         anim = carte.animate([{ clipPath: decoupe(coin(b), b, rayon) }, { clipPath: decoupe(b, b, rayon) }],
           { duration: CTA.duree, easing: MORPH.easeOuvre, fill: 'forwards' });
-        if (img) gsap.fromTo(img, { scale: 1.12, transformOrigin: '100% 0%' }, { scale: 1, duration: 1.6, ease: 'power3.out' });
+        if (img) gsap.fromTo(img, { scale: CTA.echelle + 0.12 }, { scale: window.ScrollTrigger ? CTA.echelle : 1, duration: 1.6, ease: 'power3.out' });
         var t0 = CTA.duree * CTA.texte / 1000;
         gsap.to(texte, { autoAlpha: 1, y: 0, duration: 0.7, ease: CFG.ease, delay: t0 });
         if (titre) gsap.delayedCall(t0 + 0.1, function () {
