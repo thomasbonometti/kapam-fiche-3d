@@ -722,10 +722,13 @@
       carte.setAttribute('data-k-pending', '');
       pending.push({ el: carte, play: play, show: show });
       // Déclenché quand un tiers de la carte est à l'écran : le dépli se voit en entier.
+      // On observe son parent : la carte découpée n'est presque pas « vue » par le navigateur.
+      var repere = carte.parentElement && rendered(carte.parentElement) && getComputedStyle(carte.parentElement).display !== 'contents'
+        ? carte.parentElement : (carte.closest('section') || carte);
       var o = new IntersectionObserver(function (es) {
         es.forEach(function (e) { if (e.isIntersecting) { o.disconnect(); play(); } });
       }, { threshold: CTA.seuil });
-      o.observe(carte);
+      o.observe(repere);
     });
   }
 
