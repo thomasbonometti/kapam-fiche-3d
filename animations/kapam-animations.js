@@ -7,7 +7,8 @@
  *                  7 bascule « Mon devis » et compteur · 8 menu mobile · 9 panneau de recherche
  *   Héros ........ 10 titre de l'accueil · 11 sortie du hero · 12 logos qui défilent
  *                  13 zoom lent des photos de hero · 14 ancres et section repérée
- *   Au scroll .... 15 titres · 16 cartes · 17 images · 19 citation · 20 étapes · 21 icônes
+ *   Au scroll .... 15 titres (avec le texte et le bouton de leur en-tête, puis les cartes)
+ *                  16 cartes · 17 images · 19 citation · 20 étapes · 21 icônes
  *   Accordéons ... 30 FAQ « + » en « × » · 31 une seule question ouverte · 32 image des
  *                  accordéons · 33 trait qui glisse
  *   Mon devis .... 34 volet · 35 bouton « Ajouté » · 36 toast · 38 ligne et sous-total
