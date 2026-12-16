@@ -1,4 +1,4 @@
-/* KapamVolets 1.1.1 (pied de page). Style commun des volets et fenêtres du site.
+/* KapamVolets 1.1.2 (pied de page). Style commun des volets et fenêtres du site.
    Validé par Thomas le 16/12/2026 à 11 h 23 (planche volets-systeme-test.png).
    1.1.0 (configurateur aligné, demandé par Thomas à 11 h 30) : sur ordinateur (992 px et plus),
    volets du configurateur (détail d'une option, Détail du devis) flottants, 16 px sous l'en-tête
@@ -6,6 +6,8 @@
    (volets et fenêtres) laissent 48 px en haut, au lieu de 84 vh et 88 svh. Les points de bascule
    du configurateur sont gardés (volets en feuille jusqu'à 991 px, fenêtres jusqu'à 767 px).
    1.1.1 : sélecteur renforcé, le style du configurateur (chargé après) remettait le volet en bas.
+   1.1.2 : « Véhicules compatibles avec ce kit » : barre de défilement contre le bord droit du volet
+   (comme Demander un devis), liste alignée sur la croix, léger dégradé en bas de la liste.
    Concerne :
    - les volets latéraux (composant modal_van-compatible) : Demander un devis, Mon devis (avec
      son panneau « Comment ça marche ? »), Véhicules compatibles avec ce kit (fiches kit),
@@ -28,6 +30,7 @@
   var D = document;
   var V = '.modal_van-compatible';
   var S = V + ' .modal-compat_scroll';
+  var K = V + ' .modal-compat_scroll.is-kit';
   var s = D.createElement('style');
   s.id = 'kapam-volets';
   s.textContent =
@@ -40,6 +43,13 @@
       S + '::-webkit-scrollbar-button{display:none;width:0;height:0}' +
       S + '::-webkit-scrollbar-thumb{background:#c4c0ad;border:3px solid transparent;border-radius:12px;background-clip:padding-box;min-height:48px}' +
       S + '::-webkit-scrollbar-thumb:hover{background-color:#a39e89}' +
+      K + '::-webkit-scrollbar-track{margin:8px 0}' +
+      K + '{margin-right:-2rem;padding-right:calc(2rem - 12px);padding-bottom:32px;scrollbar-gutter:stable;' +
+        '-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 32px),transparent),linear-gradient(#000,#000);' +
+        'mask-image:linear-gradient(to bottom,#000 calc(100% - 32px),transparent),linear-gradient(#000,#000);' +
+        '-webkit-mask-size:calc(100% - 12px) 100%,12px 100%;mask-size:calc(100% - 12px) 100%,12px 100%;' +
+        '-webkit-mask-position:left top,right top;mask-position:left top,right top;' +
+        '-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}' +
       '@supports not selector(::-webkit-scrollbar){' + S + '{scrollbar-width:thin;scrollbar-color:#c4c0ad transparent}}' +
     '}' +
     '@media (max-width:767px){' +
