@@ -1,4 +1,4 @@
-/* KapamVoletDevis 1.3.0 (pied de page). Volet « Demander un devis » (#devis-drawer) : ce qui lui
+/* KapamVoletDevis 1.4.0 (pied de page). Volet « Demander un devis » (#devis-drawer) : ce qui lui
    est propre. Le style commun à tous les volets (flottant sur ordinateur, feuille sur mobile,
    barre de défilement, focus à l'ouverture) est dans KapamVolets (f13).
    Validé par Thomas le 16/12/2026 (tests dans un onglet du staging, avant / après).
@@ -26,6 +26,10 @@
        le formulaire repart à zéro à la fermeture ;
      · « Mon devis » : « · » au lieu de « — » dans le nom des lignes ;
      · premier ajout : « Voir mon devis » en bouton plein, « Continuer mes choix » en lien.
+   - 1.4.0 (16/12/2026, variante B des fiches kit validée par Thomas à 15 h 22) : le véhicule choisi
+     sur une fiche kit (KapamFicheKit, kapam.fiche.vehicules) s'affiche sur la ligne du kit dans
+     Mon devis (« Véhicule : … » au lieu de « Véhicule à préciser »), sert à remplir le menu Véhicule
+     du volet et part dans le récapitulatif joint à la demande.
      Les textes fixes (accroche, note sous le bouton, « Demander un devis » dans Mon devis,
      « Continuer mes choix ») sont dans le composant FOOTER du Designer, pas ici.
 */
@@ -228,9 +232,13 @@
     if (lignes.some(function (l) { return l.cle === 'kit' || estKitFiche(l); })) return 'kit-diy';
     return null;
   }
+  function vehiculesFiches() { try { return JSON.parse(sessionStorage.getItem('kapam.fiche.vehicules')) || {}; } catch (e) { return {}; } }
+  function slugDeLigne(id) { var p = String(id || '').replace(/^element:/, '').split(':'); return p[0] === 'kit' ? p[1] || '' : ''; }
   function vehiculeConnu(lignes) {
     var cfg = lignes.filter(function (l) { return l.cle === 'kit'; })[0];
     if (cfg && /\s[—–-]\s/.test(cfg.titre || '')) return cfg.titre.split(/\s[—–-]\s/).pop();
+    var vf = vehiculesFiches(), fk = lignes.filter(function (l) { return estKitFiche(l) && vf[slugDeLigne(l.id)]; })[0];
+    if (fk) return vf[slugDeLigne(fk.id)];
     try { return sessionStorage.getItem(CLE_COMPAT) || ''; } catch (e) { return ''; }
   }
   function normer(t) { return (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
@@ -272,7 +280,13 @@
   function aLOuverture() {
     var lignes = lignesDevis();
     var rec = $('Recapitulatif');
-    if (rec && lignes.length && W.kapamMonDevis && W.kapamMonDevis.recap) { try { rec.value = W.kapamMonDevis.recap(); } catch (e) { /* liste indisponible */ } }
+    if (rec && lignes.length && W.kapamMonDevis && W.kapamMonDevis.recap) {
+      try {
+        var vf = vehiculesFiches(), plus = [];
+        lignes.forEach(function (l) { var v = estKitFiche(l) && vf[slugDeLigne(l.id)]; if (v) plus.push('Véhicule pour le ' + String(l.titre || '').replace(/^Kit\s/, 'kit ') + '\u00A0: ' + v); });
+        rec.value = W.kapamMonDevis.recap() + (plus.length ? '\n' + plus.join('\n') : '');
+      } catch (e) { /* liste indisponible */ }
+    }
     majSelection(lignes);
     if (!radios.some(function (r) { return r.checked; })) {
       var f = depuisRecap ? formuleDesLignes(lignes) : formuleDeLaPage();
@@ -360,10 +374,13 @@
     [].forEach.call(recapZone.querySelectorAll('[data-champ="titre"]'), function (t) {
       if (/\s—\s/.test(t.textContent)) t.textContent = t.textContent.replace(/\s—\s/g, ' · ');
     });
+    var vf = vehiculesFiches();
     [].forEach.call(recapZone.querySelectorAll('[data-ligne^="element:kit:"]'), function (l) {
-      if (l.querySelector('.kp-ligne-vehicule')) return;
+      var v = vf[slugDeLigne(l.getAttribute('data-ligne'))], txt = v ? 'Véhicule\u00A0: ' + v : 'Véhicule à préciser';
+      var p = l.querySelector('.kp-ligne-vehicule');
+      if (p) { if (p.textContent !== txt) p.textContent = txt; return; }
       var ref = l.querySelector('[data-champ="detail"]') || l.querySelector('[data-champ="titre"]');
-      if (ref) ref.parentNode.insertBefore(el('p', 'kp-ligne-vehicule', 'Véhicule à préciser'), ref.nextSibling);
+      if (ref) ref.parentNode.insertBefore(el('p', 'kp-ligne-vehicule', txt), ref.nextSibling);
     });
   }
   if (recapZone) { retoucher(); new MutationObserver(retoucher).observe(recapZone, { childList: true, subtree: true, characterData: true }); }
