@@ -243,3 +243,30 @@
     }
   }).catch(echec);
 })();
+
+/* 302 (retour de Thomas, recette Pastel) : le montant du kit figure dans le bouton d'ajout,
+   « Ajouter à mon devis · 1 975 € ». Le montant suit le prix affiché (choix du montage, options).
+   Le libellé « Ajouter à mon devis » reste la base reconnue par KapamAnimations (confirmation). */
+(function () {
+  if (!/^\/config-kits\//.test(location.pathname)) return;
+  var form = document.querySelector('form.fiche-kit_form-selec');
+  var b = form && form.querySelector('input[type="submit"]');
+  if (!b) return;
+  var BASE = 'Ajouter à mon devis';
+  var prix = function () {
+    var e = document.querySelector('.fiche-kit_prix_montant:not(.prix-manquant)');
+    var t = e && e.textContent.replace(/\s+/g, ' ').trim().replace(/\s?€$/, '');
+    return /\d/.test(t || '') ? t.replace(/ /g, ' ') : '';
+  };
+  var maj = function () {
+    if (b.classList.contains('k-ajoute') || b.__kAjoute) return;
+    var p = prix(), v = p ? BASE + ' · ' + p + ' €' : BASE;
+    if (b.value !== v) b.value = v;
+  };
+  maj();
+  var cibles = document.querySelectorAll('.fiche-kit_prix_montant');
+  var mo = new MutationObserver(maj);
+  [].forEach.call(cibles, function (c) { mo.observe(c, { childList: true, characterData: true, subtree: true }); });
+  // Le bouton revient à son libellé après la confirmation de 2 s : on remet le montant ensuite.
+  setInterval(maj, 1000);
+})();

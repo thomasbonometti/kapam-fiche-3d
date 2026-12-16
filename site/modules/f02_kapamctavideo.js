@@ -139,7 +139,9 @@
     if (REDUIT && REDUIT.matches) return;
     var c = navigator.connection;
     if (c && c.saveData) return;
-    var imgs = document.querySelectorAll('.final-cta_type-1-img');
+    // 254 : sur la boutique des kits, le bandeau final utilise la classe .ctaf_img
+    var sel = '.final-cta_type-1-img' + (/^\/boutique\/kits-amenagement\/?$/.test(location.pathname) ? ', .ctaf_media .ctaf_img' : '');
+    var imgs = document.querySelectorAll(sel);
     Array.prototype.forEach.call(imgs, brancher);
   }
 

@@ -75,7 +75,7 @@
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
     // Liens soulignés en permanence, dont le trait s'épaississait au survol
-    soulignes: '[data-wf--button-primary--variant="lien-texte"], .button-primary.w-variant-cc65e007-c794-1e70-2f20-24f0925ef4b8, a.contact_infos_item, .w-richtext a',
+    soulignes: '[data-wf--button-primary--variant="lien-texte"], .button-primary.w-variant-cc65e007-c794-1e70-2f20-24f0925ef4b8, a.contact_infos_item, .w-richtext a, .boutique_intro_lien, .boutique_h2-36_link, .boutique_savoir_lien, .fiche-kit_comp_header_link, .footer_newsletter-mention-lien, .footer_atelier-link.is-itineraire',
     // Boutons dont le libellé roule au survol (pas ceux qui portent une icône)
     roulants: '.button-primary:not([data-wf--button-primary--variant="lien-texte"]):not(.w-variant-cc65e007-c794-1e70-2f20-24f0925ef4b8), .offres_ancre, .btn-devis-nav',
     cards: [
@@ -134,6 +134,18 @@
   // le texte du hero jusqu'à l'animation. Secours CSS : tout réapparaît à 1,6 s.
   if (isHome && !reduce && document.readyState === 'loading') html.classList.add('k-intro');
 
+  // Hero des landings, de À propos et titre de la boutique (231, 259, 276) : même entrée que
+  // l'accueil, titre ligne par ligne puis le reste en cascade. Caché dès le premier affichage,
+  // secours CSS à 1,8 s.
+  var HX = null;
+  (function () {
+    var p = location.pathname.replace(/\/+$/, '');
+    if (/^\/a-propos$/.test(p)) HX = { css: '.is-about_hero', cont: '.is-about_hero' };
+    else if (/^\/kit-amenagement-(van|fourgon|trafic)$/.test(p)) HX = { css: '.container-medium.is-landing-hero,.container-medium.is-landing-hero-type-2', cont: '.container-medium.is-landing-hero, .container-medium.is-landing-hero-type-2' };
+    else if (p === '/boutique/notre-boutique') HX = { css: '.boutique_h2-36,.boutique_h2-36_link', cont: null, directs: '.boutique_h2-36, .boutique_h2-36_link' };
+    if (HX && !reduce && !isConfig && document.readyState === 'loading') html.classList.add('k-hx');
+  })();
+
   // Galerie du hero des pages formules (choix 3 de Thomas, 16/12, 12 h 18) : photos cachées
   // dès le premier affichage, puis entrée unique (voir heroFormule). Secours CSS à 2,4 s.
   var hfDepart = 0;
@@ -161,12 +173,18 @@
     '@keyframes kDescend{from{opacity:0;transform:translateY(-8px)}}',
     '@keyframes kPop{40%{transform:scale(1.3)}}',
     '@keyframes kSecours{to{visibility:visible}}',
+    /* 314 : la feuille du logo se redresse à peine au survol (SVG en ligne, ordinateur seulement) */
+    '@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){' +
+      '.nav_logo_embed svg path[fill="#94C55F"]{transform-box:fill-box;transform-origin:20% 100%;transition:transform 600ms cubic-bezier(.34,1.56,.64,1)}' +
+      '.nav_brand:hover .nav_logo_embed svg path[fill="#94C55F"],.nav_brand:focus-visible .nav_logo_embed svg path[fill="#94C55F"]{transform:rotate(-12deg) translateY(-1px)}}',
+    HX ? 'html.k-hx ' + HX.css.split(',').join(',html.k-hx ') + '{visibility:hidden;animation:kSecours 0s 1.8s forwards}' : '',
     /* Hero des pages formules : la photo du centre part repliée dans son coin supérieur droit,
        les deux voisines sont invisibles ; tout réapparaît seul à 2,4 s si le script ne passe pas. */
     '@keyframes kHfSecours{to{clip-path:none;opacity:1}}',
     '@media (min-width:768px){' +
       'html.k-hf .formule-hero_galerie_item.is-central{clip-path:inset(0% 0% 100% 100% round 16px);animation:kHfSecours 0s 2.4s forwards}' +
-      'html.k-hf .formule-hero_galerie_item:not(.is-central){opacity:0;animation:kHfSecours 0s 2.4s forwards}}',
+      'html.k-hf .formule-hero_galerie_item:not(.is-central){opacity:0;animation:kHfSecours 0s 2.4s forwards}' +
+      'html.k-hf .formule-hero_contenu{opacity:0;animation:kHfSecours 0s 2.4s forwards}}',
     /* Fiche réalisation : même secours que l'accueil (texte) et les pages formules (photo) */
     'html.k-rea .rea-v2_titre>*,html.k-rea .rea-v2_hero-bas>*{visibility:hidden;animation:kSecours 0s 1.6s forwards}',
     'html.k-rea .rea-v2_couverture-cadre{clip-path:inset(0% 0% 100% 100% round 16px);animation:kHfSecours 0s 2.4s forwards}',
@@ -181,9 +199,8 @@
       '.k-autre:hover .rea-v2_autre-cadre{transform:scale(.965);border-radius:12px}' +
       'html .k-autre .rea-v2_autre-img{transition:transform 1.1s var(--k-ease)}' +
       'html .k-autre:hover .rea-v2_autre-img{transform:scale(1.08)}' +
-      '.k-autre:hover .k-fl{color:#fff}.k-autre:hover .k-fl-fond{clip-path:circle(150% at 100% 0%)}' +
-      '.k-autre:hover .k-fl svg{animation:kFlDiag 360ms var(--k-ease) both}}',
-    'a.k-autre:focus-visible .k-fl{color:#fff}a.k-autre:focus-visible .k-fl-fond{clip-path:circle(150% at 100% 0%)}',
+      '.k-autre:hover .k-fl{color:#fff}.k-autre:hover .k-fl-fond{opacity:1}}',
+    'a.k-autre:focus-visible .k-fl{color:#fff}a.k-autre:focus-visible .k-fl-fond{opacity:1}',
 
     /* 1 : survols et ouvertures existants, une seule courbe */
     '.button-primary,.nav_link,.footer_nav-link,.footer_social-link,.w-input,.w-select{transition-duration:var(--k-fast)!important;transition-timing-function:var(--k-ease)!important}',
@@ -231,7 +248,7 @@
     '.k-sr{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}',
     'a.k-fleche{display:inline-flex;flex:none;width:44px;height:44px;padding:0;background:none!important;text-decoration:none!important;border:0!important}',
     '.k-fl{position:relative;isolation:isolate;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:#0c0a09;overflow:hidden;transition:color 200ms var(--k-ease)}',
-    '.k-fl-fond{position:absolute;inset:0;z-index:-1;background:#0c0a09;clip-path:circle(0% at 100% 0%);transition:clip-path 300ms cubic-bezier(.32,.72,0,1)}',
+    '.k-fl-fond{position:absolute;inset:0;z-index:-1;background:#0c0a09;opacity:0;transition:opacity 250ms var(--k-ease)}',
     '.k-fl svg{width:18px;height:18px}',
     'a.k-fleche:focus-visible{outline:none}a.k-fleche:focus-visible .k-fl{outline:2px solid #0c0a09;outline-offset:3px}',
     '.k-van .slider-vente-van_text-wr{cursor:pointer}',
@@ -255,8 +272,7 @@
       'html .swiper-slide.is-vente-van.k-van .slider-vente-van-model_img{transition:transform 1.1s var(--k-ease)}' +
       'html .swiper-slide.is-vente-van.k-van:hover .slider-vente-van-model_img{transform:scale(1.08)}' +
       '.k-van:hover .k-fl,a.k-fleche:focus-visible .k-fl{color:#fff}' +
-      '.k-van:hover .k-fl-fond,a.k-fleche:focus-visible .k-fl-fond{clip-path:circle(150% at 100% 0%)}' +
-      '.k-van:hover .k-fl svg{animation:kFlDiag 360ms var(--k-ease) both}' +
+      '.k-van:hover .k-fl-fond,a.k-fleche:focus-visible .k-fl-fond{opacity:1}' +
       'html .k-rea:hover .home_rea_img-thumb{opacity:1;transform:scale(1.08);clip-path:inset(5.3% round 18.5px);filter:brightness(.92)}' +
       'html .k-rea:hover .home_rea_title{text-decoration:none!important}' +
       '.k-rea:hover .k-pastille{clip-path:circle(75% at 50% 50%)}' +
@@ -285,9 +301,7 @@
       '.faq_icon-wr{transition:border-radius 700ms cubic-bezier(.32,.72,0,1),transform 700ms cubic-bezier(.32,.72,0,1)}' +
       '.faq_dropdown:hover .faq_icon-wr{border-radius:50%;transform:rotate(90deg)}' +
       '.tabs-component_icon-wr{transition:background-color 450ms var(--k-ease),border-radius 700ms cubic-bezier(.32,.72,0,1)}' +
-      '.tabs-component_dropdown:hover .tabs-component_icon-wr{background-color:#0c0a09;border-radius:50%}' +
       '.tabs-component_icon{transition:filter 450ms var(--k-ease)}' +
-      '.tabs-component_dropdown:hover .tabs-component_icon{filter:invert(1)}' +
       '.tabs-component_chevron{transition:transform 700ms var(--k-ease)}' +
       '.tabs-component_dropdown:hover:not(.is-open) .tabs-component_chevron{transform:translateY(3px)}' +
       '.tabs-component_toggle:hover .tabs-component_toggle-title{text-decoration:none!important}' +
@@ -383,6 +397,7 @@
     '.devis-toast::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#1f7a4d;transform-origin:left;animation:kBarre 3s linear forwards}',
 
     /* 35, 38, 39 : bouton d'ajout, ligne ajoutée, retrait et « Annuler » */
+    '.fiche-kit_autre-kit_item{cursor:pointer}',
     '.k-ajoute{background-color:#1f7a4d!important;border-color:#1f7a4d!important;color:#fff!important}',
     '@keyframes kNouvelle{from{background-color:rgba(148,197,95,.22)}}',
     '.k-nouvelle{animation:kNouvelle 1.6s var(--k-ease)}',
@@ -508,6 +523,7 @@
 
   var pending = [];
   var io = null;
+  function jouer(p) { if (p.joue) return; p.joue = true; p.play(); }
   function track(el, play, show) {
     el.setAttribute('data-k-pending', '');
     pending.push({ el: el, play: play, show: show });
@@ -520,7 +536,7 @@
   api.revealAll = function () {
     if (io) io.disconnect();
     pending.slice().forEach(function (p) { try { p.show(); } catch (e) {} });
-    html.classList.remove('k-intro', 'k-rea');
+    html.classList.remove('k-intro', 'k-rea', 'k-hx');
   };
 
   /* ================= démarrage ================= */
@@ -536,9 +552,27 @@
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
           io.unobserve(entry.target);
-          pending.filter(function (x) { return x.el === entry.target; }).forEach(function (p) { p.play(); });
+          pending.filter(function (x) { return x.el === entry.target; }).forEach(jouer);
         });
       }, { rootMargin: '0px 0px -' + Math.round((1 - CFG.triggerAt) * 100) + '% 0px' });
+      // 292 : un saut de page rapide (ancre, fin de page) peut passer sans que l'observateur
+      // ne signale l'élément. Au défilement, tout ce qui est déjà au-dessus de la ligne de
+      // déclenchement est joué.
+      var attente = false;
+      var verifier = function () {
+        attente = false;
+        var ligne = window.innerHeight * CFG.triggerAt;
+        pending.slice().forEach(function (p) {
+          if (p.joue || !p.el.isConnected) return;
+          var r = p.el.getBoundingClientRect();
+          if (r.height === 0 && r.width === 0) return;
+          if (r.top < ligne - 2) { if (io) io.unobserve(p.el); jouer(p); }
+        });
+      };
+      window.addEventListener('scroll', function () {
+        if (attente || !pending.length) return;
+        attente = true; requestAnimationFrame(verifier);
+      }, { passive: true });
     }
 
     // Fonctions communes à toutes les pages (« Mon devis » existe aussi sur le configurateur)
@@ -555,11 +589,12 @@
     safe('ancres', ancres);
     safe('fiche kit', function () { ficheKit(gsap, motion); });
 
-    if (!motion) { html.classList.remove('k-intro', 'k-rea'); return; }
+    if (!motion) { html.classList.remove('k-intro', 'k-rea', 'k-hx'); return; }
 
     safe('survols', survols);
     safe('aperçus des accordéons', apercus);
     safe('hero', function () { hero(gsap); });
+    safe('hero des pages', function () { heroEntree(gsap); });
     safe('zoom des héros', zoomHeros);
     safe('bloc CTA', function () { ctaDeplie(gsap); });
     safe('pellicule du CTA', function () { pellicule(gsap); });
@@ -688,6 +723,15 @@
           it.animate([{ opacity: 0, transform: 'translateX(' + dx + 'px)' }, { opacity: 1, transform: 'none' }],
             { duration: HF.glisse, delay: HF.depart + i * HF.ecart, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
         });
+      // 222 : le texte arrive après les photos (titre, puis périmètre), même geste que le reste du site.
+      var contenu = document.querySelector('.formule-hero_contenu');
+      if (contenu && contenu.animate) {
+        var enf = [].slice.call(contenu.children).filter(rendered);
+        (enf.length ? enf : [contenu]).forEach(function (el, i) {
+          el.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 650, delay: 480 + i * 130, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+        });
+      }
       // Les animations tiennent l'état de départ (fill backwards) : on peut retirer la classe tout de suite.
       fin();
     };
@@ -696,6 +740,42 @@
     if (!img || (img.complete && img.naturalWidth)) go();
     else if (img.decode) img.decode().then(go, go);
     else img.addEventListener('load', go);
+  }
+
+  /* ---------- 231, 259, 276 : entrée du hero des landings, de À propos et de la boutique ---------- */
+
+  function heroEntree(gsap) {
+    if (!HX || !html.classList.contains('k-hx')) return;
+    var fin = function () { html.classList.remove('k-hx'); };
+    var h1s, suite = [], titre = null;
+    if (HX.cont) {
+      var c = $$(HX.cont).filter(rendered)[0];
+      if (!c) { fin(); return; }
+      titre = c.querySelector('h1');
+      (function marche(n) {
+        [].forEach.call(n.children, function (k) {
+          if (k === titre) return;
+          if (titre && k.contains(titre)) return marche(k);
+          if (rendered(k)) suite.push(k);
+        });
+      })(c);
+    } else {
+      var l = $$(HX.directs).filter(rendered);
+      titre = l.filter(function (x) { return /^H[1-6]$/.test(x.tagName); })[0] || null;
+      suite = l.filter(function (x) { return x !== titre; });
+    }
+    if (titre && window.SplitText) {
+      gsap.set(titre, { visibility: 'visible' });
+      var sp = masquer(window.SplitText.create(titre, { type: 'lines', mask: 'lines', reduceWhiteSpace: false }));
+      gsap.set(sp.lines, { yPercent: DEPART });
+      gsap.to(sp.lines, { yPercent: 0, duration: 0.9, ease: CFG.ease, stagger: 0.08, onComplete: function () { sp.revert(); } });
+    } else if (titre) {
+      gsap.from(titre, { autoAlpha: 0, y: 16, duration: CFG.slow, ease: CFG.ease, clearProps: 'opacity,visibility,transform' });
+    }
+    suite.forEach(function (el, i) {
+      gsap.from(el, { autoAlpha: 0, y: 12, duration: 0.7, ease: CFG.ease, delay: 0.15 + i * 0.1, clearProps: 'opacity,visibility,transform' });
+    });
+    fin();
   }
 
   /* ---------- 13 : zoom très lent des photos de hero ---------- */
@@ -1055,6 +1135,15 @@
       } else if (!e.target.closest('.slider-vente-van_text-wr')) return;
       ouvrir(a, e);
     });
+    // 218 : « Découvrez d'autres kits » : le carrousel de photos recouvre le lien étiré de la carte.
+    // Clic sur la photo (hors glissement), le texte ou la carte : ouverture du kit.
+    document.addEventListener('click', function (e) {
+      var c = e.target.closest && e.target.closest('.fiche-kit_autre-kit_item');
+      if (!c || e.defaultPrevented || e.target.closest('a, button, input, select, textarea, label, .swiper-pagination, .swiper-button-next, .swiper-button-prev')) return;
+      var g = e.target.closest('.swiper');
+      if (g && g.swiper && g.swiper.allowClick === false) return;
+      ouvrir(c.querySelector('a.fiche-kit_autre-kit_link-block, a[href]'), e);
+    });
     document.addEventListener('auxclick', function (e) {
       if (e.button !== 1) return;
       var c = e.target.closest && e.target.closest('.swiper-slide.is-vente-van.k-van');
@@ -1379,7 +1468,17 @@
       var anchor = cards[0];            // parents parfois en display: contents
       if (inView(anchor)) return;
       gsap.set(cards, { autoAlpha: 0, y: dist() });
+      // 216 : certains carrousels (f07, cartes chiffrées) réinitialisent leurs styles au
+      // chargement et rendent les cartes visibles avant leur tour. On les remasque tant
+      // que le groupe n'a pas été joué.
+      var rejouer = function () {
+        if (!anchor.hasAttribute('data-k-pending') || inView(anchor)) return;
+        gsap.set(cards, { autoAlpha: 0, y: dist() });
+      };
+      [900, 2600].forEach(function (ms) { setTimeout(rejouer, ms); });
       var each = cards.length > 1 ? Math.min(CFG.stagger, CFG.staggerMax / (cards.length - 1)) : 0;
+      var etape = cards[0].matches('.formule-etapes_carte');   // 224 : les étapes arrivent plus tôt et plus vite
+      if (etape) each = Math.min(each, 0.06);
       var show = function () { gsap.set(cards, { clearProps: 'opacity,visibility,transform' }); done(anchor); };
       track(anchor, function () {
         // Si l'en-tête de la même section vient de partir (défilement rapide), les cartes
@@ -1390,7 +1489,7 @@
             var bloc = anchor.closest('section, [class*="padding-global"], [class*="container"]');
             if (bloc && bloc.contains(e.el)) delai = Math.max(0, 0.45 - (Date.now() - e.at) / 1000);
           }
-          gsap.to(cards, { autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease, stagger: each, delay: delai, onComplete: show });
+          gsap.fromTo(cards, { autoAlpha: 0, y: dist() }, { autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease, stagger: each, delay: etape ? 0 : delai, onComplete: show });
         });
       }, show);
     });
@@ -1413,9 +1512,13 @@
       var repere = pcs.display !== 'contents' && rendered(parent) ? parent : img;
       if (repere.hasAttribute('data-k-pending')) repere = img;
       gsap.set(img, { clipPath: 'inset(100% 0% 0% 0%' + round + ')', scale: parentClips ? 1.08 : 1 });
-      var show = function () { gsap.set(img, { clearProps: 'clipPath,transform' }); done(repere); };
+      // 214 : le dégradé posé sur la photo (frère « voile ») apparaissait avant elle.
+      var voiles = [].filter.call(parent.children, function (c) { return c !== img && /voile|overlay/.test(c.className || ''); });
+      if (voiles.length) gsap.set(voiles, { clipPath: 'inset(100% 0% 0% 0%' + round + ')' });
+      var show = function () { gsap.set(img, { clearProps: 'clipPath,transform' }); if (voiles.length) gsap.set(voiles, { clearProps: 'clipPath' }); done(repere); };
       track(repere, function () {
         gsap.to(img, { clipPath: 'inset(0% 0% 0% 0%' + round + ')', scale: 1, duration: 1, ease: CFG.ease, onComplete: show });
+        if (voiles.length) gsap.to(voiles, { clipPath: 'inset(0% 0% 0% 0%' + round + ')', duration: 1, ease: CFG.ease });
       }, show);
     });
   }
@@ -1432,7 +1535,7 @@
         items.forEach(function (it) { it.classList.add('k-etape'); });
         var n = items.length;
         window.ScrollTrigger.create({
-          trigger: grid, start: 'top 85%', end: 'bottom 55%', scrub: 0.5,
+          trigger: grid, start: 'top 65%', end: 'bottom 40%', scrub: 0.5,   // 224 : le trait suit les cartes de plus près
           onUpdate: function (self) {
             items.forEach(function (it, i) {
               it.style.setProperty('--k-fill', Math.max(0, Math.min(1, self.progress * n - i)).toFixed(3));
@@ -1566,7 +1669,18 @@
       e.stopImmediatePropagation();
       var hw = document.querySelector('.header-wr');
       var haut = hw ? Math.max(0, Math.min(hw.getBoundingClientRect().bottom, 96)) : 0;
-      var y = cible.getBoundingClientRect().top + window.scrollY - haut - 24;
+      var y0 = cible.getBoundingClientRect().top + window.scrollY;
+      // 261, 262, 264 : en descendant au-delà de 400 px l'en-tête se replie une fois arrivé.
+      // On ne réserve alors plus sa hauteur, sinon une bande vide reste au-dessus de la cible.
+      var descend = y0 > window.scrollY + 4 && y0 > 400;
+      if (descend) haut = 0;
+      var marge = 32;
+      if (cible.tagName === 'SECTION') {
+        // le contenu (le titre), pas le haut de la section, arrive à 32 px du bord
+        var tt = cible.querySelector('h1, h2, h3');
+        if (tt) { var dh = tt.getBoundingClientRect().top + window.scrollY - y0; if (dh > 0 && dh < 400) marge = 32 - dh; }
+      }
+      var y = y0 - haut - marge;
       html.classList.remove('k-entete-cache');
       if (lenis) lenis.scrollTo(y, { duration: 1.1 });
       else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
@@ -1694,7 +1808,7 @@
       var b = e.target.closest && e.target.closest('input[type="submit"], button, a');
       if (!b) return;
       var txt = (b.value || b.textContent || '').trim();
-      if (/^Ajouter à mon devis$/.test(txt)) boutonClic = { el: b, t: Date.now() };
+      if (/^Ajouter à mon devis(\s·.*)?$/.test(txt)) boutonClic = { el: b, t: Date.now() };
     }
     window.addEventListener('pointerdown', noter, true);
     window.addEventListener('keydown', noter, true);
@@ -1912,7 +2026,7 @@
     infoDevis(motion);
 
     // 38, 44, 48 : montants qui roulent (sous-total du volet, prix des fiches, total du configurateur)
-    $$('[data-champ="total"], .fiche-kit_prix_montant, [data-barre="total"]').forEach(rouleur);
+    $$('[data-champ="total"], [data-barre="total"]').forEach(rouleur);
 
     // 42 : la modale du premier ajout part du bouton cliqué
     $$('.devis-onboarding').forEach(function (ob) {
@@ -1980,17 +2094,43 @@
 
     if (!MD || !MD.abonner || !MD.lignes) return;
 
-    // 35 : le bouton d'ajout confirme « ✓ Ajouté à votre devis » pendant 2 s
+    // 35, 289 : le bouton d'ajout confirme « Ajouté à votre devis » pendant 2 s, avec la coche
+    // Phosphor (Regular, check). Sur un bouton <input> la coche est une image de fond placée
+    // à gauche du texte ; sur un autre élément, c'est un SVG inséré devant le texte.
+    var CHECK = 'M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z';
     function confirmer(b) {
       if (b.__kAjoute) return;
       b.__kAjoute = true;
       var estInput = b.tagName === 'INPUT';
       var cible = estInput ? null : (function trouver(n) { var k = [].filter.call(n.children, function (c) { return /Ajouter à mon devis/.test(c.textContent); })[0]; return k ? trouver(k) : n; })(b);
       var avant = estInput ? b.value : cible.textContent;
-      if (estInput) b.value = '✓ Ajouté à votre devis'; else cible.textContent = '✓ Ajouté à votre devis';
+      var TXT = 'Ajouté à votre devis';
+      var cs = getComputedStyle(b), fond = null, svg = null;
+      if (estInput) {
+        b.value = TXT;
+        var cv = document.createElement('canvas').getContext('2d');
+        cv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+        var w = cv.measureText(TXT).width;
+        fond = { i: b.style.backgroundImage, r: b.style.backgroundRepeat, s: b.style.backgroundSize, p: b.style.backgroundPosition };
+        b.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="' + cs.color + '"><path d="' + CHECK + '"/></svg>') + '")';
+        b.style.backgroundRepeat = 'no-repeat';
+        b.style.backgroundSize = '20px 20px';
+        b.style.backgroundPosition = 'calc(50% - ' + Math.round(w / 2 + 16) + 'px) center';
+      } else {
+        cible.textContent = TXT;
+        svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 256 256'); svg.setAttribute('width', '20'); svg.setAttribute('height', '20');
+        svg.setAttribute('fill', 'currentColor'); svg.setAttribute('aria-hidden', 'true');
+        svg.style.cssText = 'flex:none;margin-right:8px;vertical-align:-4px';
+        var pa = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pa.setAttribute('d', CHECK); svg.appendChild(pa);
+        cible.insertBefore(svg, cible.firstChild);
+      }
       b.classList.add('k-ajoute');
       setTimeout(function () {
-        if (estInput) b.value = avant; else cible.textContent = avant;
+        if (estInput) {
+          b.value = avant;
+          b.style.backgroundImage = fond.i; b.style.backgroundRepeat = fond.r; b.style.backgroundSize = fond.s; b.style.backgroundPosition = fond.p;
+        } else { if (svg && svg.parentNode) svg.parentNode.removeChild(svg); cible.textContent = avant; }
         b.classList.remove('k-ajoute');
         b.__kAjoute = false;
       }, 2000);
@@ -2143,7 +2283,7 @@
   }
   function fail(e) {
     try { api.revealAll(); } catch (_) {}
-    html.classList.remove('k-intro', 'k-hf', 'k-rea');
+    html.classList.remove('k-intro', 'k-hf', 'k-rea', 'k-hx');
     if (window.console) console.warn('[KapamAnim] désactivé :', e);
   }
 
