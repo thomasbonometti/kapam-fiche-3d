@@ -21,6 +21,12 @@ Ne pas ajouter un nouveau script de site dans Webflow, et ne pas réappliquer un
 
 Les anciens scripts restent enregistrés dans Webflow (non appliqués) : on peut revenir en arrière en les réappliquant et en retirant KapamSite.
 
+## Animations (module h06)
+
+- `modules/h06_kapamanimations.js` (KapamAnimations) est la source des animations du site depuis le 16/12/2026. Ne plus modifier `animations/kapam-animations.js` sur la branche `animations-lot-1` : c'est l'ancienne version de test (favori « Lot 2 »).
+- Le module se protège d'un double lancement (`window.KapamAnim`) : si le favori est encore lancé sur une page, il ne fait rien.
+- Vérifier après publication : `window.KapamAnim.version` en plus de `window.__kapamSite`.
+
 ## Hors de ce fichier
 
 - Les scripts de page (boutique, offres, formules, réalisations, accueil) restent appliqués page par page.

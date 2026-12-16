@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.5.1).
+/*! Kapam · script unique du site (KapamSite 1.6.0).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
-   En-tête : KapamEspacements, KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination.
+   En-tête : KapamEspacements, KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.5.1', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.6.0', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -57,6 +57,1778 @@
        https://cdn.prod.website-files.com/6ac3519e411de703f70bb579%2F689e5ba67671442434f3ca35%2F6b215d796ff4f00ca2c73465%2Fkapammobilepagination-1.3.0.js
     */
     (function(){document.head.insertAdjacentHTML('beforeend','<style id="kmp">@media (max-width:767px){.formule_card_image .tag{font-size:11px!important;letter-spacing:-.02em!important;padding:7px!important;width:fit-content!important;max-width:100%!important;white-space:normal!important;line-height:1.35!important}.swiper-mobile-element-wr .swiper-pagination{gap:0!important;height:2px!important;background:#e7e5e4!important;border-radius:2px}.swiper-mobile-element-wr .swiper-pagination-bullet{height:2px!important;margin:0!important;background:0 0!important;border-radius:2px!important}.swiper-mobile-element-wr .swiper-pagination-bullet-active{background:#0c0a09!important}.swiper-mobile-btn-wr{width:auto!important;gap:0!important}.swiper-mobile-element-wr :is(.swiper-button-prev,.swiper-button-next){border:0!important;background:0 0!important;width:40px!important;height:40px!important}.swiper-mobile-element-wr [class*=swiper-button] img{width:18px!important;height:18px!important}.swiper-mobile-element-wr .swiper-button-disabled{opacity:.3!important}h1.heading-style-h1,h1.heading-style-h2,.formule-hero_titre{font-size:32px!important;line-height:1.08!important;letter-spacing:-.02em!important}.fiche-kit_titre,.fiche-van_hero_title,.boutique_h1,.recherche_h1,.rea-post_title{font-size:28px!important;line-height:1.1!important}h2.heading-style-h2{font-size:26px!important;line-height:1.1!important;letter-spacing:-.03em!important}.ctaf_titre,.final-cta_type-1_title{font-family:Rethink,sans-serif!important;font-size:24px!important;line-height:1.1!important;letter-spacing:-.03em!important}.formule_card_title,.slider-argument_title,.slider-vente-van_title{font-family:Geist,sans-serif!important;font-size:18px!important;font-weight:500!important;line-height:1.25!important}.text-size-18:not(.text-mobile-14),.slider-argument_text,.ctaf_accroche{font-size:16px!important;line-height:1.5!important}.faq_title{font-size:16px!important;line-height:1.4!important}}</style>')})();
+  });
+  lance('KapamAnimations', function () {
+    /* KapamAnimations 0.9.3 (en-tête). Animations et survols du site : morphing des volets et du menu
+       mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
+       sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
+       (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
+       cartes réalisation : pastille depuis le coin et photo recadrée ; accordéons : icône et aperçu).
+       Intégré au script unique le 16/12/2026 (demande de Thomas, 11 h 23). Développé d'abord sur la branche
+       animations-lot-1 (animations/kapam-animations.js, testé par favori) : ce module est désormais la source.
+       Lancé tout de suite en en-tête : ses écoutes passent avant celles du script du devis, et l'intro de
+       l'accueil masque le hero avant l'affichage. Le reste démarre à DOMContentLoaded (GSAP et
+       ScrollTrigger sont chargés en fin de page, SplitText est chargé par le module). */
+    /*!
+     * Kapam · animations du site · v0.9.3 (16/12/2026)
+     *
+     * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
+     *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
+     *   En-tête ...... 4 en-tête qui se rétracte · 5 méga-menus · 6 lien actif souligné
+     *                  7 bascule « Mon devis » et compteur · 8 menu mobile · 9 panneau de recherche
+     *   Héros ........ 10 titre de l'accueil · 11 sortie du hero · 12 logos qui défilent
+     *                  13 zoom lent des photos de hero · 14 ancres et section repérée
+     *   Au scroll .... 15 titres (avec le texte et le bouton de leur en-tête, puis les cartes)
+     *                  16 cartes · 17 images · 19 citation · 20 étapes · 21 icônes
+     *   Accordéons ... 30 FAQ « + » en « × » · 31 une seule question ouverte · 32 image des
+     *                  accordéons · 33 trait qui glisse
+     *   Mon devis .... 34 volet · 35 bouton « Ajouté » · 36 toast · 38 ligne et sous-total
+     *                  39 retrait et « Annuler » · 40 montage atelier · 41 envoi · 42 1er ajout
+     *   Fiche kit .... 43 quart de tour · 44 finitions et prix · 45 pastilles de tissu
+     *   Configurateur  47 glissement entre étapes · 48 total qui roule (sans agrandissement)
+     *   Morphing       volets de devis et menu mobile depuis le coin supérieur droit (16/12)
+     *   Accueil        parallaxe de la vidéo du hero ; bloc CTA « Comment obtenir un devis »
+     *                  qui se déplie depuis le coin supérieur droit, photo en parallaxe (16/12)
+     *   Cartes         carte van (V2) : flèche ronde à la place de « Voir le van », carte entière
+     *                  cliquable, photo recadrée au survol ; cartes réalisation : photo recadrée
+     *                  et pastille dépliée depuis le coin (16/12)
+     *   Survols        choix du 16/12 dans la planche : boutons et liens soulignés, le libellé
+     *                  roule (B2, L4 ; pas les boutons à icône) ; accordéons, l'icône réagit et
+     *                  l'aperçu de la réponse apparaît (A2, A4) ; menu : le trait repart à droite
+     *   56             défilement lissé Lenis 1.3.30 (souris et pavé tactile, pas au doigt, pas sur le configurateur)
+     *
+     * L'idée 18 (compteurs) est faite par le script de site KapamCartesChiffres :
+     * ce script ne touche jamais à .home_chiffre_title.
+     *
+     * Garde-fous :
+     *   - ce qui est déjà à l'écran au chargement n'est jamais caché, ni un élément non affiché ;
+     *   - ?anim=0 coupe tout pour la session (?anim=1 le remet) ; rien quand le navigateur
+     *     est piloté (captures d'audit) ; data-anim="off" exclut un élément ;
+     *   - « réduire les animations » : plus de mouvement, seules les fonctions utiles restent
+     *     (une seule question ouverte, « Annuler », retour du bouton d'ajout) ;
+     *   - aucun code des autres scripts n'est modifié : on écoute leurs changements.
+     *
+     * Intégration : enregistrer le script en tête de page (head) pour que l'intro du hero
+     * ne clignote pas ; cocher SplitText dans les réglages GSAP du site.
+     */
+    (function () {
+      'use strict';
+
+      var VERSION = '0.9.3';
+
+      var CFG = {
+        titles: '.heading-style-h2, .ctaf_titre',
+        // Liens soulignés en permanence, dont le trait s'épaississait au survol
+        soulignes: '[data-wf--button-primary--variant="lien-texte"], .button-primary.w-variant-cc65e007-c794-1e70-2f20-24f0925ef4b8, a.contact_infos_item, .w-richtext a',
+        // Boutons dont le libellé roule au survol (pas ceux qui portent une icône)
+        roulants: '.button-primary:not([data-wf--button-primary--variant="lien-texte"]):not(.w-variant-cc65e007-c794-1e70-2f20-24f0925ef4b8), .offres_ancre, .btn-devis-nav',
+        cards: [
+          '.formule_card', '.home_rea_item', '.swiper-slide.is-argument', '.swiper-slide.is-vente-van',
+          '.fiche-kit_autre-kit_item', '.formule-etapes_carte', '.formule-cible_carte', '.formule-rea_item',
+          '.offres_grid > .w-dyn-item', '.boutique_gammes_item', '.boutique_savoir_bloc',
+          '.fiche-kit_reassurance_item', '.fiche-kit_argument-item', '.landing_vente-van_exemple_item',
+          '.fiche-kit_devis_item'
+        ].join(', '),
+        exclude: [
+          'nav', 'footer', '.w-nav', '.footer', '.header-wr',
+          '[class*="mega"]', '[class*="modal"]', '[class*="drawer"]', '[class*="sidecart"]',
+          '.boutique_grille', '.fiche-kit_visuel', '.k3f-hote', '[data-anim="off"]'
+        ].join(', '),
+        ease: 'power4.out',            // = cubic-bezier(.22, 1, .36, 1) côté CSS
+        slow: 0.8, base: 0.3, fast: 0.15,
+        stagger: 0.1, staggerMax: 0.4,
+        distance: { desktop: 24, mobile: 16 },
+        triggerAt: 0.85,
+        encre: '#0c0a09',
+        vert: 'rgba(148, 197, 95, .55)'
+      };
+
+      /* ---------- interrupteurs ---------- */
+
+      var off = false;
+      try {
+        var qs = new URLSearchParams(location.search);
+        if (qs.get('anim') === '0') sessionStorage.setItem('kapamAnim', '0');
+        if (qs.get('anim') === '1') sessionStorage.removeItem('kapamAnim');
+        off = sessionStorage.getItem('kapamAnim') === '0';
+      } catch (e) { /* stockage indisponible */ }
+      if (navigator.webdriver) off = true;
+
+      if (window.KapamAnim) return;   // déjà chargé (KapamSite, ou ancien favori de test)
+      var api = window.KapamAnim = { version: VERSION, enabled: !off, revealAll: function () {} };
+      if (off) return;
+
+      // SplitText (titres ligne par ligne) : chargé ici, depuis le même dossier GSAP que Webflow,
+      // pour ne dépendre d'aucune case à cocher dans les réglages du site.
+      var SPLIT = 'https://cdn.prod.website-files.com/gsap/3.15.0/SplitText.min.js';
+      if (!window.SplitText && !/^\/configurateur/.test(location.pathname)) {
+        try {
+          var st = document.createElement('script');
+          st.src = SPLIT; st.async = true; st.crossOrigin = 'anonymous';
+          (document.head || document.documentElement).appendChild(st);
+        } catch (e) {}
+      }
+
+      var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var isConfig = /^\/configurateur/.test(location.pathname);
+      var isHome = location.pathname === '/' || location.pathname === '';
+      var html = document.documentElement;
+
+      // Intro du hero : si le script tourne avant l'affichage (en tête de page), on cache
+      // le texte du hero jusqu'à l'animation. Secours CSS : tout réapparaît à 1,6 s.
+      if (isHome && !reduce && document.readyState === 'loading') html.classList.add('k-intro');
+
+      /* ---------- CSS ---------- */
+
+      var css = [
+        ':root{--k-ease:cubic-bezier(.22,1,.36,1);--k-fast:150ms;--k-base:300ms;--k-slow:800ms;--k-encre:' + CFG.encre + '}',
+        '@media (prefers-reduced-motion:reduce){:root{--k-fast:0ms;--k-base:0ms;--k-slow:0ms}}',
+        '@keyframes kFondu{from{opacity:0}}',
+        '@keyframes kMonte{from{opacity:0;transform:translateY(8px)}}',
+        '@keyframes kDescend{from{opacity:0;transform:translateY(-8px)}}',
+        '@keyframes kPop{40%{transform:scale(1.3)}}',
+        '@keyframes kSecours{to{visibility:visible}}',
+
+        /* 1 : survols et ouvertures existants, une seule courbe */
+        '.button-primary,.nav_link,.footer_nav-link,.footer_social-link,.w-input,.w-select{transition-duration:var(--k-fast)!important;transition-timing-function:var(--k-ease)!important}',
+        '.faq_dropdown,.faq_list,.nav_dropdown_text-link_caret,.tabs-component_chevron,.home_rea_img-thumb,.tabs-component_list{transition-duration:var(--k-base)!important;transition-timing-function:var(--k-ease)!important}',
+        '.formule_card_img,.slider-vente-van-model_img,.fiche-kit_slider-img{transition-duration:var(--k-slow)!important;transition-timing-function:var(--k-ease)!important}',
+
+        /* 10 : intro du hero (cachée seulement si le script est en tête de page) */
+        'html.k-intro .home_hero h1,html.k-intro .home_hero .text-size-16,html.k-intro .home_hero .button-group,html.k-intro .home_hero .is-home-hero-star{visibility:hidden;animation:kSecours 0s 1.6s forwards}',
+
+        /* 4 : en-tête qui se rétracte (ordinateur et tablette ; le mobile a déjà son bandeau qui se replie) */
+        '@media (min-width:768px){.header-wr{transition:transform var(--k-base) var(--k-ease)}html.k-entete-replie .header-wr{transform:translateY(calc(-1 * var(--k-bandeau,32px)))}html.k-entete-cache .header-wr{transform:translateY(-100%)}}',
+
+        /* 5 : méga-menus, colonnes en léger décalé, 150 ms avant fermeture */
+        '@media (min-width:992px){.nav_dropdown_list{transition-delay:150ms}.nav_dropdown:hover .nav_dropdown_list{transition-delay:0s}' +
+          '.nav_dropdown:hover .nav_dropdown_list_container>*{animation:kMonte var(--k-base) var(--k-ease) both}' +
+          '.nav_dropdown:hover .nav_dropdown_list_container>*:nth-child(2){animation-delay:40ms}' +
+          '.nav_dropdown:hover .nav_dropdown_list_container>*:nth-child(3){animation-delay:80ms}' +
+          '.nav_dropdown:hover .nav_dropdown_list_container>*:nth-child(4){animation-delay:120ms}}',
+
+        /* 6 : lien du menu souligné au survol, et sur la page en cours */
+        '@media (min-width:992px){a.nav_link,.nav_link.is-dropdown-toggle>div:first-child{position:relative}' +
+          'a.nav_link::after,.nav_link.is-dropdown-toggle>div:first-child::after{content:"";position:absolute;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform 420ms var(--k-ease);pointer-events:none}' +
+          'a.nav_link::after{left:8px;right:8px;bottom:6px}' +
+          '.nav_link.is-dropdown-toggle>div:first-child::after{left:0;right:0;bottom:-2px}' +
+          'a.nav_link:hover::after,a.nav_link.w--current::after,.nav_dropdown:hover .nav_link.is-dropdown-toggle>div:first-child::after,.nav_link.k-actif>div:first-child::after{transform:scaleX(1);transform-origin:left}}',
+
+        /* Liens soulignés : le soulignement est redessiné en fond, pour rester fixe pendant que
+           le texte roule (et ne plus s'épaissir au survol). */
+        '.k-soul-hote{text-decoration:none!important}',
+        '.k-soul{text-decoration:none!important;background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-size:100% var(--k-se,1px);background-position:0 calc(100% - var(--k-sb,0px));-webkit-box-decoration-break:clone;box-decoration-break:clone}',
+        /* Texte qui roule (choix B2 et L4 du 16/12) : le libellé monte, une copie arrive par le bas.
+           La copie est l'ombre du texte, décalée d'une hauteur de boîte, découpée par la boîte. */
+        '.k-rl{clip-path:inset(0)}',
+        '.k-rl-in{transition:transform 700ms var(--k-ease)}',
+        '.k-rl .k-rl-in{text-shadow:0 var(--k-rh,1.5em) currentColor}',
+        '.k-rl-h .k-rl-in{transform:translateY(calc(-1 * var(--k-rh,1.5em)))}',
+        '.k-roule-txt{display:inline-block}',
+        '.button-primary.k-plein.k-rl-h{background-color:#211d1a!important}',
+        /* Carte van (choix V2 du 16/12) : « Voir le van » devient une flèche ronde en bas à droite,
+           toute la carte mène à la fiche ; au survol, la photo se recadre et la flèche se remplit. */
+        '.swiper-slide.is-vente-van .slider-vente-van_prix-wr a[href]:not(.k-fleche){visibility:hidden;animation:kSecours 0s 2s forwards}',
+        '.k-sr{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}',
+        'a.k-fleche{display:inline-flex;flex:none;width:44px;height:44px;padding:0;background:none!important;text-decoration:none!important;border:0!important}',
+        '.k-fl{position:relative;isolation:isolate;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:#0c0a09;overflow:hidden;transition:color 450ms var(--k-ease)}',
+        '.k-fl-fond{position:absolute;inset:0;z-index:-1;background:#0c0a09;clip-path:circle(0% at 100% 0%);transition:clip-path 700ms cubic-bezier(.32,.72,0,1)}',
+        '.k-fl svg{width:18px;height:18px}',
+        'a.k-fleche:focus-visible{outline:none}a.k-fleche:focus-visible .k-fl{outline:2px solid #0c0a09;outline-offset:3px}',
+        '.k-van .slider-vente-van_text-wr{cursor:pointer}',
+        '.k-chv{position:absolute;z-index:5;top:50%;width:34px;height:34px;margin-top:-17px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#0c0a09;display:none;place-items:center;cursor:pointer;opacity:0;transition:opacity 450ms var(--k-ease),transform 450ms var(--k-ease)}',
+        '.k-chv svg{width:16px;height:16px}.k-chv.k-p{left:10px;transform:translateX(-6px)}.k-chv.k-n{right:10px;transform:translateX(6px)}.k-chv[disabled]{visibility:hidden}',
+        '.k-pastille{position:absolute;z-index:3;top:12px;right:12px;width:52px;height:52px;border-radius:50%;background:#0c0a09;color:#fff;display:grid;place-items:center;pointer-events:none;clip-path:circle(0% at 100% 0%);transition:clip-path 700ms cubic-bezier(.32,.72,0,1)}',
+        '.k-pastille svg{width:20px;height:20px;opacity:0;transform:translate(-6px,6px);transition:opacity 450ms,transform 700ms var(--k-ease)}',
+        '.k-rea{position:relative}.k-rea .home_rea_img-thumb{clip-path:inset(0% round 16px);transition:transform 1.1s var(--k-ease),clip-path 700ms cubic-bezier(.32,.72,0,1),filter 700ms var(--k-ease)!important}',
+        '@keyframes kFlDiag{0%{transform:none;opacity:1}40%{transform:translate(9px,-9px);opacity:0}41%{transform:translate(-9px,9px);opacity:0}100%{transform:none;opacity:1}}',
+        '@media (hover:hover) and (pointer:fine){' +
+          '.k-chv{display:grid}' +
+          '.swiper.is-vente-van-gallerie:hover .k-chv{opacity:1;transform:none}' +
+          '.swiper-slide.is-vente-van.k-van{transition:background-color 700ms var(--k-ease)}' +
+          '.swiper-slide.is-vente-van.k-van:hover{background-color:#dbd8cd}' +
+          '.k-van .swiper.is-vente-van-gallerie{transition:transform 700ms cubic-bezier(.32,.72,0,1),border-radius 700ms cubic-bezier(.32,.72,0,1)}' +
+          '.k-van:hover .swiper.is-vente-van-gallerie{transform:scale(.965);border-radius:20px}' +
+          'html .swiper-slide.is-vente-van.k-van .slider-vente-van-model_img{transition:transform 1.1s var(--k-ease)}' +
+          'html .swiper-slide.is-vente-van.k-van:hover .slider-vente-van-model_img{transform:scale(1.08)}' +
+          '.k-van:hover .k-fl,a.k-fleche:focus-visible .k-fl{color:#fff}' +
+          '.k-van:hover .k-fl-fond,a.k-fleche:focus-visible .k-fl-fond{clip-path:circle(150% at 100% 0%)}' +
+          '.k-van:hover .k-fl svg{animation:kFlDiag 600ms var(--k-ease) 80ms both}' +
+          'html .k-rea:hover .home_rea_img-thumb{opacity:1;transform:scale(1.08);clip-path:inset(5.3% round 18.5px);filter:brightness(.92)}' +
+          'html .k-rea:hover .home_rea_title{text-decoration:none!important}' +
+          '.k-rea:hover .k-pastille{clip-path:circle(75% at 50% 50%)}' +
+          '.k-rea:hover .k-pastille svg{opacity:1;transform:none;transition-delay:120ms}}',
+        /* Accordéons (choix A2 et A4 du 16/12), à la souris seulement */
+        '.k-apercu{contain:inline-size;box-sizing:border-box;max-width:100%;min-width:0;margin:0;overflow:hidden;max-height:0;opacity:0;white-space:nowrap;text-overflow:ellipsis;color:#8d7f69;font-size:15px;line-height:1.5;pointer-events:none;transition:max-height 450ms var(--k-ease),opacity 450ms var(--k-ease),margin 450ms var(--k-ease)}',
+        '@media (hover:hover) and (pointer:fine){' +
+          '.faq_icon-wr{transition:border-radius 700ms cubic-bezier(.32,.72,0,1),transform 700ms cubic-bezier(.32,.72,0,1)}' +
+          '.faq_dropdown:hover .faq_icon-wr{border-radius:50%;transform:rotate(90deg)}' +
+          '.tabs-component_icon-wr{transition:background-color 450ms var(--k-ease),border-radius 700ms cubic-bezier(.32,.72,0,1)}' +
+          '.tabs-component_dropdown:hover .tabs-component_icon-wr{background-color:#0c0a09;border-radius:50%}' +
+          '.tabs-component_icon{transition:filter 450ms var(--k-ease)}' +
+          '.tabs-component_dropdown:hover .tabs-component_icon{filter:invert(1)}' +
+          '.tabs-component_chevron{transition:transform 700ms var(--k-ease)}' +
+          '.tabs-component_dropdown:hover:not(.is-open) .tabs-component_chevron{transform:translateY(3px)}' +
+          '.tabs-component_toggle:hover .tabs-component_toggle-title{text-decoration:none!important}' +
+          '.faq_dropdown:hover:not(.is-open) .k-apercu,.tabs-component_dropdown:hover:not(.is-open) .k-apercu{max-height:1.6em;opacity:1;margin-top:6px}}',
+
+        /* 7 : bascule « Demander un devis » / « Mon devis » et compteur */
+        '.devis-btn-number{display:inline-block}',
+        '.k-pop{animation:kPop 420ms var(--k-ease)}',
+        '.k-bascule>a{animation:kFondu var(--k-base) var(--k-ease)}',
+
+        /* 8 : menu mobile, liens en cascade */
+        // Morphing : le panneau grandit depuis le coin supérieur droit (JS), puis chaque lien monte dans son masque.
+        '@keyframes kMasque{from{transform:translateY(100%);clip-path:inset(0 0 100% 0)}to{transform:none;clip-path:inset(0)}}',
+        '.nav_content.k-menu-morph,.nav_content.k-menu-sort{transition:none !important;left:0 !important}',
+        // Tout le contenu (logo, croix, liens, bouton du bas) attend que le panneau soit presque ouvert.
+        '@keyframes kApparait{from{opacity:0}}',
+        '.nav_content.k-menu-morph>*{animation:kApparait 220ms linear 350ms backwards}',
+        '.nav_content.k-menu-morph .is-nav-links>:not(.navbar_mobile-open),.nav_content.k-menu-morph .nav_mobile-contact{animation:kMasque 600ms cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(350ms + var(--k-i,0) * 45ms)}',
+
+        /* 9 : panneau de recherche */
+        '.recherche-panneau_boite{animation:kDescend var(--k-base) var(--k-ease)}',
+        '.recherche-panneau_fond{animation:kFondu var(--k-base) var(--k-ease)}',
+
+        /* 11 : la vidéo du hero se détache au scroll (ordinateur) */
+        // overflow: clip et pas hidden : hidden bloque la marge de la vidéo qui place le hero (44 px).
+        '@media (min-width:992px){.home_hero .home_hero_video-wrapper{overflow:clip;transform-origin:50% 0;will-change:transform}}',
+
+        /* 12 : logos qui défilent (ordinateur ; le mobile défile déjà) */
+        '@keyframes kDefile{to{transform:translateX(-100%)}}',
+        '@media (min-width:768px){.logo-marquee{display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);cursor:pointer}' +
+          '.logo-marquee>.logo-baner_collec{flex:0 0 auto;min-width:100%;box-sizing:border-box;padding-right:3rem;animation:kDefile 45s linear infinite}' +
+          '.logo-marquee>.logo-baner_collec.is-hide-desktop{display:block!important}' +
+          '.logo-marquee:hover>.logo-baner_collec,.logo-marquee:focus-within>.logo-baner_collec{animation-play-state:paused}}',
+        '@media (prefers-reduced-motion:reduce){.logo-marquee>.logo-baner_collec{animation:none!important}.logo-marquee>.logo-baner_collec.is-hide-desktop{display:none!important}}',
+
+        /* 13 : zoom lent des photos de hero */
+        '@keyframes kBurns{from{transform:scale(1.06)}to{transform:none}}',
+        '.k-burns{animation:kBurns 14s var(--k-ease) both}',
+
+        /* 14 : section repérée après un clic sur une ancre */
+        '@keyframes kRepere{0%{text-decoration-color:rgba(148,197,95,0)}20%,65%{text-decoration-color:' + CFG.vert + '}100%{text-decoration-color:rgba(148,197,95,0)}}',
+        '.k-repere{text-decoration-line:underline;text-decoration-thickness:.32em;text-underline-offset:-.2em;text-decoration-skip-ink:none;animation:kRepere 1.8s var(--k-ease) forwards}',
+
+        /* 20 : étapes, le trait se remplit au scroll */
+        '.k-etape{position:relative}',
+        '.k-etape::before{content:"";position:absolute;left:0;right:0;top:-2px;height:2px;background:var(--k-encre);transform:scaleX(var(--k-fill,0));transform-origin:left;pointer-events:none}',
+
+        /* 30 : FAQ, le « + » devient « × », la réponse arrive juste après l'ouverture */
+        '.faq_icon_bar-vert,.faq_icon_bar-horiz{transition:transform var(--k-base) var(--k-ease),opacity var(--k-base) var(--k-ease)!important}',
+        '.faq_dropdown.is-open .faq_icon_bar-vert{opacity:1!important;transform:rotate(45deg)}',
+        '.faq_dropdown.is-open .faq_icon_bar-horiz{transform:rotate(45deg)}',
+        '.faq_dropdown .faq_list>*,.tabs-component_dropdown .tabs-component_list>*{transition:opacity var(--k-base) var(--k-ease) 80ms}',
+        '.faq_dropdown:not(.is-open) .faq_list>*,.tabs-component_dropdown:not(.is-open) .tabs-component_list>*{opacity:0;transition-delay:0s}',
+
+        /* 33 : trait qui glisse sur l'élément ouvert des accordéons à image */
+        '.k-trait-hote{position:relative}',
+        '.k-trait{position:absolute;left:-16px;width:2px;background:var(--k-encre);border-radius:2px;opacity:0;transition:top var(--k-base) var(--k-ease),height var(--k-base) var(--k-ease),opacity var(--k-base) var(--k-ease);pointer-events:none}',
+        '@media (max-width:767px){.k-trait{left:-10px}}',
+
+        /* 34 : volets « Mon devis » et demande de devis, depuis la droite */
+        // Le glissement ne sert que si le volet n'a pas de bouton de départ (sinon : morphing, voir plus bas).
+        '@keyframes kVolet{from{transform:translateX(100%)}}',
+        '.modal_van-compatible:not(.k-morph) .modal-compat_carte.is-devis{animation:kVolet 380ms var(--k-ease)}',
+        '.modal_van-compatible:not(.k-morph):has(.modal-compat_carte.is-devis) .modal-compat_overlay{animation:kFondu var(--k-base) var(--k-ease)}',
+        /* 34 bis : morphing, le volet grandit depuis le coin supérieur droit */
+        '.k-morphe{position:absolute;inset:0;pointer-events:none;will-change:clip-path}',
+        // Le site bloque le défilement à l'ouverture des volets : la barre de défilement disparaissait
+        // et toute la page se décalait de sa largeur. La place de la barre reste réservée.
+        // Gouttière de la barre de défilement réservée seulement pendant que le site bloque le
+        // défilement (volets, menu) : sinon la page glisse de 15 px ; le reste du temps, rien ne
+        // change (une gouttière permanente rétrécissait les largeurs en vw).
+        'html.k-gouttiere{scrollbar-gutter:stable}',
+        /* 56 : feuille de style de Lenis 1.3.30 */
+        'html.lenis,html.lenis body{height:auto}',
+        '.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}',
+        '.lenis [data-lenis-prevent],.lenis [data-lenis-prevent-wheel],.lenis [data-lenis-prevent-touch]{overscroll-behavior:contain}',
+        '.lenis.lenis-smooth iframe{pointer-events:none}',
+        '.lenis.lenis-autoToggle{transition-property:overflow;transition-duration:1ms;transition-behavior:allow-discrete}',
+        '.k-morph .modal-compat_carte{animation:none}',
+        '.k-volet-sort .modal-compat_carte{transform:translateX(calc(100% + 16px));transition:transform 260ms cubic-bezier(.5,0,.75,0)}',
+        '@media (max-width:767px){.k-volet-sort .modal-compat_carte{transform:translateY(100%)}}',
+        '.k-volet-sort .modal-compat_overlay{opacity:0;transition:opacity 260ms ease}',
+        '@media (prefers-reduced-motion:reduce){.modal_van-compatible .modal-compat_carte,.modal_van-compatible .modal-compat_overlay{animation:none}}',
+
+        /* 36 : toast, entrée, coche tracée et barre de 3 s */
+        '@keyframes kToast{from{opacity:0;transform:translateX(24px)}}',
+        '@keyframes kTrace{from{stroke-dashoffset:24}}',
+        '@keyframes kBarre{to{transform:scaleX(0)}}',
+        '.devis-toast{animation:kToast var(--k-base) var(--k-ease);overflow:hidden}',
+        '.devis-toast_icone path{stroke-dasharray:24;animation:kTrace 500ms var(--k-ease) 150ms both}',
+        '.devis-toast::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#1f7a4d;transform-origin:left;animation:kBarre 3s linear forwards}',
+
+        /* 35, 38, 39 : bouton d'ajout, ligne ajoutée, retrait et « Annuler » */
+        '.k-ajoute{background-color:#1f7a4d!important;border-color:#1f7a4d!important;color:#fff!important}',
+        '@keyframes kNouvelle{from{background-color:rgba(148,197,95,.22)}}',
+        '.k-nouvelle{animation:kNouvelle 1.6s var(--k-ease)}',
+        '.k-annuler{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:8px;background:#f5f5f4;font-size:14px;line-height:1.4;animation:kMonte var(--k-base) var(--k-ease)}',
+        '.k-annuler-flottant{position:fixed;top:104px;right:24px;z-index:1002;min-width:300px;background:#fff;border:1px solid #e7e5e4;box-shadow:0 8px 24px rgba(12,10,9,.12)}',
+        '@media (max-width:767px){.k-annuler-flottant{top:auto;bottom:16px;left:16px;right:16px;min-width:0}}',
+        '.k-annuler button{flex:none;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:4px 0;cursor:pointer;color:inherit;min-height:44px}',
+
+        /* 40 : encart du montage en atelier, teinté une fois coché */
+        '.fiche-kit_case-montage{transition:background-color var(--k-base) var(--k-ease),border-color var(--k-base) var(--k-ease)}',
+        '.fiche-kit_case-montage[aria-pressed="true"]{background-color:#f3f1ea}',
+
+        /* 41 : envoi de la demande, chargement dans le bouton puis coche tracée */
+        '.k-envoi{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2718%27 height=%2718%27 viewBox=%270 0 18 18%27%3E%3Ccircle cx=%279%27 cy=%279%27 r=%277%27 fill=%27none%27 stroke=%27%23fff%27 stroke-opacity=%27.35%27 stroke-width=%272%27/%3E%3Cpath d=%27M9 2a7 7 0 0 1 7 7%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3CanimateTransform attributeName=%27transform%27 type=%27rotate%27 from=%270 9 9%27 to=%27360 9 9%27 dur=%27.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 16px center!important;padding-right:44px!important}',
+        '.k-coche{display:block;width:44px;height:44px;margin:0 auto 12px}',
+        '.k-coche circle{stroke-dasharray:126;animation:kTraceC 600ms var(--k-ease) both}',
+        '.k-coche path{stroke-dasharray:24;animation:kTrace 400ms var(--k-ease) 450ms both}',
+        '@keyframes kTraceC{from{stroke-dashoffset:126}}',
+
+        /* 45 : pastilles de tissu et nom du coloris */
+        '.k3f-pastille .k3f-ech{transition:transform var(--k-base) var(--k-ease),box-shadow var(--k-base) var(--k-ease)}',
+        '.k3f-pastille[aria-checked="true"] .k3f-ech{transform:scale(1.08);box-shadow:0 0 0 2px #fff,0 0 0 3px var(--k-encre)}',
+        // Les pastilles sont recréées à chaque choix : une animation d'entrée, pas une transition.
+        '.k3f-decor[aria-pressed="true"]{transform:scale(1.08);animation:kGrossit var(--k-base) var(--k-ease)}',
+        '@keyframes kGrossit{from{transform:scale(1)}}',
+        '.k-fondu{animation:kMonte 260ms var(--k-ease)}',
+
+        /* 44 : fondu de la 3D entre deux finitions */
+        '.k-instantane{position:fixed;pointer-events:none;z-index:50;object-fit:fill;transition:opacity 450ms var(--k-ease)}',
+
+        /* chiffres qui roulent : chasse fixe pendant le roulement */
+        '.k-roule{font-variant-numeric:tabular-nums}',
+
+        '@media print{[data-k-pending]{opacity:1!important;visibility:visible!important;transform:none!important;clip-path:none!important}}'
+      ].join('\n');
+
+      var style = document.createElement('style');
+      style.id = 'kapam-anim-css';
+      style.textContent = css;
+      (document.head || html).appendChild(style);
+
+      /* écoutes immédiates : définies plus bas, appelées une fois les outils en place */
+
+      /* ---------- outils ---------- */
+
+      function $$(sel, root) { return [].slice.call((root || document).querySelectorAll(sel)); }
+      function excluded(el) { return !!el.closest(CFG.exclude); }
+      function rendered(el) { return el.getClientRects().length > 0; }
+      function inView(el) { return el.getBoundingClientRect().top < window.innerHeight * CFG.triggerAt; }
+      function isMobile() { return window.innerWidth < 768; }
+      function mq(min) { return window.innerWidth >= min; }
+      function dist() { return isMobile() ? CFG.distance.mobile : CFG.distance.desktop; }
+      function inRail(el) {
+        var p = el.parentElement;
+        while (p && p !== document.body) {
+          var ox = getComputedStyle(p).overflowX;
+          if (ox === 'auto' || ox === 'scroll' || p.classList.contains('swiper-initialized')) return true;
+          p = p.parentElement;
+        }
+        return false;
+      }
+      function shown(el) {
+        if (!el || !el.isConnected) return false;
+        var cs = getComputedStyle(el);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && rendered(el);
+      }
+      function safe(name, fn) {
+        try { fn(); } catch (e) { if (window.console) console.warn('[KapamAnim] ' + name + ' :', e); }
+      }
+      function flash(el, cls, ms) {
+        if (!el) return;
+        el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+        setTimeout(function () { el.classList.remove(cls); }, ms || 1000);
+      }
+
+      /* Nombres affichés en français (« 2 167,45 € », « 1 926 », « + 1 850 € ») */
+      var NUM = /(\d{1,3}(?:[\s  .]\d{3})+|\d+)(,\d+)?/;
+      function lireNombre(txt) {
+        var m = (txt || '').match(NUM);
+        if (!m) return null;
+        var sep = (m[1].match(/\d([\s  .])\d/) || [])[1] || ' ';
+        return {
+          avant: txt.slice(0, m.index), apres: txt.slice(m.index + m[0].length),
+          valeur: parseFloat(m[1].replace(/\D/g, '') + (m[2] ? '.' + m[2].slice(1) : '')),
+          decimales: m[2] ? m[2].length - 1 : 0, sep: sep
+        };
+      }
+      function ecrireNombre(n, modele) {
+        var s = n.toFixed(modele.decimales).split('.');
+        var ent = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, modele.sep);
+        return modele.avant + ent + (s[1] ? ',' + s[1] : '') + modele.apres;
+      }
+
+      /* 38, 44, 48 : un montant qui change roule de l'ancien au nouveau, sans agrandissement */
+      var rouleurs = new WeakMap();
+      function rouleur(el) {
+        if (!el || rouleurs.has(el)) return;
+        // cible : dernier texte écrit par la page ; ecrit : dernier texte écrit par nous.
+        // Les observateurs sont appelés après coup : on reconnaît nos écritures à leur texte.
+        var etat = { cible: el.textContent, ecrit: null, tw: null, o: { v: 0 } };
+        rouleurs.set(el, etat);
+        new MutationObserver(function () {
+          var t = el.textContent;
+          if (t === etat.ecrit || t === etat.cible) return;
+          var depuis = etat.tw ? etat.o.v : (lireNombre(etat.cible) || {}).valeur;
+          var b = lireNombre(t);
+          etat.cible = t;
+          if (etat.tw) { etat.tw.kill(); etat.tw = null; }
+          if (depuis == null || !b || depuis === b.valeur || reduce || !window.gsap || !shown(el)) return;
+          etat.o = { v: depuis };
+          var ecrire = function (s) { etat.ecrit = s; if (el.textContent !== s) el.textContent = s; };
+          ecrire(ecrireNombre(depuis, b));
+          el.classList.add('k-roule');
+          etat.tw = window.gsap.to(etat.o, {
+            v: b.valeur, duration: 0.6, ease: 'power2.out',
+            onUpdate: function () { ecrire(ecrireNombre(etat.o.v, b)); },
+            onComplete: function () { ecrire(t); etat.tw = null; el.classList.remove('k-roule'); }
+          });
+        }).observe(el, { childList: true, characterData: true, subtree: true });
+      }
+
+      /* ---------- révélations au scroll (une seule fois) ---------- */
+
+      var pending = [];
+      var io = null;
+      function track(el, play, show) {
+        el.setAttribute('data-k-pending', '');
+        pending.push({ el: el, play: play, show: show });
+        if (io) io.observe(el);
+      }
+      function done(el) {
+        el.removeAttribute('data-k-pending');
+        pending = pending.filter(function (p) { return p.el !== el; });
+      }
+      api.revealAll = function () {
+        if (io) io.disconnect();
+        pending.slice().forEach(function (p) { try { p.show(); } catch (e) {} });
+        html.classList.remove('k-intro');
+      };
+
+      /* ================= démarrage ================= */
+
+      function start() {
+        var gsap = window.gsap;
+        var motion = !!gsap && !reduce;
+        if (gsap && window.SplitText && gsap.registerPlugin) gsap.registerPlugin(window.SplitText);
+        if (gsap && window.ScrollTrigger && gsap.registerPlugin) gsap.registerPlugin(window.ScrollTrigger);
+
+        if (motion && 'IntersectionObserver' in window) {
+          io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              io.unobserve(entry.target);
+              pending.filter(function (x) { return x.el === entry.target; }).forEach(function (p) { p.play(); });
+            });
+          }, { rootMargin: '0px 0px -' + Math.round((1 - CFG.triggerAt) * 100) + '% 0px' });
+        }
+
+        // Fonctions communes à toutes les pages (« Mon devis » existe aussi sur le configurateur)
+        safe('mon devis', function () { monDevis(gsap, motion); });
+
+        if (isConfig) {
+          safe('configurateur', function () { configurateur(gsap, motion); });
+          return;
+        }
+
+        safe('accordéons', function () { accordeons(gsap, motion); });
+        safe('en-tête', function () { entete(motion); });
+        safe('logos', logos);
+        safe('ancres', ancres);
+        safe('fiche kit', function () { ficheKit(gsap, motion); });
+
+        if (!motion) { html.classList.remove('k-intro'); return; }
+
+        safe('survols', survols);
+        safe('aperçus des accordéons', apercus);
+        safe('hero', function () { hero(gsap); });
+        safe('zoom des héros', zoomHeros);
+        safe('bloc CTA', function () { ctaDeplie(gsap); });
+        safe('titres', function () { titres(gsap); });
+        safe('cartes', function () { cartes(gsap); });
+        safe('images', function () { images(gsap); });
+        safe('citation', function () { citation(gsap); });
+        safe('étapes', function () { etapes(gsap); });
+        safe('icônes', function () { icones(gsap); });
+        safe('défilement lissé', lissage);
+      }
+
+      /* ---------- 56 : défilement lissé (Lenis) ---------- */
+
+      // Souris et pavé tactile seulement : au doigt, le défilement du téléphone reste natif.
+      // Pas sur le configurateur. Coupé quand le site bloque le défilement (volets, menu)
+      // et dans les zones qui défilent ou réagissent elles-mêmes à la molette.
+      var lenis = null;
+      var LENIS = {
+        src: 'https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js',
+        sri: 'sha384-z+kih++H4MusvnV4RVSUxpzFn/GVoeNl+dnM4RUkmy8lIBvvB4E1q9sINYhS9Bcj',
+        // La 3D des fiches n'est pas exclue : elle ne prend la molette qu'avec Ctrl, que Lenis laisse passer.
+        exclus: '.modal_van-compatible, .nav_content, .nav_dropdown_list, .recherche-panneau, [data-lenis-prevent]'
+      };
+      function lissage() {
+        if (reduce || window.Lenis && window.__kapamLenis) return;
+        var go = function () {
+          if (!window.Lenis) return;
+          lenis = window.__kapamLenis = new window.Lenis({
+            lerp: 0.1,
+            smoothWheel: true,
+            syncTouch: false,
+            autoRaf: true,
+            autoToggle: true,          // s'arrête tout seul quand la page passe en overflow hidden
+            allowNestedScroll: true,   // les blocs qui défilent eux-mêmes gardent la molette
+            anchors: false,            // les ancres passent par ancres(), avec le décalage de l'en-tête
+            prevent: function (node) { return !!(node.closest && node.closest(LENIS.exclus)); }
+          });
+          if (window.ScrollTrigger) lenis.on('scroll', window.ScrollTrigger.update);
+        };
+        if (window.Lenis) return go();
+        var sc = document.createElement('script');
+        sc.src = LENIS.src;
+        sc.integrity = LENIS.sri;
+        sc.crossOrigin = 'anonymous';
+        sc.onload = go;
+        document.head.appendChild(sc);
+      }
+
+      /* ---------- 10, 11 : hero de l'accueil ---------- */
+
+      function hero(gsap) {
+        var h = document.querySelector('.home_hero');
+        var force = window.KAPAM_ANIM_INTRO === true;
+        var dejaPeint = false;
+        try { dejaPeint = performance.getEntriesByName('first-contentful-paint').length > 0; } catch (e) {}
+        if (h && (html.classList.contains('k-intro') || force) && !(dejaPeint && !html.classList.contains('k-intro') && !force)) {
+          var titre = h.querySelector('h1');
+          var suite = ['.text-size-16', '.button-group', '.is-home-hero-star'].map(function (s) { return h.querySelector(s); }).filter(Boolean);
+          if (titre && window.SplitText) {
+            var sp = masquer(window.SplitText.create(titre, { type: 'lines', mask: 'lines', reduceWhiteSpace: false }));
+            gsap.set(sp.lines, { yPercent: DEPART });
+            gsap.to(sp.lines, { yPercent: 0, duration: 0.9, ease: CFG.ease, stagger: 0.08, onComplete: function () { sp.revert(); } });
+          } else if (titre) {
+            gsap.from(titre, { autoAlpha: 0, y: 16, duration: CFG.slow, ease: CFG.ease });
+          }
+          suite.forEach(function (el, i) {
+            gsap.from(el, { autoAlpha: 0, y: 12, duration: 0.7, ease: CFG.ease, delay: 0.15 + i * 0.1, clearProps: 'opacity,visibility,transform' });
+          });
+        }
+        html.classList.remove('k-intro');
+
+        // 11 : la vidéo se réduit et s'arrondit en quittant le hero, avec une parallaxe (ordinateur seulement)
+        var w = h && h.querySelector('.home_hero_video-wrapper');
+        if (w && window.ScrollTrigger && gsap.matchMedia) {
+          gsap.matchMedia().add('(min-width: 992px)', function () {
+            gsap.to(w, {
+              scale: 0.94, borderRadius: 24, ease: 'none',
+              scrollTrigger: { trigger: h, start: 'top top', end: 'bottom top', scrub: 0.4 }
+            });
+            // Parallaxe : la vidéo descend dans son cadre pendant qu'on fait défiler (elle va moins vite
+            // que la page). Le haut du cadre qui se libère reste sous l'en-tête, donc jamais visible.
+            var vid = w.querySelector('video');
+            if (vid) gsap.to(vid, {
+              yPercent: 20, ease: 'none',
+              scrollTrigger: { trigger: h, start: 'top top', end: 'bottom top', scrub: 0.4 }
+            });
+          });
+        }
+      }
+
+      /* ---------- 13 : zoom très lent des photos de hero ---------- */
+
+      function zoomHeros() {
+        $$('img.home_hero_video, .landing_hero_img, .formule-hero_galerie_img, .boutique_hero_grid-img').forEach(function (img) {
+          if (!rendered(img) || img.getBoundingClientRect().top > window.innerHeight) return;
+          var p = img.parentElement, cs = getComputedStyle(p);
+          if (cs.overflow === 'visible') {
+            p.style.overflow = 'clip'; // clip : ne change pas les marges, contrairement à hidden
+            if (cs.borderRadius === '0px') p.style.borderRadius = getComputedStyle(img).borderRadius;
+          }
+          img.classList.add('k-burns');
+        });
+      }
+
+      /* ---------- 15 : titres de section, ligne par ligne ---------- */
+
+      // reduceWhiteSpace: false partout : sinon SplitText change l'espace fine insécable
+      // avant « ? » ou « : » en espace normale, et le « ? » peut passer seul à la ligne.
+      // Lignes dans un masque : le masque déborde un peu (jambages, accents) pendant
+      // l'animation, et le découpage est défait à la fin. Rien ne reste dans le titre.
+      function masquer(sp) {
+        sp.lines.forEach(function (l) {
+          var m = l.parentElement;
+          if (!m || m === sp.elements[0]) return;
+          // Découpe élargie par clip-path : aucun effet sur la mise en page (pas de marges).
+          m.style.overflow = 'visible';
+          m.style.clipPath = 'inset(-0.15em -0.5em -0.3em -0.5em)';
+        });
+        return sp;
+      }
+      var DEPART = 135; // en % de la ligne : sous le bas du masque élargi
+
+      function lignes(gsap, el) {
+        var sp = null;
+        gsap.set(el, { autoAlpha: 0 });
+        var fin = function () {
+          if (sp) { gsap.killTweensOf(sp.lines); sp.revert(); sp = null; }
+          gsap.set(el, { clearProps: 'opacity,visibility' });
+          done(el);
+        };
+        track(el, function () {
+          // Découpé au moment de jouer : les retours à la ligne sont ceux de l'écran du moment.
+          sp = masquer(window.SplitText.create(el, { type: 'lines', mask: 'lines', reduceWhiteSpace: false }));
+          gsap.set(sp.lines, { yPercent: DEPART });
+          gsap.set(el, { clearProps: 'opacity,visibility' });
+          gsap.to(sp.lines, { yPercent: 0, duration: CFG.slow, ease: CFG.ease, stagger: CFG.stagger, onComplete: fin });
+        }, fin);
+      }
+      function monte(gsap, el) {
+        gsap.set(el, { autoAlpha: 0, y: dist() });
+        var show = function () { gsap.set(el, { clearProps: 'opacity,visibility,transform' }); done(el); };
+        track(el, function () { gsap.to(el, { autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease, onComplete: show }); }, show);
+      }
+
+      function titres(gsap) {
+        $$(CFG.titles).filter(function (el) {
+          return !excluded(el) && rendered(el) && !inView(el) && !el.closest(CFG.cards) && !inRail(el) && !el.closest('[data-k-cta]');
+        }).forEach(function (el) {
+          if (window.SplitText) lignes(gsap, el); else monte(gsap, el);
+          entourage(gsap, el);
+        });
+      }
+
+      // L'en-tête d'une section se révèle d'un seul geste : le surtitre au-dessus du titre, puis
+      // le titre ligne par ligne, puis le texte et le bouton qui l'accompagnent (avant, le texte et
+      // le bouton étaient déjà là quand le titre apparaissait).
+      var enteteJoue = null;
+      var COMPAGNON = 'p, ul, [class*="text-size"], [class*="tagline"], [class*="eyebrow"], [class*="surtitre"], .button-group, a[class*="button"], [class*="rich-text"]';
+      function compagnons(t) {
+        var r0 = t.getBoundingClientRect(), liste = [];
+        var ok = function (c) {
+          if (c === t || c.contains(t) || !rendered(c) || excluded(c) || c.hasAttribute('data-k-pending')) return false;
+          if (c.matches(CFG.titles) || c.closest(CFG.cards) || c.querySelector(CFG.cards) || c.querySelector('img, video, canvas, iframe, form')) return false;
+          if (!c.matches(COMPAGNON) || c.querySelectorAll('*').length > 40) return false;
+          var r = c.getBoundingClientRect();
+          return r.top < r0.bottom + 400 && r.bottom > r0.top - 200; // tout près du titre seulement
+        };
+        var bloc = t.parentElement;
+        if (!bloc) return liste;
+        $$(':scope > *', bloc).forEach(function (c) { if (ok(c)) liste.push(c); });
+        // Rangée d'en-tête : titre et texte d'un côté, bouton de l'autre
+        var rangee = bloc.parentElement;
+        if (rangee && rangee.children.length <= 4 && !bloc.matches('.main-wrapper, section, [class*="container"], [class*="padding-global"]')) {
+          $$(':scope > *', rangee).forEach(function (c) { if (c !== bloc && ok(c)) liste.push(c); });
+        }
+        return liste;
+      }
+      function entourage(gsap, t) {
+        var liste = compagnons(t);
+        if (!liste.length) { track(t, function () { enteteJoue = { el: t, at: Date.now() }; }, function () {}); return; }
+        var top = t.getBoundingClientRect().top;
+        var avant = liste.filter(function (c) { return c.getBoundingClientRect().top < top; });
+        var apres = liste.filter(function (c) { return avant.indexOf(c) < 0; })
+          .sort(function (a, b) { return a.getBoundingClientRect().top - b.getBoundingClientRect().top; });
+        gsap.set(liste, { autoAlpha: 0 });
+        var fin = function () { gsap.set(liste, { clearProps: 'opacity,visibility,transform' }); };
+        // Même déclencheur que le titre : on suit son entrée à l'écran.
+        track(t, function () {
+          enteteJoue = { el: t, at: Date.now() };
+          gsap.fromTo(avant, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: CFG.ease, stagger: 0.06, clearProps: 'opacity,visibility,transform' });
+          gsap.fromTo(apres, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: CFG.ease, delay: 0.22, stagger: 0.08, clearProps: 'opacity,visibility,transform' });
+        }, fin);
+      }
+
+      /* ---------- Liens soulignés : le trait se redessine au survol ---------- */
+
+      function survols() {
+        if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        var ctx = document.createElement('canvas').getContext('2d');
+        // Place le trait de fond là où était le soulignement : sous la ligne de base, avec le
+        // décalage du site. Le trait va sur le lien, ou sur son texte quand le lien porte aussi
+        // une icône (contact) : il faut une seule ligne et une boîte à la largeur du texte.
+        function tient(c, r, rects) {
+          if (getComputedStyle(c).display === 'inline') return true;
+          var hauts = {}; for (var i = 0; i < rects.length; i++) hauts[Math.round(rects[i].top)] = 1;
+          return Object.keys(hauts).length === 1 && c.getBoundingClientRect().width - r.getBoundingClientRect().width <= 6;
+        }
+        function mesure(el) {
+          var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return n.nodeValue.trim() ? 1 : 3; } });
+          var t = w.nextNode();
+          if (!t) return null;
+          var r = document.createRange(); r.selectNodeContents(t);
+          var rects = r.getClientRects();
+          if (!rects.length) return null;
+          var cible = el;
+          if (!tient(el, r, rects)) {
+            cible = t.parentElement;
+            if (cible === el || !el.contains(cible) || !tient(cible, r, rects)) return null;
+          }
+          var cs = getComputedStyle(cible), ts = getComputedStyle(t.parentElement);
+          var boite = cs.display === 'inline' ? cible.getClientRects()[0] : cible.getBoundingClientRect();
+          if (!boite) return null;
+          ctx.font = ts.fontStyle + ' ' + ts.fontWeight + ' ' + ts.fontSize + ' ' + ts.fontFamily;
+          var desc = ctx.measureText('Hg').fontBoundingBoxDescent;
+          if (typeof desc !== 'number') return null;
+          var fs = parseFloat(ts.fontSize), ep = fs >= 28 ? Math.round(fs / 20) : 1;
+          var decal = parseFloat(getComputedStyle(el).textUnderlineOffset); if (isNaN(decal)) decal = 0;
+          var trait = rects[0].bottom - desc + decal + Math.max(1, Math.round(fs * 0.09)) + ep; // bas du trait
+          var bas = boite.bottom - (parseFloat(cs.paddingBottom) || 0) - (parseFloat(cs.borderBottomWidth) || 0);
+          cible.style.setProperty('--k-sb', Math.max(0, bas - trait).toFixed(1) + 'px');
+          cible.style.setProperty('--k-se', ep + 'px');
+          return cible;
+        }
+        // L'élément qui porte tout le texte de la boîte ; sinon on enveloppe le texte (une fois).
+        // Texte mêlé à d'autres éléments : on ne touche à rien.
+        function interieur(boite) {
+          var n = [].filter.call(boite.childNodes, function (x) { return x.nodeType === 1 || (x.nodeType === 3 && x.nodeValue.trim()); });
+          if (n.length === 1 && n[0].nodeType === 1) return n[0].matches('img,svg') ? null : n[0];
+          if (!n.length || n.some(function (x) { return x.nodeType === 1; })) return null;
+          var sp = document.createElement('span');
+          sp.className = 'k-roule-txt';
+          while (boite.firstChild) sp.appendChild(boite.firstChild);
+          boite.appendChild(sp);
+          return sp;
+        }
+        function rouler(boite, on) {
+          if (boite._kIn === undefined) boite._kIn = interieur(boite);
+          var inn = boite._kIn;
+          if (!inn || !boite.contains(inn)) { boite._kIn = undefined; return; }
+          clearTimeout(boite._kRt);
+          if (on) {
+            var r = boite.getClientRects()[0];
+            if (!r) return;
+            boite.style.setProperty('--k-rh', Math.ceil(r.height) + 'px');
+            if (!boite.classList.contains('k-rl')) {
+              inn.classList.add('k-rl-in');
+              boite.classList.add('k-rl');
+              void inn.offsetWidth;
+            }
+            boite.classList.add('k-rl-h');
+          } else {
+            boite.classList.remove('k-rl-h');
+            boite._kRt = setTimeout(function () { boite.classList.remove('k-rl'); }, 760);
+          }
+        }
+        function lien(el, on) {
+          var c = el._kCible;
+          if (on && !(c && c.classList.contains('k-rl'))) {
+            c = el._kCible = mesure(el);
+            if (!c) return;
+            if (c !== el) el.classList.add('k-soul-hote');
+            c.classList.add('k-soul');
+            // un lien dans un texte : il roule seulement s'il tient sur une ligne
+            if (getComputedStyle(c).display === 'inline' && c.getClientRects().length > 1) return;
+          }
+          if (c) rouler(c, on);
+        }
+        function bouton(el, on) {
+          if (el._kOk === undefined) {
+            el._kOk = !el.querySelector('img, svg, [class*="icon"], [class*="icone"]');
+            if (getComputedStyle(el).backgroundColor === 'rgb(12, 10, 9)') el.classList.add('k-plein');
+          }
+          if (el._kOk) rouler(el, on);
+        }
+        function survol(e, on) {
+          if ((e.pointerType && e.pointerType !== 'mouse') || !anime() || !e.target.closest) return;
+          var el = e.target.closest(CFG.soulignes);
+          if (el && el.classList.contains('k-fleche')) return;
+          if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) { lien(el, on); return; }
+          el = e.target.closest(CFG.roulants);
+          if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) bouton(el, on);
+        }
+        document.addEventListener('pointerover', function (e) { survol(e, true); });
+        document.addEventListener('pointerout', function (e) { survol(e, false); });
+      }
+
+      /* ---------- Cartes van (V2) et cartes réalisation (3 + 4) ---------- */
+
+      var FLECHE = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M200 64v104a8 8 0 0 1-16 0V83.31L69.66 197.66a8 8 0 0 1-11.32-11.32L172.69 72H88a8 8 0 0 1 0-16h104a8 8 0 0 1 8 8z"/></svg>';
+      var CARET = { p: 'M165.66 202.34a8 8 0 0 1-11.32 11.32l-80-80a8 8 0 0 1 0-11.32l80-80a8 8 0 0 1 11.32 11.32L91.31 128z', n: 'M181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128 90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32z' };
+      function ouvrir(a, e) {
+        if (!a || !a.href) return;
+        if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1)) window.open(a.href, '_blank');
+        else location.href = a.href;
+      }
+      function cartesVan() {
+        $$('.swiper-slide.is-vente-van').forEach(function (c) {
+          if (c.classList.contains('k-van')) { galerieVan(c); return; }
+          var prix = c.querySelector('.slider-vente-van_prix-wr');
+          var a = prix && prix.querySelector('a[href]');
+          if (!a) return;
+          c.classList.add('k-van');
+          var titre = c.querySelector('.slider-vente-van_title');
+          a.classList.add('k-fleche');
+          a.setAttribute('aria-label', 'Voir le ' + (titre ? titre.textContent.trim() : 'van'));
+          [].forEach.call(a.children, function (x) { x.classList.add('k-sr'); });
+          var fl = document.createElement('span');
+          fl.className = 'k-fl';
+          fl.setAttribute('aria-hidden', 'true');
+          fl.innerHTML = '<span class="k-fl-fond"></span>' + FLECHE;
+          a.appendChild(fl);
+          galerieVan(c);
+        });
+      }
+      // Galerie : flèches au survol s'il y a plusieurs photos ; dans un carrousel, le glissement
+      // sur la photo reste à la photo. Attend que la galerie soit créée par le code du site.
+      function galerieVan(c) {
+          var g = c.querySelector('.swiper.is-vente-van-gallerie'), sw = g && g.swiper;
+          if (!sw || g._kChv) return;
+          g._kChv = true;
+          if (sw.slides && sw.slides.length > 1) {
+            if (g.parentElement && g.parentElement.closest('.swiper')) sw.params.nested = true;
+            ['p', 'n'].forEach(function (k) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'k-chv k-' + k;
+              b.setAttribute('aria-label', k === 'p' ? 'Photo précédente' : 'Photo suivante');
+              b.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="' + CARET[k] + '"/></svg>';
+              b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); k === 'p' ? sw.slidePrev() : sw.slideNext(); });
+              g.appendChild(b);
+            });
+            var etat = function () {
+              var p = g.querySelector('.k-chv.k-p'), n = g.querySelector('.k-chv.k-n');
+              if (p) p.disabled = sw.isBeginning && !sw.params.loop;
+              if (n) n.disabled = sw.isEnd && !sw.params.loop;
+            };
+            sw.on('slideChange', etat); etat();
+          }
+      }
+      function cartesRea() {
+        $$('.home_rea_link-block').forEach(function (a) {
+          if (a.classList.contains('k-rea') || !a.querySelector('.home_rea_img-thumb')) return;
+          a.classList.add('k-rea');
+          var p = document.createElement('span');
+          p.className = 'k-pastille';
+          p.setAttribute('aria-hidden', 'true');
+          p.innerHTML = FLECHE;
+          a.appendChild(p);
+        });
+      }
+      function cartes2() {
+        cartesVan();
+        cartesRea();
+        // Toute la carte van mène à la fiche : clic sur la photo (pas un glissement) ou sur le texte.
+        document.addEventListener('click', function (e) {
+          var c = e.target.closest && e.target.closest('.swiper-slide.is-vente-van.k-van');
+          if (!c || e.defaultPrevented || e.target.closest('a, button, input, select, textarea, label, .swiper-pagination')) return;
+          var a = c.querySelector('a.k-fleche');
+          var g = e.target.closest('.swiper.is-vente-van-gallerie');
+          if (g) {
+            if (g.swiper && g.swiper.allowClick === false) return;
+          } else if (!e.target.closest('.slider-vente-van_text-wr')) return;
+          ouvrir(a, e);
+        });
+        document.addEventListener('auxclick', function (e) {
+          if (e.button !== 1) return;
+          var c = e.target.closest && e.target.closest('.swiper-slide.is-vente-van.k-van');
+          if (c && !e.target.closest('a, button')) ouvrir(c.querySelector('a.k-fleche'), e);
+        });
+        // Cartes ajoutées plus tard (carrousels, filtres)
+        if (window.MutationObserver) {
+          var t = null;
+          new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { cartesVan(); cartesRea(); }, 200); })
+            .observe(document.body, { childList: true, subtree: true });
+        }
+      }
+
+      /* ---------- Accordéons : aperçu de la réponse au survol (choix A4) ---------- */
+
+      function apercus() {
+        if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        $$('.faq_dropdown, .tabs-component_dropdown').forEach(function (dd) {
+          if (dd.querySelector('.k-apercu')) return;
+          var tg = dd.querySelector('.faq_toggle, .tabs-component_toggle');
+          var src = dd.querySelector('.faq_text, .tabs-component_rich-text p, .tabs-component_list p');
+          var t = src && src.textContent.replace(/\s+/g, ' ').trim();
+          if (!tg || !t) return;
+          var p = document.createElement('div');
+          p.className = 'k-apercu';
+          p.setAttribute('aria-hidden', 'true');
+          p.textContent = t;
+          tg.insertAdjacentElement('afterend', p);
+        });
+        // L'aperçu s'aligne sur le titre (après la tuile d'icône dans « Votre van »).
+        document.addEventListener('pointerover', function (e) {
+          var dd = e.target.closest && e.target.closest('.faq_dropdown, .tabs-component_dropdown');
+          var p = dd && dd.querySelector('.k-apercu');
+          var ti = dd && dd.querySelector('.faq_title, .tabs-component_toggle-title');
+          if (!p || !ti || dd._kAl) return;
+          dd._kAl = true;
+          p.style.paddingLeft = '0px';
+          p.style.paddingLeft = Math.max(0, Math.round(ti.getBoundingClientRect().left - p.getBoundingClientRect().left)) + 'px';
+          setTimeout(function () { dd._kAl = false; }, 1000);
+        });
+      }
+
+      /* ---------- Bloc CTA « Comment obtenir un devis » : la carte se déplie ---------- */
+
+      // Comme les volets de devis : la carte (photo comprise) part du coin supérieur droit et
+      // se déplie ; le cadre blanc du texte arrive quand elle est assez grande, puis le titre
+      // ligne par ligne, l'accroche et les boutons. Pour l'instant sur l'accueil seulement.
+      var CTA = { pages: ['/'], duree: 1100, texte: 0.55, seuil: 0.4, echelle: 1.1, parallaxe: 4 };
+      function ctaDeplie(gsap) {
+        var page = location.pathname.replace(/\/+$/, '') || '/';
+        if (CTA.pages.indexOf(page) < 0 || !('IntersectionObserver' in window)) return;
+        $$('.ctaf_carte').forEach(function (carte) {
+          if (excluded(carte) || !rendered(carte)) return;
+          var img = carte.querySelector('.ctaf_img');
+          // Parallaxe légère de la photo au scroll : agrandie de 10 %, elle glisse de ±4 %
+          // dans son cadre (jamais de bord visible). Aussi quand la carte est déjà à l'écran.
+          if (img && window.ScrollTrigger) {
+            gsap.set(img, { scale: CTA.echelle, transformOrigin: '50% 50%' });
+            gsap.fromTo(img, { yPercent: -CTA.parallaxe }, { yPercent: CTA.parallaxe, ease: 'none',
+              scrollTrigger: { trigger: carte, start: 'top bottom', end: 'bottom top', scrub: 0.5 } });
+          }
+          if (inView(carte)) return;
+          var texte = carte.querySelector('.ctaf_texte');
+          if (!texte) return;
+          var titre = texte.querySelector('.ctaf_titre');
+          var suite = $$('.ctaf_accroche, .ctaf_actions > *', texte);
+          var rayon = parseFloat(getComputedStyle(carte).borderTopLeftRadius) || 16;
+          var b0 = carte.getBoundingClientRect();
+          carte.setAttribute('data-k-cta', '');
+          carte.style.clipPath = decoupe(coin(b0), b0, rayon);
+          gsap.set(texte, { autoAlpha: 0, y: dist() });
+          if (titre) gsap.set(titre, { autoAlpha: 0 });
+          gsap.set(suite, { autoAlpha: 0, y: 14 });
+          var anim = null, sp = null, fini = false, joue = false;
+          var show = function () {
+            if (fini) return; fini = true;
+            if (anim) anim.cancel();
+            if (sp) { sp.revert(); sp = null; }
+            carte.style.clipPath = '';
+            gsap.killTweensOf([texte, titre].concat(suite).filter(Boolean));
+            if (img) gsap.killTweensOf(img, 'scale');
+            if (img) gsap.set(img, { scale: window.ScrollTrigger ? CTA.echelle : 1 });
+            gsap.set([texte, titre].concat(suite).filter(Boolean), { clearProps: 'opacity,visibility,transform' });
+            done(carte);
+          };
+          var play = function () {
+            if (joue || fini) return; joue = true;
+            var b = carte.getBoundingClientRect();
+            anim = carte.animate([{ clipPath: decoupe(coin(b), b, rayon) }, { clipPath: decoupe(b, b, rayon) }],
+              { duration: CTA.duree, easing: MORPH.easeOuvre, fill: 'forwards' });
+            if (img) gsap.fromTo(img, { scale: CTA.echelle + 0.12 }, { scale: window.ScrollTrigger ? CTA.echelle : 1, duration: 1.6, ease: 'power3.out' });
+            var t0 = CTA.duree * CTA.texte / 1000;
+            gsap.to(texte, { autoAlpha: 1, y: 0, duration: 0.7, ease: CFG.ease, delay: t0 });
+            if (titre) gsap.delayedCall(t0 + 0.1, function () {
+              if (fini) return;
+              if (window.SplitText) {
+                sp = masquer(window.SplitText.create(titre, { type: 'lines', mask: 'lines', reduceWhiteSpace: false }));
+                gsap.set(sp.lines, { yPercent: DEPART });
+                gsap.set(titre, { clearProps: 'opacity,visibility' });
+                gsap.to(sp.lines, { yPercent: 0, duration: CFG.slow, ease: CFG.ease, stagger: CFG.stagger,
+                  onComplete: function () { if (sp) { sp.revert(); sp = null; } } });
+              } else gsap.fromTo(titre, { autoAlpha: 0, y: dist() }, { autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease });
+            });
+            gsap.to(suite, { autoAlpha: 1, y: 0, duration: 0.6, ease: CFG.ease, delay: t0 + 0.32, stagger: 0.08 });
+            gsap.delayedCall(Math.max(1.7, t0 + 1.4), show);
+          };
+          carte.setAttribute('data-k-pending', '');
+          pending.push({ el: carte, play: play, show: show });
+          // Déclenché quand 40 % de la carte sont à l'écran : le dépli se voit en entier.
+          // On observe son parent : la carte découpée n'est presque pas « vue » par le navigateur.
+          var repere = carte.parentElement && rendered(carte.parentElement) && getComputedStyle(carte.parentElement).display !== 'contents'
+            ? carte.parentElement : (carte.closest('section') || carte);
+          var o = new IntersectionObserver(function (es) {
+            es.forEach(function (e) { if (e.isIntersecting) { o.disconnect(); play(); } });
+          }, { threshold: CTA.seuil });
+          o.observe(repere);
+        });
+      }
+
+      /* ---------- 19 : citation de l'accueil, ligne par ligne ---------- */
+
+      function citation(gsap) {
+        $$('.home_rea_une_citation').forEach(function (el) {
+          if (excluded(el) || !rendered(el) || inView(el) || inRail(el)) return;
+          if (window.SplitText) lignes(gsap, el); else monte(gsap, el);
+        });
+      }
+
+      /* ---------- 16 : cartes en cascade, par groupe ---------- */
+
+      function cartes(gsap) {
+        var groups = new Map();
+        $$(CFG.cards).forEach(function (card) {
+          if (excluded(card) || !rendered(card)) return;
+          var parent = card.parentElement;
+          if (!groups.has(parent)) groups.set(parent, []);
+          groups.get(parent).push(card);
+        });
+        groups.forEach(function (cards) {
+          var anchor = cards[0];            // parents parfois en display: contents
+          if (inView(anchor)) return;
+          gsap.set(cards, { autoAlpha: 0, y: dist() });
+          var each = cards.length > 1 ? Math.min(CFG.stagger, CFG.staggerMax / (cards.length - 1)) : 0;
+          var show = function () { gsap.set(cards, { clearProps: 'opacity,visibility,transform' }); done(anchor); };
+          track(anchor, function () {
+            // Si l'en-tête de la même section vient de partir (défilement rapide), les cartes
+            // l'attendent : titre, texte et bouton d'abord, cartes ensuite.
+            Promise.resolve().then(function () {
+              var delai = 0, e = enteteJoue;
+              if (e && Date.now() - e.at < 700) {
+                var bloc = anchor.closest('section, [class*="padding-global"], [class*="container"]');
+                if (bloc && bloc.contains(e.el)) delai = Math.max(0, 0.45 - (Date.now() - e.at) / 1000);
+              }
+              gsap.to(cards, { autoAlpha: 1, y: 0, duration: CFG.slow, ease: CFG.ease, stagger: each, delay: delai, onComplete: show });
+            });
+          }, show);
+        });
+      }
+
+      /* ---------- 17 : images éditoriales révélées par un masque ---------- */
+
+      function images(gsap) {
+        var minW = window.innerWidth * 0.3;
+        $$('.main-wrapper img').forEach(function (img) {
+          if (excluded(img) || !rendered(img) || inView(img) || inRail(img)) return;
+          if (img.closest(CFG.cards) || img.closest('.home_hero, .ctaf_section, .logo-marquee, .tabs-component_page-slot, [class*="hero"], [class*="marquee"]')) return;
+          var r = img.getBoundingClientRect();
+          if (r.width < minW || r.height < 160) return;
+          var rad = getComputedStyle(img).borderRadius, round = rad && rad !== '0px' ? ' round ' + rad : '';
+          var parent = img.parentElement, pcs = getComputedStyle(parent);
+          var parentClips = pcs.overflow !== 'visible';
+          // On observe le parent quand il a une boîte : une image masquée (surtout en position
+          // absolue) n'est pas toujours vue à l'écran par le navigateur.
+          var repere = pcs.display !== 'contents' && rendered(parent) ? parent : img;
+          if (repere.hasAttribute('data-k-pending')) repere = img;
+          gsap.set(img, { clipPath: 'inset(100% 0% 0% 0%' + round + ')', scale: parentClips ? 1.08 : 1 });
+          var show = function () { gsap.set(img, { clearProps: 'clipPath,transform' }); done(repere); };
+          track(repere, function () {
+            gsap.to(img, { clipPath: 'inset(0% 0% 0% 0%' + round + ')', scale: 1, duration: 1, ease: CFG.ease, onComplete: show });
+          }, show);
+        });
+      }
+
+      /* ---------- 20 : étapes, le trait se remplit au scroll ---------- */
+
+      function etapes(gsap) {
+        if (!window.ScrollTrigger) return;
+        [['.formule-etapes_grille', '.formule-etapes_carte'], ['.fiche-kit_devis-grid', '.fiche-kit_devis_item']].forEach(function (pair) {
+          $$(pair[0]).forEach(function (grid) {
+            if (excluded(grid) || !rendered(grid)) return;
+            var items = $$(pair[1], grid).filter(rendered);
+            if (!items.length) return;
+            items.forEach(function (it) { it.classList.add('k-etape'); });
+            var n = items.length;
+            window.ScrollTrigger.create({
+              trigger: grid, start: 'top 85%', end: 'bottom 55%', scrub: 0.5,
+              onUpdate: function (self) {
+                items.forEach(function (it, i) {
+                  it.style.setProperty('--k-fill', Math.max(0, Math.min(1, self.progress * n - i)).toFixed(3));
+                });
+              }
+            });
+          });
+        });
+      }
+
+      /* ---------- 21 : icônes des engagements qui se tracent ---------- */
+
+      var svgCache = {};
+      function icones(gsap) {
+        $$('.slider-argument_icon, .fiche-kit_argument-item img').forEach(function (img) {
+          if (excluded(img) || !rendered(img) || inView(img) || !/\.svg(\?|$)/i.test(img.currentSrc || img.src)) return;
+          var carrousel = img.closest('.swiper');
+          if (!carrousel && inRail(img)) return;
+          var src = img.currentSrc || img.src;
+          var p = svgCache[src] || (svgCache[src] = fetch(src).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }));
+          p.then(function (txt) {
+            if (!txt || !img.isConnected || inView(img)) return;
+            var doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
+            var svg = doc.documentElement;
+            if (!svg || svg.nodeName.toLowerCase() !== 'svg') return;
+            $$('script, foreignObject', svg).forEach(function (n) { n.remove(); });
+            $$('*', svg).concat([svg]).forEach(function (n) {
+              [].slice.call(n.attributes).forEach(function (a) { if (/^on/i.test(a.name) || /javascript:/i.test(a.value)) n.removeAttribute(a.name); });
+            });
+            var r = img.getBoundingClientRect();
+            svg.setAttribute('width', Math.round(r.width));
+            svg.setAttribute('height', Math.round(r.height));
+            svg.setAttribute('aria-hidden', 'true');
+            svg.setAttribute('class', img.className);
+            svg = document.importNode(svg, true);
+            img.replaceWith(svg);
+            var formes = $$('path, circle, rect, line, polyline, polygon, ellipse', svg);
+            formes.forEach(function (f) {
+              var couleur = getComputedStyle(f).fill;
+              if (!couleur || couleur === 'none') couleur = getComputedStyle(f).stroke || CFG.encre;
+              var L = f.getTotalLength ? f.getTotalLength() : 100;
+              f.setAttribute('stroke', couleur === 'none' ? CFG.encre : couleur);
+              f.style.strokeWidth = '0.8';
+              f.style.strokeDasharray = L;
+              f.style.strokeDashoffset = L;
+              f.style.fillOpacity = '0';
+            });
+            // Dans un carrousel, les icônes hors écran se tracent avec celles qu'on voit.
+            var repere = carrousel || svg;
+            var show = function () { formes.forEach(function (f) { f.style.strokeDashoffset = 0; f.style.fillOpacity = 1; f.style.strokeOpacity = 0; }); done(repere); };
+            track(repere, function () {
+              gsap.timeline({ onComplete: show })
+                .to(formes, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut', stagger: 0.05 })
+                .to(formes, { fillOpacity: 1, duration: 0.35, ease: 'power1.out' }, '-=0.25')
+                .to(formes, { strokeOpacity: 0, duration: 0.2 }, '-=0.15');
+            }, show);
+          });
+        });
+      }
+
+      /* ---------- 4, 6, 7, 8 : en-tête ---------- */
+
+      function entete(motion) {
+        var hw = document.querySelector('.header-wr');
+        var ban = document.querySelector('.header_baner');
+        if (hw && ban) html.style.setProperty('--k-bandeau', ban.getBoundingClientRect().height + 'px');
+
+        // 6 : le menu déroulant de la page en cours est souligné
+        $$('.nav_dropdown').forEach(function (dd) {
+          if (dd.querySelector('.nav_dropdown_list a.w--current')) {
+            var t = dd.querySelector('.nav_link.is-dropdown-toggle');
+            if (t) t.classList.add('k-actif');
+          }
+        });
+
+        // 8 : rang de chaque lien du menu mobile, pour la cascade
+        $$('.nav_content .is-nav-links > :not(.navbar_mobile-open)').forEach(function (el, i) { el.style.setProperty('--k-i', i); });
+        var mc = document.querySelector('.nav_content .nav_mobile-contact');
+        if (mc) mc.style.setProperty('--k-i', 8);
+
+        // 7 : bascule du bouton et compteur qui grossit un instant
+        var rempli = html.classList.contains('devis-rempli');
+        new MutationObserver(function () {
+          var r = html.classList.contains('devis-rempli');
+          if (r !== rempli) { rempli = r; $$('.nav_devis-btn-wr').forEach(function (w) { flash(w, 'k-bascule', 400); }); }
+        }).observe(html, { attributes: true, attributeFilter: ['class'] });
+        $$('.devis-btn-number').forEach(function (n) {
+          var avant = n.textContent;
+          new MutationObserver(function () {
+            var t = n.textContent;
+            if (t === avant) return;
+            var plus = parseInt(t, 10) > parseInt(avant, 10);
+            avant = t;
+            if (plus && motion) flash(n, 'k-pop', 450);
+          }).observe(n, { childList: true, characterData: true, subtree: true });
+        });
+
+        // 4 : l'en-tête se replie (bandeau) puis se cache en descendant, revient en remontant
+        if (!hw || !motion) return;
+        var dernier = window.scrollY, attente = false;
+        function ouvert() {
+          if (document.querySelector('.nav_dropdown:hover')) return true;
+          var rp = document.querySelector('.recherche-panneau');
+          if (rp && shown(rp)) return true;
+          return hw.contains(document.activeElement) && document.activeElement !== document.body;
+        }
+        function maj() {
+          attente = false;
+          if (!mq(768)) { html.classList.remove('k-entete-cache', 'k-entete-replie'); return; }
+          var y = window.scrollY, d = y - dernier;
+          if (Math.abs(d) < 4 && y > 80) return;
+          html.classList.toggle('k-entete-replie', y > 80);
+          if (d > 0 && y > 400 && !ouvert()) html.classList.add('k-entete-cache');
+          else if (d < 0 || y <= 400) html.classList.remove('k-entete-cache');
+          dernier = y;
+        }
+        window.addEventListener('scroll', function () { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
+        hw.addEventListener('mouseenter', function () { html.classList.remove('k-entete-cache'); });
+
+        // Les blocs collants du site sont calés sous l'en-tête (galerie et comparatif des fiches
+        // kit…) : ils le suivent quand il se replie ou se cache, au lieu de laisser un trou en haut.
+        var collants = [];
+        function relever() {
+          collants.forEach(function (c) { c.el.style.top = ''; });
+          var haut = hw.offsetHeight;
+          collants = [];
+          $$('.main-wrapper *').forEach(function (el) {
+            var cs = getComputedStyle(el);
+            if (cs.position !== 'sticky') return;
+            var top = parseFloat(cs.top);
+            if (isNaN(top) || top < haut - 8) return; // pas calé sous l'en-tête : on n'y touche pas
+            if (cs.transitionDuration.split(',').every(function (d) { return parseFloat(d) === 0; })) {
+              el.style.transition = 'top var(--k-base) var(--k-ease)';
+            }
+            collants.push({ el: el, ecart: top - haut });
+          });
+          caler();
+        }
+        function caler() {
+          var cache = html.classList.contains('k-entete-cache'), replie = html.classList.contains('k-entete-replie');
+          var bas = cache ? 0 : hw.offsetHeight - (replie && ban ? ban.offsetHeight : 0);
+          collants.forEach(function (c) { c.el.style.top = (cache || replie) ? Math.round(bas + c.ecart) + 'px' : ''; });
+        }
+        new MutationObserver(caler).observe(html, { attributes: true, attributeFilter: ['class'] });
+        var minuteur = null;
+        window.addEventListener('resize', function () { clearTimeout(minuteur); minuteur = setTimeout(relever, 250); });
+        if (window.requestIdleCallback) window.requestIdleCallback(relever, { timeout: 1500 }); else setTimeout(relever, 300);
+      }
+
+      /* ---------- 12 : logos qui défilent, liés à la compatibilité ---------- */
+
+      function logos() {
+        $$('.logo-marquee').forEach(function (m) {
+          if (m.hasAttribute('data-k-lien')) return;
+          m.setAttribute('data-k-lien', '');
+          m.setAttribute('role', 'link');
+          m.setAttribute('tabindex', '0');
+          m.setAttribute('aria-label', 'Voir les véhicules compatibles');
+          var aller = function () { location.href = '/compatibilite'; };
+          m.addEventListener('click', aller);
+          m.addEventListener('keydown', function (e) { if (e.key === 'Enter') aller(); });
+        });
+      }
+
+      /* ---------- 14 : ancres, défilement doux et section repérée ---------- */
+
+      function ancres() {
+        window.addEventListener('click', function (e) {
+          var a = e.target.closest && e.target.closest('a[href^="#"]');
+          if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+          var id = a.getAttribute('href').slice(1);
+          if (!id || !a.closest('.main-wrapper')) return;
+          var cible = document.getElementById(decodeURIComponent(id));
+          if (!cible) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          var hw = document.querySelector('.header-wr');
+          var haut = hw ? Math.max(0, Math.min(hw.getBoundingClientRect().bottom, 96)) : 0;
+          var y = cible.getBoundingClientRect().top + window.scrollY - haut - 24;
+          html.classList.remove('k-entete-cache');
+          if (lenis) lenis.scrollTo(y, { duration: 1.1 });
+          else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+          var titre = cible.matches('h1, h2, h3') ? cible : cible.querySelector('h2, h3');
+          if (!titre) return;
+          var dernierY = -1, stable = 0, t0 = Date.now();
+          (function attendre() {
+            if (Math.abs(window.scrollY - dernierY) < 1) stable++; else stable = 0;
+            dernierY = window.scrollY;
+            if (stable < 6 && Date.now() - t0 < 2000) return requestAnimationFrame(attendre);
+            flash(titre, 'k-repere', 1900);
+          })();
+        }, true);
+      }
+
+      /* ---------- 30 à 33 : FAQ et accordéons à image ---------- */
+
+      function accordeons(gsap, motion) {
+        var interne = false;
+
+        // 31 : une seule question ouverte par liste, et la question cliquée ne bouge pas
+        // quand la réponse ouverte au-dessus se referme. FAQ seulement : sur les accordéons à image
+        // (accueil), décaler la page faisait sauter l'image de gauche.
+        document.addEventListener('click', function (e) {
+          if (interne) return;
+          var t = e.target.closest && e.target.closest('.faq_toggle');
+          if (!t) return;
+          var dd = t.closest('.faq_dropdown, .tabs-component_dropdown');
+          var doc0 = t.getBoundingClientRect().top + window.scrollY;   // position dans la page, avant tout changement
+          setTimeout(function () {
+            if (dd && dd.classList.contains('is-open') && dd.classList.contains('faq_dropdown')) {
+              var groupe = dd.closest('.faq_accordion') || (dd.parentElement && dd.parentElement.parentElement) || document;
+              var autres = $$('.faq_dropdown.is-open', groupe).filter(function (x) { return x !== dd; });
+              interne = true;
+              autres.forEach(function (x) { var tg = x.querySelector('.faq_toggle'); if (tg) tg.click(); });
+              interne = false;
+            }
+            // On compense seulement le décalage de mise en page, jamais le défilement de la personne.
+            var avant = doc0, debut = performance.now();
+            (function tenir() {
+              var maintenant = t.getBoundingClientRect().top + window.scrollY;
+              var d = maintenant - avant;
+              if (Math.abs(d) > 0.5) {
+                if (lenis) lenis.scrollTo(window.scrollY + d, { immediate: true, force: true });
+                else window.scrollTo(window.scrollX, window.scrollY + d);
+                avant = maintenant;
+              }
+              if (performance.now() - debut < 650) requestAnimationFrame(tenir);
+            })();
+          }, 0);
+        }, true);
+
+        // 32, 33 : trait qui glisse sur l'élément ouvert, image qui respire au changement
+        $$('.tabs-component_page-slot').forEach(function (slot) {
+          var trait = document.createElement('span');
+          trait.className = 'k-trait';
+          trait.setAttribute('aria-hidden', 'true');
+          slot.classList.add('k-trait-hote');
+          slot.appendChild(trait);
+          var bloc = slot.parentElement, img = bloc && bloc.querySelector('.tabs-component_img');
+          // Identité de l'image : attributs src/srcset (currentSrc change quand le navigateur prend une autre taille).
+          var ident = function () { return img ? (img.getAttribute('src') || '') + '|' + (img.getAttribute('srcset') || '') : ''; };
+          var actif = null, source = ident();
+          function placer() {
+            var o = slot.querySelector('.tabs-component_dropdown.is-open');
+            if (!o) { trait.style.opacity = '0'; return; }
+            trait.style.top = o.offsetTop + 'px';
+            trait.style.height = o.offsetHeight + 'px';
+            trait.style.opacity = '1';
+            // Fondu seulement si l'image change vraiment (sur l'accueil, c'est toujours la même photo).
+            var src = ident();
+            if (o !== actif && actif !== null && img && motion && src !== source) {
+              gsap.fromTo(img, { opacity: 0.6 }, { opacity: 1, duration: 0.5, ease: CFG.ease, clearProps: 'opacity' });
+            }
+            source = src;
+            actif = o;
+          }
+          $$('.tabs-component_dropdown', slot).forEach(function (d) {
+            new MutationObserver(function () { placer(); }).observe(d, { attributes: true, attributeFilter: ['class'] });
+          });
+          if (window.ResizeObserver) new ResizeObserver(placer).observe(slot);
+          placer();
+          if (actif === null) actif = false;
+        });
+      }
+
+      /* ---------- 34 à 42 : « Mon devis » ---------- */
+
+      // Écoutes posées dès l'exécution du script : en tête de page, elles passent avant celles
+      // du script du devis (pied de page), ce qui permet d'animer la fermeture et le retrait.
+      function anime() { return !!window.gsap && !reduce; }
+      var boutonClic = null, dernierClic = null;
+      function ecoutes() {
+        // 34 : fermeture animée des deux volets (« Mon devis » et demande de devis)
+        var passe = false;
+        // Tous les volets latéraux (devis, Mon devis, compatibilités, comparateur), depuis KapamVolets 1.1.
+        function volet(el) { var m = el && el.closest('.modal_van-compatible'); return m && m.querySelector('.modal-compat_carte') ? m : null; }
+        function fermerAnime(m, suite) {
+          if (!anime()) { suite(); return; }
+          if (m._kMorph && m._kMorph.fermer(suite)) return; // retour vers le bouton de départ
+          m.classList.add('k-volet-sort');
+          setTimeout(function () { suite(); m.classList.remove('k-volet-sort'); }, 270);
+        }
+        window.addEventListener('click', function (e) {
+          if (passe) return;
+          var f = e.target.closest && e.target.closest('[data-modal-fermer]');
+          var m = f && volet(f);
+          if (!m || !shown(m)) return;
+          e.preventDefault(); e.stopImmediatePropagation();
+          fermerAnime(m, function () { passe = true; f.click(); passe = false; });
+        }, true);
+        window.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape' || passe) return;
+          var m = $$('.modal_van-compatible').filter(function (x) { return shown(x) && x.querySelector('.modal-compat_carte'); })[0];
+          var f = m && m.querySelector('[data-modal-fermer]');
+          if (!f) return;
+          e.preventDefault(); e.stopImmediatePropagation();
+          fermerAnime(m, function () { passe = true; f.click(); passe = false; });
+        }, true);
+
+        // 35, 42 : bouton d'ajout et point de départ de la modale du premier ajout
+        function noter(e) {
+          if (e.type === 'pointerdown') dernierClic = { x: e.clientX, y: e.clientY, t: Date.now() };
+          if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+          var b = e.target.closest && e.target.closest('input[type="submit"], button, a');
+          if (!b) return;
+          var txt = (b.value || b.textContent || '').trim();
+          if (/^Ajouter à mon devis$/.test(txt)) boutonClic = { el: b, t: Date.now() };
+        }
+        window.addEventListener('pointerdown', noter, true);
+        window.addEventListener('keydown', noter, true);
+
+        // 39 : retrait d'une ligne, qui se replie, puis « Annuler » pendant 5 s
+        var passeRetrait = false;
+        window.addEventListener('click', function (e) {
+          if (passeRetrait) return;
+          var MD = window.kapamMonDevis;
+          var btn = e.target.closest && e.target.closest('.devis-recap_ligne [data-action="retirer"]');
+          if (!btn || !MD || !MD.lignes) return;
+          var ligne = btn.closest('.devis-recap_ligne');
+          if (!ligne) return;
+          // On garde l'état du devis tel qu'il est enregistré (éléments ajoutés et configuration),
+          // pour le remettre à l'identique si la personne clique « Annuler ».
+          var sauve = {};
+          try { Object.keys(localStorage).forEach(function (k) { if (/^kapam\.(devis|config)\./.test(k)) sauve[k] = localStorage.getItem(k); }); } catch (err) { return; }
+          e.preventDefault(); e.stopImmediatePropagation();
+          var corps = ligne.closest('.devis-recap_corps');
+          var suite = function () {
+            passeRetrait = true; btn.click(); passeRetrait = false;
+            setTimeout(function () { annuler(corps, sauve); }, 30);
+          };
+          if (!anime()) { suite(); return; }
+          ligne.style.overflow = 'hidden';
+          window.gsap.to(ligne, { height: 0, opacity: 0, marginTop: 0, marginBottom: 0, paddingTop: 0, paddingBottom: 0, duration: 0.28, ease: 'power2.in', onComplete: suite });
+        }, true);
+        function restaurer(sauve) {
+          try {
+            Object.keys(localStorage).forEach(function (k) { if (/^kapam\.(devis|config)\./.test(k) && !(k in sauve)) localStorage.removeItem(k); });
+            Object.keys(sauve).forEach(function (k) { localStorage.setItem(k, sauve[k]); });
+            // Le devis se met à jour sur l'évènement storage (celui des autres onglets).
+            ['kapam.devis.v1', 'kapam.config.v1'].forEach(function (k) { window.dispatchEvent(new StorageEvent('storage', { key: k })); });
+          } catch (err) { /* rien */ }
+        }
+        function annuler(corps, sauve) {
+          if (!corps) return;
+          var ancien = corps.querySelector('.k-annuler'); if (ancien) ancien.remove();
+          var bar = document.createElement('div');
+          bar.className = 'k-annuler';
+          bar.setAttribute('role', 'status');
+          var p = document.createElement('span');
+          p.textContent = 'Élément retiré de votre devis.';
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = 'Annuler';
+          bar.appendChild(p); bar.appendChild(b);
+          // Si le volet s'est refermé (dernière ligne retirée), « Annuler » s'affiche à part.
+          if (shown(corps)) {
+            var liste = corps.querySelector('.devis-recap_liste');
+            corps.insertBefore(bar, liste || corps.firstChild);
+          } else {
+            bar.classList.add('k-annuler-flottant');
+            document.body.appendChild(bar);
+          }
+          var minuterie = setTimeout(function () { bar.remove(); }, 5000);
+          b.addEventListener('click', function () { clearTimeout(minuterie); bar.remove(); restaurer(sauve); });
+        }
+
+        // 41 : envoi d'une demande, chargement dans le bouton puis coche tracée sur le message de réception
+        window.addEventListener('submit', function (e) {
+          var form = e.target;
+          if (!form || !form.closest || !form.closest('.devis-drawer_form-block, .devis_overlay, .devis_boite')) return;
+          var b = form.querySelector('[type="submit"]');
+          if (!b) return;
+          b.classList.add('k-envoi');
+          var bloc = form.closest('.w-form') || form.parentElement;
+          var fin = bloc && bloc.querySelector('.w-form-done'), rate = bloc && bloc.querySelector('.w-form-fail');
+          var t0 = Date.now();
+          (function guetter() {
+            if (fin && shown(fin)) { b.classList.remove('k-envoi'); coche(fin); return; }
+            if ((rate && shown(rate)) || Date.now() - t0 > 20000) { b.classList.remove('k-envoi'); return; }
+            setTimeout(guetter, 150);
+          })();
+        }, true);
+      }
+      function coche(fin) {
+        if (fin.querySelector('.k-coche')) return;
+        fin.insertAdjacentHTML('afterbegin', '<svg class="k-coche" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="#1f7a4d" stroke-width="2"/><path d="M14 22.5l5.5 5.5L30 17" fill="none" stroke="#1f7a4d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      }
+      api._coche = coche;
+
+      /* ---------- 34 bis : morphing ---------- */
+
+      // Découpe (clip-path) qui ne laisse voir que le rectangle r, dans la boîte b.
+      // rayon : un nombre, ou quatre (haut gauche, haut droit, bas droit, bas gauche).
+      function decoupe(r, b, rayon) {
+        var px = function (v) { return Math.round(v) + 'px'; };
+        var ry = [].concat(rayon);
+        if (ry.length < 4) ry = [ry[0], ry[0], ry[0], ry[0]];
+        return 'inset(' + px(r.top - b.top) + ' ' + px(b.right - r.right) + ' ' + px(b.bottom - r.bottom) + ' ' + px(r.left - b.left) + ' round ' + ry.map(px).join(' ') + ')';
+      }
+      // Rayons des quatre coins d'un élément (feuille du bas sur mobile : coins du bas à 0).
+      function rayons(el) {
+        var cs = getComputedStyle(el);
+        return ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map(function (k) { return parseFloat(cs[k]) || 0; });
+      }
+      function couleur(el) {
+        var c = getComputedStyle(el).backgroundColor;
+        return /rgba\(.*,\s*0\)$|transparent/.test(c) ? null : c;
+      }
+
+      // Coin supérieur droit de l'écran : point de départ (et d'arrivée) des morphings.
+      // b : boîte de référence (la place réservée à la barre de défilement n'en fait pas partie).
+      function coin(b) { return { top: b.top, right: b.right, bottom: b.top, left: b.right }; }
+      // Ouverture qui démarre tout de suite et se pose en douceur (pas de temps mort au début).
+      var MORPH = { ouvre: 560, ferme: 360, contenu: 0.62, rayon: 32, easeOuvre: 'cubic-bezier(.32,.72,0,1)', easeFerme: 'cubic-bezier(.65,0,.35,1)' };
+
+      // Le volet s'ouvre : une forme part du coin supérieur droit et grandit jusqu'au volet.
+      // Le contenu n'arrive qu'une fois la forme presque à sa taille.
+      function morphVolet(m) {
+        var carte = m.querySelector(':scope > .modal-compat_carte') || m.querySelector('.modal-compat_carte'), ov = m.querySelector('.modal-compat_overlay');
+        if (!carte) return;
+        m.classList.add('k-morph');
+        var rc = carte.getBoundingClientRect(), vue = m.getBoundingClientRect();
+        var fond = couleur(carte) || '#fff';
+        var rayonCarte = rayons(carte);
+        var forme = document.createElement('div');
+        forme.className = 'k-morphe';
+        forme.style.background = fond;
+        m.insertBefore(forme, carte);
+        var dur = MORPH.ouvre, debut = Math.round(dur * MORPH.contenu);
+        // forwards : la forme garde sa découpe finale jusqu'à son retrait.
+        forme.animate([{ clipPath: decoupe(coin(vue), vue, MORPH.rayon) }, { clipPath: decoupe(rc, vue, rayonCarte) }],
+          { duration: dur, easing: MORPH.easeOuvre, fill: 'forwards' });
+        if (ov) ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });
+        // La forme blanche reste sous le volet tant qu'il n'est pas entièrement opaque (sinon il clignote).
+        carte.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: debut, easing: 'linear', fill: 'backwards' })
+          .onfinish = function () { forme.remove(); };
+        $$(':scope > *', carte).filter(shown).forEach(function (el, i) {
+          el.animate([{ transform: 'translateY(14px)' }, { transform: 'none' }],
+            { duration: 450, delay: debut + i * 50, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+        });
+        // Fermeture : le contenu s'efface d'abord, puis la forme repart vers le coin.
+        m._kMorph = {
+          fermer: function (suite) {
+            var rc2 = carte.getBoundingClientRect(), vue2 = m.getBoundingClientRect();
+            var f = document.createElement('div');
+            f.className = 'k-morphe';
+            f.style.background = fond;
+            m.insertBefore(f, carte);
+            carte.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
+            if (ov) ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MORPH.ferme, delay: 80, fill: 'forwards' });
+            // fill both : découpée dès la première image, même pendant le délai (sinon flash blanc plein écran).
+            f.animate([{ clipPath: decoupe(rc2, vue2, rayonCarte) }, { clipPath: decoupe(coin(vue2), vue2, MORPH.rayon) }],
+              { duration: MORPH.ferme, delay: 80, easing: MORPH.easeFerme, fill: 'both' }).onfinish = function () {
+              suite();
+              f.remove();
+              carte.getAnimations().forEach(function (x) { x.cancel(); });
+              if (ov) ov.getAnimations().forEach(function (x) { x.cancel(); });
+              m.classList.remove('k-morph');
+            };
+            m._kMorph = null;
+            return true;
+          }
+        };
+      }
+
+      function monDevis(gsap, motion) {
+        var MD = window.kapamMonDevis;
+
+        // 38, 44, 48 : montants qui roulent (sous-total du volet, prix des fiches, total du configurateur)
+        $$('[data-champ="total"], .fiche-kit_prix_montant, [data-barre="total"]').forEach(rouleur);
+
+        // 42 : la modale du premier ajout part du bouton cliqué
+        $$('.devis-onboarding').forEach(function (ob) {
+          // On ne regarde que display : nos propres changements d'opacité ne doivent pas relancer l'animation.
+          var affiche = function () { return getComputedStyle(ob).display !== 'none'; };
+          var vu = affiche();
+          new MutationObserver(function () {
+            var v = affiche();
+            if (v && !vu && motion) {
+              var r = ob.getBoundingClientRect();
+              var o = dernierClic && Date.now() - dernierClic.t < 3000 ? (dernierClic.x - r.left) + 'px ' + (dernierClic.y - r.top) + 'px' : '50% 50%';
+              gsap.fromTo(ob, { scale: 0.6, autoAlpha: 0, transformOrigin: o }, { scale: 1, autoAlpha: 1, duration: 0.35, ease: CFG.ease, clearProps: 'transform,opacity,visibility,transformOrigin' });
+            }
+            vu = v;
+          }).observe(ob, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+        });
+
+        // 34 bis : morphing des volets
+        if (motion) $$('.modal_van-compatible').forEach(function (m) {
+          if (!m.querySelector('.modal-compat_carte')) return;
+          var vu = shown(m);
+          new MutationObserver(function () {
+            var v = shown(m);
+            if (v && !vu) morphVolet(m);
+            vu = v;
+          }).observe(m, { attributes: true, attributeFilter: ['style', 'class'] });
+        });
+
+        // Menu mobile : le panneau grandit depuis le coin supérieur droit
+        if (motion) $$('.nav_content').forEach(function (c) {
+          var ouvert = c.classList.contains('is-open'), enCours = null;
+          new MutationObserver(function () {
+            var o = c.classList.contains('is-open');
+            if (o === ouvert) return;
+            ouvert = o;
+            if (enCours) { (enCours._efface || []).forEach(function (x) { x.cancel(); }); enCours.cancel(); enCours = null; }
+            c.classList.remove('k-menu-morph', 'k-menu-sort');
+            if (o) {
+              c.classList.add('k-menu-morph');
+              var rc = c.getBoundingClientRect();
+              enCours = c.animate([{ clipPath: decoupe(coin(rc), rc, MORPH.rayon) }, { clipPath: decoupe(rc, rc, 0) }],
+                { duration: MORPH.ouvre, easing: MORPH.easeOuvre });
+              enCours.onfinish = function () { enCours = null; setTimeout(function () { c.classList.remove('k-menu-morph'); }, 1200); };
+            } else {
+              c.classList.add('k-menu-sort');
+              var rf = c.getBoundingClientRect();
+              var efface = $$(':scope > *', c).map(function (x) { return x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }); });
+              enCours = c.animate([{ clipPath: decoupe(rf, rf, 0) }, { clipPath: decoupe(coin(rf), rf, MORPH.rayon) }],
+                { duration: MORPH.ferme, delay: 80, easing: MORPH.easeFerme, fill: 'both' });
+              enCours._efface = efface;
+              enCours.onfinish = function () {
+                // Le panneau repart hors écran d'un coup (il est entièrement découpé), puis on rend la main au site.
+                c.style.transition = 'none';
+                c.classList.remove('k-menu-sort');
+                void c.offsetWidth;
+                if (enCours) { (enCours._efface || []).forEach(function (x) { x.cancel(); }); enCours.cancel(); }
+                enCours = null;
+                requestAnimationFrame(function () { c.style.transition = ''; });
+              };
+            }
+          }).observe(c, { attributes: true, attributeFilter: ['class'] });
+        });
+
+        // 40 : rien à faire en JS, la teinte suit aria-pressed (CSS)
+
+        if (!MD || !MD.abonner || !MD.lignes) return;
+
+        // 35 : le bouton d'ajout confirme « ✓ Ajouté à votre devis » pendant 2 s
+        function confirmer(b) {
+          if (b.__kAjoute) return;
+          b.__kAjoute = true;
+          var estInput = b.tagName === 'INPUT';
+          var cible = estInput ? null : (function trouver(n) { var k = [].filter.call(n.children, function (c) { return /Ajouter à mon devis/.test(c.textContent); })[0]; return k ? trouver(k) : n; })(b);
+          var avant = estInput ? b.value : cible.textContent;
+          if (estInput) b.value = '✓ Ajouté à votre devis'; else cible.textContent = '✓ Ajouté à votre devis';
+          b.classList.add('k-ajoute');
+          setTimeout(function () {
+            if (estInput) b.value = avant; else cible.textContent = avant;
+            b.classList.remove('k-ajoute');
+            b.__kAjoute = false;
+          }, 2000);
+        }
+
+        // 38 : la ligne ajoutée est surlignée ; 35 : confirmation sur le bouton
+        function cles() { return MD.lignes().map(function (l) { return l.cle + '|' + (l.quantite || 1); }); }
+        var avant = cles();
+        MD.abonner(function () {
+          var apres = cles();
+          var nouvelles = apres.filter(function (c) { return avant.indexOf(c) < 0; }).map(function (c) { return c.split('|')[0]; });
+          avant = apres;
+          if (!nouvelles.length) return;
+          if (boutonClic && Date.now() - boutonClic.t < 2500) { confirmer(boutonClic.el); boutonClic = null; }
+          requestAnimationFrame(function () {
+            nouvelles.forEach(function (cle) {
+              $$('.devis-recap_liste .devis-recap_ligne').forEach(function (l) {
+                if (l.getAttribute('data-ligne') === cle) flash(l, 'k-nouvelle', 1700);
+              });
+            });
+          });
+        });
+      }
+
+      /* ---------- 43 à 45 : fiche kit ---------- */
+
+      function ficheKit(gsap, motion) {
+        var hote = document.querySelector('.k3f-hote');
+        if (!hote) return;
+
+        // 45 : le nom du coloris ou de la finition change en fondu
+        // Les sélecteurs sont reconstruits à chaque choix : on écoute leur conteneur stable
+        // et on compare les libellés d'un rendu à l'autre.
+        $$('.k3f-selecteurs').forEach(function (zone) {
+          var lire = function () { return $$('.k3f-choisi', zone).map(function (c) { return c.textContent; }); };
+          var avant = lire();
+          new MutationObserver(function () {
+            var choisis = $$('.k3f-choisi', zone), apres = lire();
+            if (motion) choisis.forEach(function (c, i) {
+              if (avant[i] != null && avant[i] !== apres[i]) flash(c, 'k-fondu', 300);
+            });
+            avant = apres;
+          }).observe(zone, { childList: true, characterData: true, subtree: true });
+        });
+
+        // Le moteur 3D se charge après ce script : on le lit au moment de s'en servir.
+        var cv = function () { return hote.querySelector('canvas'); };
+
+        // 44 : fondu de la 3D quand on change de finition ou de tissu
+        window.addEventListener('click', function (e) {
+          var T = window.__k3d;
+          if (!motion || !T || !T.image) return;
+          var b = e.target.closest && e.target.closest('.k3f-choix, .k3f-pastille');
+          var c = cv();
+          if (!b || !c || b.getAttribute('aria-pressed') === 'true' || !shown(c)) return;
+          var url;
+          try { url = T.image(1); } catch (err) { return; }
+          if (typeof url !== 'string' || url.indexOf('data:') !== 0) return;
+          // L'instantané se pose en position fixe sur la 3D : aucun parent n'est modifié.
+          var r = c.getBoundingClientRect();
+          var im = new Image();
+          im.className = 'k-instantane';
+          im.alt = '';
+          im.src = url;
+          im.style.left = r.left + 'px'; im.style.top = r.top + 'px';
+          im.style.width = r.width + 'px'; im.style.height = r.height + 'px';
+          im.style.borderRadius = getComputedStyle(c).borderRadius;
+          document.body.appendChild(im);
+          setTimeout(function () { im.style.opacity = '0'; }, 120);
+          setTimeout(function () { im.remove(); }, 700);
+        }, true);
+
+        // 43 : un quart de tour lent à l'arrivée, arrêté dès qu'on touche la 3D
+        if (!motion) return;
+        var fini = false, arret = false;
+        ['pointerdown', 'wheel', 'touchstart'].forEach(function (t) {
+          hote.addEventListener(t, function (e) { if (e.isTrusted) arret = true; }, { capture: true, passive: true });
+        });
+        var essais = 0;
+        (function attendre() {
+          if (fini || arret || essais++ > 60) return;
+          var c = cv();
+          var F = window.kapamFiche3d;
+          if (!F || !F.pret || !F.pret() || !c || !shown(c)) return setTimeout(attendre, 250);
+          var r = c.getBoundingClientRect();
+          var visible = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+          if (visible < r.height * 0.6) return setTimeout(attendre, 400);
+          fini = true;
+          setTimeout(function () { if (!arret) quartDeTour(c); }, 700);
+        })();
+        function quartDeTour(c) {
+          var r = c.getBoundingClientRect();
+          var x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+          var opts = function (x) { return { bubbles: true, cancelable: true, clientX: x, clientY: y0, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1 }; };
+          var total = (Math.PI / 2) / 0.008;          // le moteur tourne de 0,008 rad par pixel
+          var o = { d: 0 }, dernier = 0;
+          c.dispatchEvent(new PointerEvent('pointerdown', opts(x0)));
+          var tw = gsap.to(o, {
+            d: total, duration: 2.6, ease: 'sine.inOut',
+            onUpdate: function () {
+              if (arret) { tw.kill(); fin(); return; }
+              var x = x0 - o.d;
+              if (Math.abs(o.d - dernier) >= 0.5) { c.dispatchEvent(new PointerEvent('pointermove', opts(x))); dernier = o.d; }
+            },
+            onComplete: fin
+          });
+          function fin() { var p = opts(x0 - o.d); p.buttons = 0; c.dispatchEvent(new PointerEvent('pointerup', p)); }
+        }
+      }
+
+      /* ---------- 47, 48 : configurateur ---------- */
+
+      function configurateur(gsap, motion) {
+        // 48 : le total de la barre roule (rouleur posé par monDevis), sans agrandissement
+        $$('[data-barre="total"]').forEach(rouleur);
+        if (!motion) return;
+        // 47 : glissement entre étapes, dans le sens du parcours
+        var ordre = function (el) { return parseFloat(el.getAttribute('data-etape')) || 0; };
+        var courant = $$('[data-etape]').filter(function (e) { return !e.classList.contains('masque'); }).map(ordre)[0] || 0;
+        $$('[data-etape]').forEach(function (et) {
+          var masque = et.classList.contains('masque');
+          new MutationObserver(function () {
+            var m = et.classList.contains('masque');
+            if (m === masque) return;
+            masque = m;
+            if (m) return;
+            var n = ordre(et), sens = n >= courant ? 1 : -1;
+            courant = n;
+            gsap.fromTo(et, { autoAlpha: 0, x: 32 * sens }, { autoAlpha: 1, x: 0, duration: 0.4, ease: CFG.ease, clearProps: 'opacity,visibility,transform' });
+          }).observe(et, { attributes: true, attributeFilter: ['class'] });
+        });
+      }
+
+      /* ---------- lancement ---------- */
+
+      function boot() {
+        try {
+          var go = function () { try { start(); } catch (e) { fail(e); } };
+          // polices et SplitText, jamais plus de 1,2 s d'attente en tout
+          var lance = false, t0 = Date.now(), polices = !(document.fonts && document.fonts.ready);
+          var once = function () { if (!lance) { lance = true; go(); } };
+          var verif = function () {
+            if (lance) return;
+            if ((polices && window.SplitText) || Date.now() - t0 > 1200) once();
+            else setTimeout(verif, 40);
+          };
+          if (!polices) document.fonts.ready.then(function () { polices = true; verif(); });
+          verif();
+        } catch (e) { fail(e); }
+      }
+      function fail(e) {
+        try { api.revealAll(); } catch (_) {}
+        html.classList.remove('k-intro');
+        if (window.console) console.warn('[KapamAnim] désactivé :', e);
+      }
+
+      safe('écoutes', ecoutes);
+      safe('gouttière', function () {
+        var verif = function () {
+          var b = document.body, ho = getComputedStyle(html).overflowY, bo = b ? getComputedStyle(b).overflowY : '';
+          html.classList.toggle('k-gouttiere', /hidden|clip/.test(ho) || /hidden|clip/.test(bo));
+        };
+        var mo = new MutationObserver(verif);
+        mo.observe(html, { attributes: true, attributeFilter: ['class', 'style'] });
+        var corps = function () { if (document.body) mo.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] }); };
+        if (document.body) corps(); else document.addEventListener('DOMContentLoaded', corps);
+      });
+      // Cartes : dès que la page est lue (la flèche remplace « Voir le van » avant l'affichage)
+      var pret = function () { safe('cartes van et réalisations', cartes2); };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pret); else pret();
+      window.addEventListener('load', function () { try { cartesVan(); } catch (e) {} });
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+      else boot();
+    })();
   });
 
   /* ---------- Pied de page : page lue en entier, avant les modules différés ---------- */
