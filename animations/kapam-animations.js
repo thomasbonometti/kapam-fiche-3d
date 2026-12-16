@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.9.1 (16/12/2026)
+ * Kapam · animations du site · v0.9.2 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -43,7 +43,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.9.1';
+  var VERSION = '0.9.2';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -188,7 +188,7 @@
       '.k-rea:hover .k-pastille{clip-path:circle(75% at 50% 50%)}' +
       '.k-rea:hover .k-pastille svg{opacity:1;transform:none;transition-delay:120ms}}',
     /* Accordéons (choix A2 et A4 du 16/12), à la souris seulement */
-    '.k-apercu{margin:0;overflow:hidden;max-height:0;opacity:0;white-space:nowrap;text-overflow:ellipsis;color:#8d7f69;font-size:15px;line-height:1.5;pointer-events:none;transition:max-height 450ms var(--k-ease),opacity 450ms var(--k-ease),margin 450ms var(--k-ease)}',
+    '.k-apercu{contain:inline-size;box-sizing:border-box;max-width:100%;min-width:0;margin:0;overflow:hidden;max-height:0;opacity:0;white-space:nowrap;text-overflow:ellipsis;color:#8d7f69;font-size:15px;line-height:1.5;pointer-events:none;transition:max-height 450ms var(--k-ease),opacity 450ms var(--k-ease),margin 450ms var(--k-ease)}',
     '@media (hover:hover) and (pointer:fine){' +
       '.faq_icon-wr{transition:border-radius 700ms cubic-bezier(.32,.72,0,1),transform 700ms cubic-bezier(.32,.72,0,1)}' +
       '.faq_dropdown:hover .faq_icon-wr{border-radius:50%;transform:rotate(90deg)}' +
