@@ -6,6 +6,7 @@ Webflow limite le nombre de scripts appliqués au site. Le 15/12/2026, les 15 sc
 
 - `modules/h*.js` : l'ancienne partie en-tête (styles posés avant l'affichage, vidéos bloquées avant leur chargement). Lancée tout de suite.
 - `modules/f*.js` : l'ancienne partie pied de page. Lancée quand la page est lue en entier (`document.readyState` passe à « interactive »), donc après jQuery, webflow.js et le code du pied de page du site, et avant les modules différés (`site.js` de Nathan) : la même place qu'avant.
+- `modules/_archive/` : modules retirés du script, gardés pour revenir en arrière (non construits). Le 16/12/2026, KapamEspacements y est passé, et le CSS de KapamMobileRythme, KapamMobileRetours et KapamMobilePagination est passé dans l'embed Global Styles de Webflow (plan d'harmonisation UI, lot 4) : ces modules ne gardent que leur comportement (écart des carrousels, séparateur de la réassurance, pagination).
 - Chaque module tourne dans un `try/catch` : une erreur dans l'un n'arrête pas les autres. L'état est lisible dans la console : `window.__kapamSite` (version, modules lancés, erreurs).
 - Chaque fichier de module garde en tête le nom, la version et l'adresse de l'ancien script.
 

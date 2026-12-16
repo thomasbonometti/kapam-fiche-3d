@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.6.0).
+/*! Kapam · script unique du site (KapamSite 1.7.0).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
-   En-tête : KapamEspacements, KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations.
+   En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.6.0', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.7.0', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -15,13 +15,6 @@
   }
 
   /* ---------- En-tête : tout de suite ---------- */
-  lance('KapamEspacements', function () {
-    /* KapamEspacements 1.1.0 (en-tête). Règle d'espacement : deux sections blanches qui se suivent, la seconde perd son espace du haut (14/12).
-       Ancien script de site Webflow « kapamespacements », chargé depuis :
-       https://cdn.prod.website-files.com/6ac3519e411de703f70bb579%2F689e5ba67671442434f3ca35%2F6b205d7f249e5595176ea59e%2Fkapamespacements-1.1.0.js
-    */
-    (function(){var a='section:not([class]),section[class=""],section.mobile-overflow-hidden,section.section_comparison';var c=':is('+a+')+:is('+a+')>[class*="padding-section"]{padding-top:0!important}';var s=document.getElementById('kapam-espacements');if(!s){s=document.createElement('style');s.id='kapam-espacements';document.head.appendChild(s);}s.textContent=c;})();
-  });
   lance('KapamVideosMobile', function () {
     /* KapamVideosMobile 1.1.0 (en-tête). Vidéos : bloque le chargement des vidéos de fond (menu sur mobile, configurateur) jusqu'à leur approche. Doit tourner pendant la lecture de la page.
        Ancien script de site Webflow « kapamvideosmobile », chargé depuis :
@@ -38,25 +31,28 @@
     if(!Q.length)return;if(!('IntersectionObserver'in window)){Q.forEach(relance);return}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);relance(e.target)}})},{rootMargin:'300px 0px'});Q.forEach(function(v){io.observe(v)})})})();
   });
   lance('KapamMobileRythme', function () {
-    /* KapamMobileRythme 1.1.0 (en-tête). Mobile : rythme vertical des sections et écart des carrousels.
+    /* KapamMobileRythme 1.2.0 (en-tête). Mobile : écart de 12 px entre les cartes des carrousels.
+       16/12/2026 : le CSS du rythme vertical est passé dans Webflow (embed Global Styles, plan d'harmonisation UI, lot 4).
        Ancien script de site Webflow « kapammobilerythme », chargé depuis :
        https://cdn.prod.website-files.com/6ac3519e411de703f70bb579%2F689e5ba67671442434f3ca35%2F6b2148f8b7ea24dd225fab65%2Fkapammobilerythme-1.1.0.js
     */
-    (function(){var c='@media (max-width:767px){.padding-global.mob-padding-section-40{padding-top:64px !important;padding-bottom:64px !important;}.padding-global.mob-padding-top-56,.padding-global.mob-padding-top-40{padding-top:64px !important;}.swiper.is-argument{padding-top:24px !important;}.flex-h-bottom-sb.is-home-offres,.flex-h-bottom-sb.is-home-rea{row-gap:24px !important;}.flex-h-bottom-sb.is-home-offres{padding-bottom:24px !important;}a.home_rea_une.w-inline-block{margin-top:24px !important;}.faq_component_text-wr .spacer-30{height:24px !important;}[data-wf--kam-cta-final--variant="3-photo-plein-cadre"] .ctaf_texte{padding-top:32px !important;row-gap:32px !important;}[data-wf--kam-cta-final--variant="3-photo-plein-cadre"] .ctaf_titre-wr{row-gap:16px !important;}.footer_row-top{row-gap:32px !important;padding-bottom:32px !important;}.fiche_autre-kit_grid,.fiche-acc_fond .offres_grid,.rea-v2_autres-liste{gap:12px !important;}}';var s=document.getElementById('kapam-mobile-rythme');if(!s){s=document.createElement('style');s.id='kapam-mobile-rythme';document.head.appendChild(s);}s.textContent=c;})();(function(){var mq=window.matchMedia('(max-width:767px)'),G=12;function fix(){document.querySelectorAll('.swiper').forEach(function(el){var s=el.swiper;if(!s||el.parentElement.closest('.swiper-slide'))return;if(s.params.slidesPerView===1)return;if(s.__kGap===undefined){s.__kGap=s.params.spaceBetween;s.on('breakpoint',function(){setTimeout(fix,0)});}var v=mq.matches?G:s.__kGap;if(s.params.spaceBetween!==v){s.params.spaceBetween=v;s.update();}});}window.addEventListener('load',function(){setTimeout(fix,60)});if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(fix,60)});})();
+    (function(){var mq=window.matchMedia('(max-width:767px)'),G=12;function fix(){document.querySelectorAll('.swiper').forEach(function(el){var s=el.swiper;if(!s||el.parentElement.closest('.swiper-slide'))return;if(s.params.slidesPerView===1)return;if(s.__kGap===undefined){s.__kGap=s.params.spaceBetween;s.on('breakpoint',function(){setTimeout(fix,0)});}var v=mq.matches?G:s.__kGap;if(s.params.spaceBetween!==v){s.params.spaceBetween=v;s.update();}});}window.addEventListener('load',function(){setTimeout(fix,60)});if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(fix,60)});})();
   });
   lance('KapamMobileRetours', function () {
-    /* KapamMobileRetours 1.1.0 (en-tête). Mobile : retours de Thomas (CTA final, FAQ, logos, réassurance).
+    /* KapamMobileRetours 1.2.0 (en-tête). Mobile : séparateur « · » de la réassurance du CTA final, à masquer en mobile.
+       16/12/2026 : le CSS est passé dans Webflow (embed Global Styles, plan d'harmonisation UI, lot 4).
        Ancien script de site Webflow « kapammobileretours », chargé depuis :
        https://cdn.prod.website-files.com/6ac3519e411de703f70bb579%2F689e5ba67671442434f3ca35%2F6b214f40a9e059f464e30587%2Fkapammobileretours-1.1.0.js
     */
-    (function(){var c='@media (max-width:767px){.home_section-logo .logo-baner_collec{padding-bottom:0 !important;}.final-cat_type_section{overflow:hidden;}.final-cat_type_section .kapam-cta-video{top:-120px !important;bottom:auto !important;height:466px !important;}.ctaf_section[data-wf--kam-cta-final--variant="3-photo-plein-cadre"]{padding:0 20px 40px !important;}[data-wf--kam-cta-final--variant="3-photo-plein-cadre"] .ctaf_carte{padding:0 12px 12px !important;}[data-wf--kam-cta-final--variant="3-photo-plein-cadre"] .ctaf_media{position:relative !important;inset:auto !important;order:-1;width:auto !important;height:auto !important;aspect-ratio:4 / 3;margin:0 -12px;border-radius:16px 16px 0 0;overflow:hidden;}[data-wf--kam-cta-final--variant="3-photo-plein-cadre"] .ctaf_texte{margin-top:-48px;}section.mobile-overflow-hidden+section.overflow-hidden:has(.is-argument)>[class*="padding-section"]{padding-top:0 !important;}.faq_component:has(>.faq_component_text-wr .button-primary){gap:0}.faq_component_text-wr:has(.button-primary){display:contents}.faq_component:has(>.faq_component_text-wr .button-primary)>:not(.faq_component_text-wr){order:1}.faq_component_text-wr>.spacer-30~*{order:2}.faq_component_text-wr>.spacer-30+:is(.button-primary,:has(.button-primary)){margin-top:24px}.faq_component_text-wr>.spacer-30~.spacer-30{height:12px}.faq_dropdown.is-open{background-color:transparent !important}.ctaf_reassurance{text-align:center !important}.ctaf_sep{display:block;height:0;overflow:hidden}}';var s=document.getElementById('kapam-mobile-retours');if(!s){s=document.createElement('style');s.id='kapam-mobile-retours';document.head.appendChild(s);}s.textContent=c;var p=function(){document.querySelectorAll('.ctaf_reassurance').forEach(function(e){if(!e.querySelector('.ctaf_sep'))e.innerHTML=e.innerHTML.replace(' · ','<span class="ctaf_sep"> · </span>')})};document.readyState=='loading'?document.addEventListener('DOMContentLoaded',p):p()})();
+    (function(){var p=function(){document.querySelectorAll('.ctaf_reassurance').forEach(function(e){if(!e.querySelector('.ctaf_sep'))e.innerHTML=e.innerHTML.replace(' · ','<span class="ctaf_sep"> · </span>')})};document.readyState=='loading'?document.addEventListener('DOMContentLoaded',p):p()})();
   });
   lance('KapamMobilePagination', function () {
-    /* KapamMobilePagination 1.3.0 (en-tête). Mobile : pagination des carrousels et échelle typo.
+    /* KapamMobilePagination 1.4.0 (en-tête). Mobile : pagination des carrousels.
+       16/12/2026 : l'échelle typo mobile est passée dans Webflow (embed Global Styles, plan d'harmonisation UI, lot 4).
        Ancien script de site Webflow « kapammobilepagination », chargé depuis :
        https://cdn.prod.website-files.com/6ac3519e411de703f70bb579%2F689e5ba67671442434f3ca35%2F6b215d796ff4f00ca2c73465%2Fkapammobilepagination-1.3.0.js
     */
-    (function(){document.head.insertAdjacentHTML('beforeend','<style id="kmp">@media (max-width:767px){.formule_card_image .tag{font-size:11px!important;letter-spacing:-.02em!important;padding:7px!important;width:fit-content!important;max-width:100%!important;white-space:normal!important;line-height:1.35!important}.swiper-mobile-element-wr .swiper-pagination{gap:0!important;height:2px!important;background:#e7e5e4!important;border-radius:2px}.swiper-mobile-element-wr .swiper-pagination-bullet{height:2px!important;margin:0!important;background:0 0!important;border-radius:2px!important}.swiper-mobile-element-wr .swiper-pagination-bullet-active{background:#0c0a09!important}.swiper-mobile-btn-wr{width:auto!important;gap:0!important}.swiper-mobile-element-wr :is(.swiper-button-prev,.swiper-button-next){border:0!important;background:0 0!important;width:40px!important;height:40px!important}.swiper-mobile-element-wr [class*=swiper-button] img{width:18px!important;height:18px!important}.swiper-mobile-element-wr .swiper-button-disabled{opacity:.3!important}h1.heading-style-h1,h1.heading-style-h2,.formule-hero_titre{font-size:32px!important;line-height:1.08!important;letter-spacing:-.02em!important}.fiche-kit_titre,.fiche-van_hero_title,.boutique_h1,.recherche_h1,.rea-post_title{font-size:28px!important;line-height:1.1!important}h2.heading-style-h2{font-size:26px!important;line-height:1.1!important;letter-spacing:-.03em!important}.ctaf_titre,.final-cta_type-1_title{font-family:Rethink,sans-serif!important;font-size:24px!important;line-height:1.1!important;letter-spacing:-.03em!important}.formule_card_title,.slider-argument_title,.slider-vente-van_title{font-family:Geist,sans-serif!important;font-size:18px!important;font-weight:500!important;line-height:1.25!important}.text-size-18:not(.text-mobile-14),.slider-argument_text,.ctaf_accroche{font-size:16px!important;line-height:1.5!important}.faq_title{font-size:16px!important;line-height:1.4!important}}</style>')})();
+    (function(){document.head.insertAdjacentHTML('beforeend','<style id="kmp">@media (max-width:767px){.swiper-mobile-element-wr .swiper-pagination{gap:0!important;height:2px!important;background:#e7e5e4!important;border-radius:2px}.swiper-mobile-element-wr .swiper-pagination-bullet{height:2px!important;margin:0!important;background:0 0!important;border-radius:2px!important}.swiper-mobile-element-wr .swiper-pagination-bullet-active{background:#0c0a09!important}.swiper-mobile-btn-wr{width:auto!important;gap:0!important}.swiper-mobile-element-wr :is(.swiper-button-prev,.swiper-button-next){border:0!important;background:0 0!important;width:40px!important;height:40px!important}.swiper-mobile-element-wr [class*=swiper-button] img{width:18px!important;height:18px!important}.swiper-mobile-element-wr .swiper-button-disabled{opacity:.3!important}}</style>')})();
   });
   lance('KapamAnimations', function () {
     /* KapamAnimations 0.9.3 (en-tête). Animations et survols du site : morphing des volets et du menu
