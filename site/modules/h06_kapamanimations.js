@@ -1,4 +1,4 @@
-/* KapamAnimations 0.10.1 (en-tête). Animations et survols du site : morphing des volets et du menu
+/* KapamAnimations 0.10.2 (en-tête). Animations et survols du site : morphing des volets et du menu
    mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
    sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
    (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -19,10 +19,12 @@
    cartes formule, au survol, le fond fonce, la photo se recadre dans la carte (8 px, rayon 8 px),
    l'étiquette la suit, et le bouton contour se remplit de noir depuis son coin pendant que son
    libellé roule. Le titre ne se souligne plus.
+   0.10.2 (retour de Thomas, 16/12, 15 h 25) : « Comment fonctionne le devis Kapam ? » monte du bas de Mon devis
+   sur un fond assombri, et redescend à la fermeture (croix ou clic sur le fond).
    0.10.1 (retour de Thomas, 16/12, 14 h 42 : pas de passage du vide au plein) : le bouton contour
    passe en fond blanc, en fondu, au lieu de se remplir de noir (choix « Fond blanc », 14 h 45). */
 /*!
- * Kapam · animations du site · v0.10.1 (16/12/2026)
+ * Kapam · animations du site · v0.10.2 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -66,7 +68,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.10.1';
+  var VERSION = '0.10.2';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
@@ -367,6 +369,8 @@
     '@media (max-width:767px){.k-volet-sort .modal-compat_carte{transform:translateY(100%)}}',
     '.k-volet-sort .modal-compat_overlay{opacity:0;transition:opacity 260ms ease}',
     '@media (prefers-reduced-motion:reduce){.modal_van-compatible .modal-compat_carte,.modal_van-compatible .modal-compat_overlay{animation:none}}',
+    /* « Comment fonctionne le devis Kapam ? » : fond assombri sous la feuille */
+    '.modal-compat_carte.is-devis>.k-info-fond{position:absolute;inset:0;z-index:1;border-radius:inherit;background:rgba(12,10,9,.5);cursor:pointer}',
 
     /* 36 : toast, entrée, coche tracée et barre de 3 s */
     '@keyframes kToast{from{opacity:0;transform:translateX(24px)}}',
@@ -1847,8 +1851,63 @@
     };
   }
 
+  // « Comment fonctionne le devis Kapam ? » : la feuille monte du bas de Mon devis, sur un fond
+  // assombri qui la détache du volet ; à la fermeture, elle redescend puis le fond s'efface.
+  function infoDevis(motion) {
+    $$('.devis-info').forEach(function (info) {
+      var carte = info.closest('.modal-compat_carte');
+      if (!carte) return;
+      var fond = null, passe = false, sortie = false;
+      var EASE_OUVRE = 'cubic-bezier(.32,.72,0,1)', EASE_FERME = 'cubic-bezier(.65,0,.35,1)';
+      function ouvert() { return !info.hidden && getComputedStyle(info).display !== 'none'; }
+      function retirerFond() { if (fond) { fond.remove(); fond = null; } }
+      function ouvrir() {
+        retirerFond(); sortie = false;
+        info.getAnimations().forEach(function (a) { a.cancel(); });
+        fond = document.createElement('div');
+        fond.className = 'k-info-fond';
+        fond.setAttribute('aria-hidden', 'true');
+        carte.insertBefore(fond, info);
+        if (!motion) return;
+        fond.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+        info.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 480, easing: EASE_OUVRE });
+        // Le contenu arrive en cascade une fois la feuille bien engagée.
+        Array.prototype.forEach.call(info.children, function (el, i) {
+          el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
+            { duration: 420, delay: 180 + i * 45, easing: EASE_OUVRE, fill: 'backwards' });
+        });
+      }
+      function fermer(suite) {
+        if (!motion || sortie || !fond) { suite(); return; }
+        sortie = true;
+        fond.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards', easing: 'ease-in' });
+        info.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }], { duration: 280, easing: EASE_FERME, fill: 'forwards' })
+          .onfinish = function () { suite(); };
+      }
+      var vu = ouvert();
+      if (vu) ouvrir();
+      new MutationObserver(function () {
+        var v = ouvert();
+        if (v && !vu) ouvrir();
+        if (!v && vu) retirerFond();
+        vu = v;
+      }).observe(info, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
+      // Croix et clic sur le fond : fermeture animée, avant le script du devis (écoute en capture).
+      window.addEventListener('click', function (e) {
+        if (passe || !ouvert()) return;
+        var f = e.target.closest && e.target.closest('[data-action="fermer-info"]');
+        if (!(f && info.contains(f)) && !(fond && e.target === fond)) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        var cible = f && info.contains(f) ? f : info.querySelector('[data-action="fermer-info"]');
+        fermer(function () { passe = true; try { cible.click(); } finally { passe = false; } });
+      }, true);
+    });
+  }
+
   function monDevis(gsap, motion) {
     var MD = window.kapamMonDevis;
+
+    infoDevis(motion);
 
     // 38, 44, 48 : montants qui roulent (sous-total du volet, prix des fiches, total du configurateur)
     $$('[data-champ="total"], .fiche-kit_prix_montant, [data-barre="total"]').forEach(rouleur);
