@@ -1,5 +1,5 @@
 /*!
- * Kapam · animations du site · v0.4.7 (16/12/2026)
+ * Kapam · animations du site · v0.4.8 (16/12/2026)
  *
  * Idées de la liste « 50 idées d'animations UI/UX » (tâche Notion du 15/12) :
  *   Socle ........ 1 courbe et 3 durées · 2 « réduire les animations » · 3 une seule fois
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.4.7';
+  var VERSION = '0.4.8';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre',
@@ -967,8 +967,9 @@
         m.insertBefore(f, carte);
         carte.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
         if (ov) ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MORPH.ferme, delay: 80, fill: 'forwards' });
+        // fill both : découpée dès la première image, même pendant le délai (sinon flash blanc plein écran).
         f.animate([{ clipPath: decoupe(rc2, vue2, 0) }, { clipPath: decoupe(coin(), vue2, MORPH.rayon) }],
-          { duration: MORPH.ferme, delay: 80, easing: MORPH.easeFerme, fill: 'forwards' }).onfinish = function () {
+          { duration: MORPH.ferme, delay: 80, easing: MORPH.easeFerme, fill: 'both' }).onfinish = function () {
           suite();
           f.remove();
           carte.getAnimations().forEach(function (x) { x.cancel(); });
@@ -1034,7 +1035,7 @@
           var rf = c.getBoundingClientRect();
           var efface = $$(':scope > *', c).map(function (x) { return x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }); });
           enCours = c.animate([{ clipPath: decoupe(rf, rf, 0) }, { clipPath: decoupe(coin(), rf, MORPH.rayon) }],
-            { duration: MORPH.ferme, delay: 80, easing: MORPH.easeFerme, fill: 'forwards' });
+            { duration: MORPH.ferme, delay: 80, easing: MORPH.easeFerme, fill: 'both' });
           enCours._efface = efface;
           enCours.onfinish = function () {
             // Le panneau repart hors écran d'un coup (il est entièrement découpé), puis on rend la main au site.
