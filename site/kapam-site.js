@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.13.11).
+/*! Kapam · script unique du site (KapamSite 1.13.12).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations, KapamKitsRail.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit, KapamPagesBoutique. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.13.11', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.13.12', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -55,7 +55,7 @@
     (function(){document.head.insertAdjacentHTML('beforeend','<style id="kmp">@media (max-width:767px){.swiper-mobile-element-wr .swiper-pagination{gap:0!important;height:2px!important;background:#e7e5e4!important;border-radius:2px}.swiper-mobile-element-wr .swiper-pagination-bullet{height:2px!important;margin:0!important;background:0 0!important;border-radius:2px!important}.swiper-mobile-element-wr .swiper-pagination-bullet-active{background:#0c0a09!important}.swiper-mobile-btn-wr{width:auto!important;gap:0!important}.swiper-mobile-element-wr :is(.swiper-button-prev,.swiper-button-next){border:0!important;background:0 0!important;width:40px!important;height:40px!important}.swiper-mobile-element-wr [class*=swiper-button] img{width:18px!important;height:18px!important}.swiper-mobile-element-wr .swiper-button-disabled{opacity:.3!important}}</style>')})();
   });
   lance('KapamAnimations', function () {
-    /* KapamAnimations 0.10.8 (en-tête). 0.10.8 (17/12) : apparition robuste au défilement (filets : bas de page atteint, arrêt du défilement, 2,5 s après le chargement) pour que le texte du CTA final ne reste jamais à l'opacité 0 ; respecte « réduire les animations » (le module n'anime pas alors). 0.10.7 (17/12) : « Élément retiré de votre devis. Annuler » flottant en bas à droite (bas, gauche et droite sur mobile), même cadre et même apparition que le toast d'ajout. Animations et survols du site : morphing des volets et du menu
+    /* KapamAnimations 0.10.9 (en-tête). 0.10.9 (17/12) : galerie photos des fiches kit (mosaïque) : les photos apparaissent une à une, avec un léger décalage, comme les autres cartes. 0.10.8 (17/12) : apparition robuste au défilement (filets : bas de page atteint, arrêt du défilement, 2,5 s après le chargement) pour que le texte du CTA final ne reste jamais à l'opacité 0 ; respecte « réduire les animations » (le module n'anime pas alors). 0.10.7 (17/12) : « Élément retiré de votre devis. Annuler » flottant en bas à droite (bas, gauche et droite sur mobile), même cadre et même apparition que le toast d'ajout. Animations et survols du site : morphing des volets et du menu
        mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
        sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
        (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -130,7 +130,7 @@
     (function () {
       'use strict';
 
-      var VERSION = '0.10.8';
+      var VERSION = '0.10.9';
 
       var CFG = {
         titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
@@ -143,7 +143,8 @@
           '.fiche-kit_autre-kit_item', '.formule-etapes_carte', '.formule-cible_carte', '.formule-rea_item',
           '.offres_grid > .w-dyn-item', '.boutique_gammes_item', '.boutique_savoir_bloc',
           '.fiche-kit_reassurance_item', '.fiche-kit_argument-item', '.landing_vente-van_exemple_item',
-          '.fiche-kit_devis_item', '.rea-v2_autres-liste > .w-dyn-item', '.rea-v2_choix'
+          '.fiche-kit_devis_item', '.rea-v2_autres-liste > .w-dyn-item', '.rea-v2_choix',
+          '.fiche-kit_mosaique_liste > .w-dyn-item'
         ].join(', '),
         exclude: [
           'nav', 'footer', '.w-nav', '.footer', '.header-wr',
