@@ -1,7 +1,8 @@
-/* KapamPagesBoutique 1.0.2 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
+/* KapamPagesBoutique 1.0.3 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
    219  : le texte de gauche de la FAQ reste collé (≥ 992 px), comme la colonne des questions.
    241, 242, 243 : /boutique/kits-amenagement, colonne de filtres repliée par défaut (ouverture au clic sur
         « Filtres et tri »), tri et filtre par budget masqués (pas supprimés), ≥ 992 px seulement.
+   Cartes kit (1.0.3, 17/12, retour de Thomas) : /boutique/kits-amenagement, la carte entière (photo, nom) mène à /config-kits/<kit>. Les cartes Webflow n'ont pas de lien ; la vue filtrée par véhicule (parcours « pap » de la page) en copie les cartes et relaie le clic à l'original.
    264  : (1.0.2, 17/12) décalage de défilement de l'ancre = hauteur réelle de l'en-tête fixe + 24 px.
    320  : (1.0.1) l'état replié par défaut est posé par le CSS d'en-tête (module h07), plus par ce module après coup.
    258  : /boutique/pieces-et-electricite, « Tout effacer » ramène à la boutique complète.
@@ -186,6 +187,21 @@
     };
     if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', initRea); else initRea();
   }
+
+  /* Cartes kit de la boutique : toute la carte mène à la fiche du kit (les cartes n'ont pas de lien dans le Designer) */
+  D.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('article.boutique_carte[data-carte="kit"][data-kit]');
+    if (!c || e.defaultPrevented || e.target.closest('a, button, input, select, textarea, label, .swiper-pagination, .swiper-button-next, .swiper-button-prev')) return;
+    var sw = e.target.closest('.swiper');
+    if (sw && sw.swiper && sw.swiper.allowClick === false) return;
+    var url = '/config-kits/' + c.getAttribute('data-kit');
+    if (e.metaKey || e.ctrlKey || e.shiftKey) W.open(url, '_blank'); else location.href = url;
+  });
+  D.addEventListener('auxclick', function (e) {
+    if (e.button !== 1) return;
+    var c = e.target.closest && e.target.closest('article.boutique_carte[data-carte="kit"][data-kit]');
+    if (c && !e.target.closest('a, button')) W.open('/config-kits/' + c.getAttribute('data-kit'), '_blank');
+  });
 
   var st = D.createElement('style'); st.id = 'kapam-pages-boutique'; st.textContent = css.join(''); D.head.appendChild(st);
 })();
