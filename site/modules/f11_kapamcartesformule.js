@@ -1,10 +1,12 @@
-/* KapamCartesFormule 1.0.0 (pied de page). Cartes formule sur mobile : composant commun à l'accueil
+/* KapamCartesFormule 1.0.1 (pied de page). Cartes formule sur mobile : composant commun à l'accueil
    et aux landings Bordeaux, Kit aménagement van, fourgon et Trafic.
    Version 1 validée par Thomas le 15/12/2026 sur l'accueil (planche 3, code de page d'abord),
    étendue aux landings le 15/12 au soir ; ce module remplace le code de l'accueil.
    - Dans chaque carte : « Découvrir la formule » en bouton vers la page de la formule, l'action
      d'origine (Configurer, Voir nos kits, Demander un devis…) en lien souligné dessous, centrés.
-   - « Comparer les formules » passe sous les cartes.
+   - « Comparer les formules » passe sous les cartes (1.0.1, Pastel 318 : le sélecteur visait le lien exact
+     /amenagement/offres, que KapamPagesBoutique 264 réécrit en /amenagement/offres#quelle-formule : le bouton
+     était remonté au-dessus des cartes ; il vise maintenant tout lien qui commence par cette adresse).
    - Ordinateur et tablette inchangés : le bouton ajouté y est masqué.
    - Cartes laissées telles quelles : celles dont le bouton mène déjà à une page formule (Boutique).
    - Le bouton d'origine peut être enveloppé d'un bloc sans classe (carte 2 de Bordeaux).
@@ -24,7 +26,7 @@
     + '.kp-cf-section>*{width:100%;min-width:0;max-width:100%}'
     + '.kp-cf-section>.flex-h-bottom-sb.is-home-offres{display:contents}'
     + '.kp-cf-section>.flex-h-bottom-sb.is-home-offres~*{margin-top:24px}'
-    + '.kp-cf-section>.flex-h-bottom-sb.is-home-offres>a[href="/amenagement/offres"]{order:2;margin-top:32px}'
+    + '.kp-cf-section>.flex-h-bottom-sb.is-home-offres>a[href^="/amenagement/offres"]{order:2;margin-top:32px}'
     + '.kp-cf-enveloppe{align-self:stretch;width:100%}'
     + '.kp-cf-actions{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}'
     + 'a.kp-cf-formule{display:inline-flex!important}'
@@ -70,7 +72,7 @@
     w.appendChild(n);
     w.appendChild(b);
     var sec = c.closest('.container-medium');
-    if (sec && sec.querySelector(':scope > .flex-h-bottom-sb.is-home-offres > a[href="/amenagement/offres"]')) {
+    if (sec && sec.querySelector(':scope > .flex-h-bottom-sb.is-home-offres > a[href^="/amenagement/offres"]')) {
       sec.classList.add('kp-cf-section');
     }
     var sw = c.closest('.swiper');

@@ -1,4 +1,4 @@
-/* KapamFicheKit 1.0.3 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
+/* KapamFicheKit 1.0.4 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
    le 16/12/2026 (15 h 22) : maquette Figma « Fiches kit · actuel et proposé (16/12) », section 6.
    - Sous la description, une ligne de compatibilité à la place du lien seul :
      véhicule connu et compatible : « Compatible avec votre Ford Transit Custom · Changer » ;
@@ -20,6 +20,8 @@
    - Sorties vers le configurateur (« Configurer mon kit ») : icône Phosphor ArrowUpRight, comme sur les
      landings.
    - 1.0.2 (lot 4 Pastel, 287) : remise de la finition Soft à côté du titre « Soft », lue dans l’offre du kit.
+   - 1.0.4 (Pastel 319, 17/12) : sur téléphone et tablette (991 px et moins), la 3D qui suit en haut de l'écran
+     (.k3f-dock, posée par fiche-kit-3d) prend la hauteur du configurateur, clamp(150 px, 27 svh, 230 px), au lieu de 32 vh.
    - 1.0.3 (correctifs 16/12, 287) : la pastille était posée dans la liste CMS masquée (0 px) ; elle l'est maintenant dans le choix des finitions visible (.k3f-titre), reposée après chaque reconstruction.
    - 1.0.1 (retour de Thomas, 16/12, 15 h 38) : encart compact, plus de contour autour de la case quand le
      montage est coché (l'anneau de l'état coché de la case pleine largeur ne sert plus).
@@ -45,6 +47,7 @@
   st.id = 'kapam-fiche-kit';
   st.textContent =
     '.kp-masque{display:none!important}' +
+    '@media (max-width:991px){html .k3f-dock{height:clamp(150px,27svh,230px)}}' +
     '.kp-ligne-compat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0;font-family:Geist,Arial,sans-serif;font-size:14px;line-height:1.5;color:#0c0a09}' +
     '.kp-ligne-compat.est-ok{color:#166534}.kp-ligne-compat.est-non{color:#b91c1c}' +
     '.kp-ligne-compat svg,.kp-vf_etat svg{width:16px;height:16px;flex:none;fill:currentColor}' +

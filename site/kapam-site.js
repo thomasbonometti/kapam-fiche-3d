@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.13.4).
+/*! Kapam · script unique du site (KapamSite 1.13.5).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
-   En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations.
+   En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations, KapamKitsRail.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit, KapamPagesBoutique. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.13.4', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.13.5', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -55,7 +55,7 @@
     (function(){document.head.insertAdjacentHTML('beforeend','<style id="kmp">@media (max-width:767px){.swiper-mobile-element-wr .swiper-pagination{gap:0!important;height:2px!important;background:#e7e5e4!important;border-radius:2px}.swiper-mobile-element-wr .swiper-pagination-bullet{height:2px!important;margin:0!important;background:0 0!important;border-radius:2px!important}.swiper-mobile-element-wr .swiper-pagination-bullet-active{background:#0c0a09!important}.swiper-mobile-btn-wr{width:auto!important;gap:0!important}.swiper-mobile-element-wr :is(.swiper-button-prev,.swiper-button-next){border:0!important;background:0 0!important;width:40px!important;height:40px!important}.swiper-mobile-element-wr [class*=swiper-button] img{width:18px!important;height:18px!important}.swiper-mobile-element-wr .swiper-button-disabled{opacity:.3!important}}</style>')})();
   });
   lance('KapamAnimations', function () {
-    /* KapamAnimations 0.10.5 (en-tête). Animations et survols du site : morphing des volets et du menu
+    /* KapamAnimations 0.10.6 (en-tête). Animations et survols du site : morphing des volets et du menu
        mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
        sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
        (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -130,7 +130,7 @@
     (function () {
       'use strict';
 
-      var VERSION = '0.10.5';
+      var VERSION = '0.10.6';
 
       var CFG = {
         titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
@@ -408,6 +408,9 @@
         /* 20 : étapes, le trait se remplit au scroll */
         '.k-etape{position:relative}',
         '.k-etape::before{content:"";position:absolute;left:0;right:0;top:-2px;height:2px;background:var(--k-encre);transform:scaleX(var(--k-fill,0));transform-origin:left;pointer-events:none}',
+        // 317 : sur mobile (jusqu'à 767 px) les étapes sont empilées avec un trait vertical à gauche ; c'est lui qui se remplit,
+        // à la place des barres horizontales de la version ordinateur.
+        '@media (max-width:767px){.k-etape::before{left:-1px;right:auto;top:0;bottom:0;width:2px;height:auto;transform:scaleY(var(--k-fill,0));transform-origin:top}}',
 
         /* 30 : FAQ, le « + » devient « × », la réponse arrive juste après l'ouverture */
         '.faq_icon_bar-vert,.faq_icon_bar-horiz{transition:transform var(--k-base) var(--k-ease),opacity var(--k-base) var(--k-ease)!important}',
@@ -2384,6 +2387,32 @@
       else boot();
     })();
   });
+  lance('KapamKitsRail', function () {
+    /* KapamKitsRail 1.0.0 (en-tête). /boutique/kits-amenagement, ordinateur (992 px et plus) : la colonne
+       des filtres est repliée dès le premier affichage (Pastel 241-243), pas après coup.
+       Pastel 320 : avant, la colonne était ouverte à la lecture de la page puis repliée par KapamPagesBoutique
+       (module f17) avec une transition : la liste des kits glissait vers la gauche à l'arrivée, et la colonne
+       repliée gardait sa hauteur (1 537 px) : grand vide sous les 4 kits.
+       Ici : l'état replié est posé par le CSS (sans transition au chargement) et la colonne n'a plus de hauteur
+       quand elle est repliée. Ouvrir ou fermer au clic reste géré par f17, qui pose .k-rail-ouvert / .k-rail-ferme.
+       Adresse avec des filtres (lien partagé, retour arrière) : colonne ouverte d'emblée (html.k-rail-url). */
+    (function () {
+      if (location.pathname.replace(/\/+$/, '') !== '/boutique/kits-amenagement') return;
+      var D = document;
+      if (/[?&](marque|modele|vehicule|agencement|finition|pose|prix|budget)=/.test(location.search)) {
+        D.documentElement.classList.add('k-rail-url');
+      }
+      var FERME = 'max-width:0;min-width:0;max-height:0;padding:0;border-width:0;opacity:0;visibility:hidden;overflow:hidden;margin-right:-1.5rem;pointer-events:none;transition:max-width .45s cubic-bezier(.32,.72,0,1),opacity .2s ease,margin .45s cubic-bezier(.32,.72,0,1),visibility 0s .45s';
+      var st = D.createElement('style');
+      st.id = 'kapam-kits-rail';
+      st.textContent = '@media (min-width:992px){' +
+        '.boutique_catalogue .boutique_rail{transition:max-width .45s cubic-bezier(.32,.72,0,1),opacity .3s ease,margin .45s cubic-bezier(.32,.72,0,1),visibility 0s;max-width:19.5rem}' +
+        'html:not(.k-rail-url) .boutique_catalogue:not(.k-rail-ouvert) .boutique_rail,.boutique_catalogue.k-rail-ferme .boutique_rail{' + FERME + '}' +
+        'html:not(.k-rail-url) .boutique_catalogue:not(.k-rail-ouvert) .boutique_grille,.boutique_catalogue.k-rail-ferme .boutique_grille{grid-template-columns:repeat(4,minmax(0,1fr))}' +
+        '}';
+      D.head.appendChild(st);
+    })();
+  });
 
   /* ---------- Pied de page : page lue en entier, avant les modules différés ---------- */
   function pied() {
@@ -2743,13 +2772,15 @@
       document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})();
     });
     lance('KapamCartesFormule', function () {
-      /* KapamCartesFormule 1.0.0 (pied de page). Cartes formule sur mobile : composant commun à l'accueil
+      /* KapamCartesFormule 1.0.1 (pied de page). Cartes formule sur mobile : composant commun à l'accueil
          et aux landings Bordeaux, Kit aménagement van, fourgon et Trafic.
          Version 1 validée par Thomas le 15/12/2026 sur l'accueil (planche 3, code de page d'abord),
          étendue aux landings le 15/12 au soir ; ce module remplace le code de l'accueil.
          - Dans chaque carte : « Découvrir la formule » en bouton vers la page de la formule, l'action
            d'origine (Configurer, Voir nos kits, Demander un devis…) en lien souligné dessous, centrés.
-         - « Comparer les formules » passe sous les cartes.
+         - « Comparer les formules » passe sous les cartes (1.0.1, Pastel 318 : le sélecteur visait le lien exact
+           /amenagement/offres, que KapamPagesBoutique 264 réécrit en /amenagement/offres#quelle-formule : le bouton
+           était remonté au-dessus des cartes ; il vise maintenant tout lien qui commence par cette adresse).
          - Ordinateur et tablette inchangés : le bouton ajouté y est masqué.
          - Cartes laissées telles quelles : celles dont le bouton mène déjà à une page formule (Boutique).
          - Le bouton d'origine peut être enveloppé d'un bloc sans classe (carte 2 de Bordeaux).
@@ -2769,7 +2800,7 @@
           + '.kp-cf-section>*{width:100%;min-width:0;max-width:100%}'
           + '.kp-cf-section>.flex-h-bottom-sb.is-home-offres{display:contents}'
           + '.kp-cf-section>.flex-h-bottom-sb.is-home-offres~*{margin-top:24px}'
-          + '.kp-cf-section>.flex-h-bottom-sb.is-home-offres>a[href="/amenagement/offres"]{order:2;margin-top:32px}'
+          + '.kp-cf-section>.flex-h-bottom-sb.is-home-offres>a[href^="/amenagement/offres"]{order:2;margin-top:32px}'
           + '.kp-cf-enveloppe{align-self:stretch;width:100%}'
           + '.kp-cf-actions{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}'
           + 'a.kp-cf-formule{display:inline-flex!important}'
@@ -2815,7 +2846,7 @@
           w.appendChild(n);
           w.appendChild(b);
           var sec = c.closest('.container-medium');
-          if (sec && sec.querySelector(':scope > .flex-h-bottom-sb.is-home-offres > a[href="/amenagement/offres"]')) {
+          if (sec && sec.querySelector(':scope > .flex-h-bottom-sb.is-home-offres > a[href^="/amenagement/offres"]')) {
             sec.classList.add('kp-cf-section');
           }
           var sw = c.closest('.swiper');
@@ -3611,7 +3642,7 @@
       })();
     });
     lance('KapamFicheKit', function () {
-      /* KapamFicheKit 1.0.3 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
+      /* KapamFicheKit 1.0.4 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
          le 16/12/2026 (15 h 22) : maquette Figma « Fiches kit · actuel et proposé (16/12) », section 6.
          - Sous la description, une ligne de compatibilité à la place du lien seul :
            véhicule connu et compatible : « Compatible avec votre Ford Transit Custom · Changer » ;
@@ -3633,6 +3664,8 @@
          - Sorties vers le configurateur (« Configurer mon kit ») : icône Phosphor ArrowUpRight, comme sur les
            landings.
          - 1.0.2 (lot 4 Pastel, 287) : remise de la finition Soft à côté du titre « Soft », lue dans l’offre du kit.
+         - 1.0.4 (Pastel 319, 17/12) : sur téléphone et tablette (991 px et moins), la 3D qui suit en haut de l'écran
+           (.k3f-dock, posée par fiche-kit-3d) prend la hauteur du configurateur, clamp(150 px, 27 svh, 230 px), au lieu de 32 vh.
          - 1.0.3 (correctifs 16/12, 287) : la pastille était posée dans la liste CMS masquée (0 px) ; elle l'est maintenant dans le choix des finitions visible (.k3f-titre), reposée après chaque reconstruction.
          - 1.0.1 (retour de Thomas, 16/12, 15 h 38) : encart compact, plus de contour autour de la case quand le
            montage est coché (l'anneau de l'état coché de la case pleine largeur ne sert plus).
@@ -3658,6 +3691,7 @@
         st.id = 'kapam-fiche-kit';
         st.textContent =
           '.kp-masque{display:none!important}' +
+          '@media (max-width:991px){html .k3f-dock{height:clamp(150px,27svh,230px)}}' +
           '.kp-ligne-compat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0;font-family:Geist,Arial,sans-serif;font-size:14px;line-height:1.5;color:#0c0a09}' +
           '.kp-ligne-compat.est-ok{color:#166534}.kp-ligne-compat.est-non{color:#b91c1c}' +
           '.kp-ligne-compat svg,.kp-vf_etat svg{width:16px;height:16px;flex:none;fill:currentColor}' +
@@ -3931,10 +3965,11 @@
       })();
     });
     lance('KapamPagesBoutique', function () {
-      /* KapamPagesBoutique 1.0.0 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
+      /* KapamPagesBoutique 1.0.1 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
          219  : le texte de gauche de la FAQ reste collé (≥ 992 px), comme la colonne des questions.
          241, 242, 243 : /boutique/kits-amenagement, colonne de filtres repliée par défaut (ouverture au clic sur
               « Filtres et tri »), tri et filtre par budget masqués (pas supprimés), ≥ 992 px seulement.
+         320  : (1.0.1) l'état replié par défaut est posé par le CSS d'en-tête (module h07), plus par ce module après coup.
          258  : /boutique/pieces-et-electricite, « Tout effacer » ramène à la boutique complète.
          264  : « Comparer les formules » des landings mène au comparateur de /amenagement/offres.
          271  : /realisations, bouton « Tout effacer » quand un filtre est actif.
@@ -3962,15 +3997,14 @@
         if (kits) {
           css.push('@media (min-width:992px){' +
             '[data-boutique="kits"] .c2-tri-wrap,[data-boutique="kits"] [data-groupe="budget"]{display:none!important}' +
-            '.boutique_catalogue .boutique_rail{transition:max-width .45s cubic-bezier(.32,.72,0,1),opacity .3s ease,margin .45s cubic-bezier(.32,.72,0,1),visibility 0s;max-width:19.5rem}' +
-            '.boutique_catalogue.k-rail-ferme .boutique_rail{max-width:0;min-width:0;opacity:0;visibility:hidden;overflow:hidden;margin-right:-1.5rem;pointer-events:none;transition:max-width .45s cubic-bezier(.32,.72,0,1),opacity .2s ease,margin .45s cubic-bezier(.32,.72,0,1),visibility 0s .45s}' +
-            '.boutique_catalogue.k-rail-ferme .boutique_grille{grid-template-columns:repeat(4,minmax(0,1fr))}' +
             '.boutique_catalogue.k-rail-anim .boutique_grille>*{animation:kRailCartes .5s cubic-bezier(.32,.72,0,1) both}}' +
             '@keyframes kRailCartes{from{opacity:.0;transform:translateY(8px)}}');
           var cat = null, bouton = null;
           var grand = function () { return W.innerWidth >= 992; };
           var etat = function (ouvert) {
             cat.classList.toggle('k-rail-ferme', !ouvert);
+            cat.classList.toggle('k-rail-ouvert', ouvert);   // 320 : le CSS de l'état replié est dans h07 (KapamKitsRail)
+            D.documentElement.classList.remove('k-rail-url');
             if (bouton) bouton.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
           };
           var initKits = function () {

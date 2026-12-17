@@ -1,4 +1,4 @@
-/* KapamAnimations 0.10.5 (en-tête). Animations et survols du site : morphing des volets et du menu
+/* KapamAnimations 0.10.6 (en-tête). Animations et survols du site : morphing des volets et du menu
    mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
    sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
    (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -73,7 +73,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.10.5';
+  var VERSION = '0.10.6';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
@@ -351,6 +351,9 @@
     /* 20 : étapes, le trait se remplit au scroll */
     '.k-etape{position:relative}',
     '.k-etape::before{content:"";position:absolute;left:0;right:0;top:-2px;height:2px;background:var(--k-encre);transform:scaleX(var(--k-fill,0));transform-origin:left;pointer-events:none}',
+    // 317 : sur mobile (jusqu'à 767 px) les étapes sont empilées avec un trait vertical à gauche ; c'est lui qui se remplit,
+    // à la place des barres horizontales de la version ordinateur.
+    '@media (max-width:767px){.k-etape::before{left:-1px;right:auto;top:0;bottom:0;width:2px;height:auto;transform:scaleY(var(--k-fill,0));transform-origin:top}}',
 
     /* 30 : FAQ, le « + » devient « × », la réponse arrive juste après l'ouverture */
     '.faq_icon_bar-vert,.faq_icon_bar-horiz{transition:transform var(--k-base) var(--k-ease),opacity var(--k-base) var(--k-ease)!important}',

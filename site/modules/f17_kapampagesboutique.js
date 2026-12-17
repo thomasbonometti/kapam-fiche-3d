@@ -1,7 +1,8 @@
-/* KapamPagesBoutique 1.0.0 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
+/* KapamPagesBoutique 1.0.1 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
    219  : le texte de gauche de la FAQ reste collé (≥ 992 px), comme la colonne des questions.
    241, 242, 243 : /boutique/kits-amenagement, colonne de filtres repliée par défaut (ouverture au clic sur
         « Filtres et tri »), tri et filtre par budget masqués (pas supprimés), ≥ 992 px seulement.
+   320  : (1.0.1) l'état replié par défaut est posé par le CSS d'en-tête (module h07), plus par ce module après coup.
    258  : /boutique/pieces-et-electricite, « Tout effacer » ramène à la boutique complète.
    264  : « Comparer les formules » des landings mène au comparateur de /amenagement/offres.
    271  : /realisations, bouton « Tout effacer » quand un filtre est actif.
@@ -29,15 +30,14 @@
   if (kits) {
     css.push('@media (min-width:992px){' +
       '[data-boutique="kits"] .c2-tri-wrap,[data-boutique="kits"] [data-groupe="budget"]{display:none!important}' +
-      '.boutique_catalogue .boutique_rail{transition:max-width .45s cubic-bezier(.32,.72,0,1),opacity .3s ease,margin .45s cubic-bezier(.32,.72,0,1),visibility 0s;max-width:19.5rem}' +
-      '.boutique_catalogue.k-rail-ferme .boutique_rail{max-width:0;min-width:0;opacity:0;visibility:hidden;overflow:hidden;margin-right:-1.5rem;pointer-events:none;transition:max-width .45s cubic-bezier(.32,.72,0,1),opacity .2s ease,margin .45s cubic-bezier(.32,.72,0,1),visibility 0s .45s}' +
-      '.boutique_catalogue.k-rail-ferme .boutique_grille{grid-template-columns:repeat(4,minmax(0,1fr))}' +
       '.boutique_catalogue.k-rail-anim .boutique_grille>*{animation:kRailCartes .5s cubic-bezier(.32,.72,0,1) both}}' +
       '@keyframes kRailCartes{from{opacity:.0;transform:translateY(8px)}}');
     var cat = null, bouton = null;
     var grand = function () { return W.innerWidth >= 992; };
     var etat = function (ouvert) {
       cat.classList.toggle('k-rail-ferme', !ouvert);
+      cat.classList.toggle('k-rail-ouvert', ouvert);   // 320 : le CSS de l'état replié est dans h07 (KapamKitsRail)
+      D.documentElement.classList.remove('k-rail-url');
       if (bouton) bouton.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
     };
     var initKits = function () {
