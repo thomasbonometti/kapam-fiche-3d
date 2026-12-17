@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.13.14).
+/*! Kapam · script unique du site (KapamSite 1.13.15).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations, KapamKitsRail.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit, KapamPagesBoutique, KapamVoletVisite. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.13.14', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.13.15', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -495,6 +495,9 @@
         /* chiffres qui roulent : chasse fixe pendant le roulement */
         '.k-roule{font-variant-numeric:tabular-nums}',
 
+        /* 17/12 : galerie des fiches kit. Webflow laisse toujours un .w-dyn-empty caché dans la liste,
+           donc la règle « :has(.w-dyn-empty) » de l'embed masquait la section même avec des photos. */
+        'section.fiche-kit_mosaique:has(.w-dyn-item){display:block}',
         '@media print{[data-k-pending]{opacity:1!important;visibility:visible!important;transform:none!important;clip-path:none!important}}'
       ].join('\n');
 

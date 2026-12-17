@@ -438,6 +438,9 @@
     /* chiffres qui roulent : chasse fixe pendant le roulement */
     '.k-roule{font-variant-numeric:tabular-nums}',
 
+    /* 17/12 : galerie des fiches kit. Webflow laisse toujours un .w-dyn-empty caché dans la liste,
+       donc la règle « :has(.w-dyn-empty) » de l'embed masquait la section même avec des photos. */
+    'section.fiche-kit_mosaique:has(.w-dyn-item){display:block}',
     '@media print{[data-k-pending]{opacity:1!important;visibility:visible!important;transform:none!important;clip-path:none!important}}'
   ].join('\n');
 
