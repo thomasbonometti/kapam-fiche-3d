@@ -1,4 +1,4 @@
-/* KapamAnimations 0.10.6 (en-tête). Animations et survols du site : morphing des volets et du menu
+/* KapamAnimations 0.10.7 (en-tête). 0.10.7 (17/12) : « Élément retiré de votre devis. Annuler » flottant en bas à droite (bas, gauche et droite sur mobile), même cadre et même apparition que le toast d'ajout. Animations et survols du site : morphing des volets et du menu
    mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
    sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
    (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -408,8 +408,8 @@
     '@keyframes kNouvelle{from{background-color:rgba(148,197,95,.22)}}',
     '.k-nouvelle{animation:kNouvelle 1.6s var(--k-ease)}',
     '.k-annuler{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:8px;background:#f5f5f4;font-size:14px;line-height:1.4;animation:kMonte var(--k-base) var(--k-ease)}',
-    '.k-annuler-flottant{position:fixed;top:104px;right:24px;z-index:1002;min-width:300px;background:#fff;border:1px solid #e7e5e4;box-shadow:0 8px 24px rgba(12,10,9,.12)}',
-    '@media (max-width:767px){.k-annuler-flottant{top:auto;bottom:16px;left:16px;right:16px;min-width:0}}',
+    '.k-annuler-flottant{position:fixed;top:auto;left:auto;bottom:32px;right:32px;z-index:1002;min-width:300px;background:#fff;border:1px solid #c4c0ad;border-radius:.5rem;padding:.875rem 1rem;animation:kToast var(--k-base) var(--k-ease)}',
+    '@media (max-width:767px){.k-annuler-flottant{top:auto;bottom:16px;left:16px;right:16px;min-width:0;padding:12px 16px}}',
     '.k-annuler button{flex:none;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:4px 0;cursor:pointer;color:inherit;min-height:44px}',
 
     /* 40 : encart du montage en atelier, teinté une fois coché */

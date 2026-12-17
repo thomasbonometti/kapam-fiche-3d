@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.13.5).
+/*! Kapam · script unique du site (KapamSite 1.13.6).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations, KapamKitsRail.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit, KapamPagesBoutique. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.13.5', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.13.6', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -55,7 +55,7 @@
     (function(){document.head.insertAdjacentHTML('beforeend','<style id="kmp">@media (max-width:767px){.swiper-mobile-element-wr .swiper-pagination{gap:0!important;height:2px!important;background:#e7e5e4!important;border-radius:2px}.swiper-mobile-element-wr .swiper-pagination-bullet{height:2px!important;margin:0!important;background:0 0!important;border-radius:2px!important}.swiper-mobile-element-wr .swiper-pagination-bullet-active{background:#0c0a09!important}.swiper-mobile-btn-wr{width:auto!important;gap:0!important}.swiper-mobile-element-wr :is(.swiper-button-prev,.swiper-button-next){border:0!important;background:0 0!important;width:40px!important;height:40px!important}.swiper-mobile-element-wr [class*=swiper-button] img{width:18px!important;height:18px!important}.swiper-mobile-element-wr .swiper-button-disabled{opacity:.3!important}}</style>')})();
   });
   lance('KapamAnimations', function () {
-    /* KapamAnimations 0.10.6 (en-tête). Animations et survols du site : morphing des volets et du menu
+    /* KapamAnimations 0.10.7 (en-tête). 0.10.7 (17/12) : « Élément retiré de votre devis. Annuler » flottant en bas à droite (bas, gauche et droite sur mobile), même cadre et même apparition que le toast d'ajout. Animations et survols du site : morphing des volets et du menu
        mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
        sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
        (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -465,8 +465,8 @@
         '@keyframes kNouvelle{from{background-color:rgba(148,197,95,.22)}}',
         '.k-nouvelle{animation:kNouvelle 1.6s var(--k-ease)}',
         '.k-annuler{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:8px;background:#f5f5f4;font-size:14px;line-height:1.4;animation:kMonte var(--k-base) var(--k-ease)}',
-        '.k-annuler-flottant{position:fixed;top:104px;right:24px;z-index:1002;min-width:300px;background:#fff;border:1px solid #e7e5e4;box-shadow:0 8px 24px rgba(12,10,9,.12)}',
-        '@media (max-width:767px){.k-annuler-flottant{top:auto;bottom:16px;left:16px;right:16px;min-width:0}}',
+        '.k-annuler-flottant{position:fixed;top:auto;left:auto;bottom:32px;right:32px;z-index:1002;min-width:300px;background:#fff;border:1px solid #c4c0ad;border-radius:.5rem;padding:.875rem 1rem;animation:kToast var(--k-base) var(--k-ease)}',
+        '@media (max-width:767px){.k-annuler-flottant{top:auto;bottom:16px;left:16px;right:16px;min-width:0;padding:12px 16px}}',
         '.k-annuler button{flex:none;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:4px 0;cursor:pointer;color:inherit;min-height:44px}',
 
         /* 40 : encart du montage en atelier, teinté une fois coché */
@@ -3965,10 +3965,11 @@
       })();
     });
     lance('KapamPagesBoutique', function () {
-      /* KapamPagesBoutique 1.0.1 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
+      /* KapamPagesBoutique 1.0.2 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
          219  : le texte de gauche de la FAQ reste collé (≥ 992 px), comme la colonne des questions.
          241, 242, 243 : /boutique/kits-amenagement, colonne de filtres repliée par défaut (ouverture au clic sur
               « Filtres et tri »), tri et filtre par budget masqués (pas supprimés), ≥ 992 px seulement.
+         264  : (1.0.2, 17/12) décalage de défilement de l'ancre = hauteur réelle de l'en-tête fixe + 24 px.
          320  : (1.0.1) l'état replié par défaut est posé par le CSS d'en-tête (module h07), plus par ce module après coup.
          258  : /boutique/pieces-et-electricite, « Tout effacer » ramène à la boutique complète.
          264  : « Comparer les formules » des landings mène au comparateur de /amenagement/offres.
@@ -4046,11 +4047,25 @@
           var section = function () { return $('.section_comparison'); };
           var sc = section();
           if (sc && !sc.id) sc.id = ANCRE;
+          // 17/12 : le titre arrivait sous l'en-tête fixe. Décalage de défilement = hauteur réelle de l'en-tête + 24 px,
+          // posé sur le titre (ordinateur et mobile), remis à jour quand la fenêtre change de taille.
+          var cible = function () { var s = section(); return s && ($('h2, h3', s) || s); };
+          // Hauteur visible de l'en-tête : sur mobile le bandeau du haut se retire dès qu'on défile, donc on lit le bas réel.
+          var decalage = function () { var h = $('.header-wr'); return Math.max(0, Math.round(h ? h.getBoundingClientRect().bottom : 0)) + 24; };
+          var poseDecalage = function () { var t = cible(); if (t) t.style.scrollMarginTop = decalage() + 'px'; };
+          poseDecalage();
+          W.addEventListener('resize', poseDecalage);
           if (location.hash === '#' + ANCRE) {
             var aller = function () {
-              var s = section(); if (!s) return;
-              var t = $('h2, h3', s) || s;
-              defiler(t.getBoundingClientRect().top + W.scrollY - 32);
+              var t = cible(); if (!t) return;
+              var y = function () { return t.getBoundingClientRect().top + W.scrollY - decalage(); };
+              defiler(y());
+              // L'en-tête mobile change de hauteur pendant le défilement : on recale une fois, s'il y a un écart.
+              setTimeout(function () {
+                poseDecalage();
+                var ecart = t.getBoundingClientRect().top - decalage();
+                if (Math.abs(ecart) > 2) defiler(W.scrollY + ecart);
+              }, 1400);
             };
             var lance = function () { setTimeout(aller, 350); };
             if (D.readyState === 'complete') lance(); else W.addEventListener('load', lance);

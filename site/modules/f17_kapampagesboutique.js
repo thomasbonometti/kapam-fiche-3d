@@ -1,7 +1,8 @@
-/* KapamPagesBoutique 1.0.1 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
+/* KapamPagesBoutique 1.0.2 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
    219  : le texte de gauche de la FAQ reste collé (≥ 992 px), comme la colonne des questions.
    241, 242, 243 : /boutique/kits-amenagement, colonne de filtres repliée par défaut (ouverture au clic sur
         « Filtres et tri »), tri et filtre par budget masqués (pas supprimés), ≥ 992 px seulement.
+   264  : (1.0.2, 17/12) décalage de défilement de l'ancre = hauteur réelle de l'en-tête fixe + 24 px.
    320  : (1.0.1) l'état replié par défaut est posé par le CSS d'en-tête (module h07), plus par ce module après coup.
    258  : /boutique/pieces-et-electricite, « Tout effacer » ramène à la boutique complète.
    264  : « Comparer les formules » des landings mène au comparateur de /amenagement/offres.
@@ -79,11 +80,25 @@
     var section = function () { return $('.section_comparison'); };
     var sc = section();
     if (sc && !sc.id) sc.id = ANCRE;
+    // 17/12 : le titre arrivait sous l'en-tête fixe. Décalage de défilement = hauteur réelle de l'en-tête + 24 px,
+    // posé sur le titre (ordinateur et mobile), remis à jour quand la fenêtre change de taille.
+    var cible = function () { var s = section(); return s && ($('h2, h3', s) || s); };
+    // Hauteur visible de l'en-tête : sur mobile le bandeau du haut se retire dès qu'on défile, donc on lit le bas réel.
+    var decalage = function () { var h = $('.header-wr'); return Math.max(0, Math.round(h ? h.getBoundingClientRect().bottom : 0)) + 24; };
+    var poseDecalage = function () { var t = cible(); if (t) t.style.scrollMarginTop = decalage() + 'px'; };
+    poseDecalage();
+    W.addEventListener('resize', poseDecalage);
     if (location.hash === '#' + ANCRE) {
       var aller = function () {
-        var s = section(); if (!s) return;
-        var t = $('h2, h3', s) || s;
-        defiler(t.getBoundingClientRect().top + W.scrollY - 32);
+        var t = cible(); if (!t) return;
+        var y = function () { return t.getBoundingClientRect().top + W.scrollY - decalage(); };
+        defiler(y());
+        // L'en-tête mobile change de hauteur pendant le défilement : on recale une fois, s'il y a un écart.
+        setTimeout(function () {
+          poseDecalage();
+          var ecart = t.getBoundingClientRect().top - decalage();
+          if (Math.abs(ecart) > 2) defiler(W.scrollY + ecart);
+        }, 1400);
       };
       var lance = function () { setTimeout(aller, 350); };
       if (D.readyState === 'complete') lance(); else W.addEventListener('load', lance);
