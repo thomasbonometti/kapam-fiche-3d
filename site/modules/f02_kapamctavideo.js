@@ -97,6 +97,17 @@
 
     img.parentNode.insertBefore(video, img.nextSibling);
 
+    // 17/12 : dans KAM / CTA final (.ctaf_media), la vidéo passait au-dessus de la carte de texte.
+    // On la garde sous la carte : vidéo au niveau 0, carte de texte au niveau 2.
+    if (img.closest && img.closest('.ctaf_media')) {
+      s.zIndex = '0';
+      var carte = img.closest('.ctaf_carte') || document;
+      Array.prototype.forEach.call(carte.querySelectorAll('.ctaf_texte'), function (t) {
+        if (getComputedStyle(t).position === 'static') t.style.position = 'relative';
+        t.style.zIndex = '2';
+      });
+    }
+
     var charge = false;
     function charger() {
       if (charge) return;

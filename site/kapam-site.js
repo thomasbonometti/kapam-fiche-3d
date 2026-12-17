@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.13.13).
+/*! Kapam · script unique du site (KapamSite 1.13.14).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations, KapamKitsRail.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit, KapamPagesBoutique, KapamVoletVisite. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.13.13', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.13.14', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -2563,6 +2563,17 @@
           cadrer(video);
 
           img.parentNode.insertBefore(video, img.nextSibling);
+
+          // 17/12 : dans KAM / CTA final (.ctaf_media), la vidéo passait au-dessus de la carte de texte.
+          // On la garde sous la carte : vidéo au niveau 0, carte de texte au niveau 2.
+          if (img.closest && img.closest('.ctaf_media')) {
+            s.zIndex = '0';
+            var carte = img.closest('.ctaf_carte') || document;
+            Array.prototype.forEach.call(carte.querySelectorAll('.ctaf_texte'), function (t) {
+              if (getComputedStyle(t).position === 'static') t.style.position = 'relative';
+              t.style.zIndex = '2';
+            });
+          }
 
           var charge = false;
           function charger() {
