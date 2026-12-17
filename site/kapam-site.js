@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.13.10).
+/*! Kapam · script unique du site (KapamSite 1.13.11).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations, KapamKitsRail.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit, KapamPagesBoutique. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.13.10', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.13.11', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -3682,7 +3682,7 @@
       })();
     });
     lance('KapamFicheKit', function () {
-      /* KapamFicheKit 1.0.5 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
+      /* KapamFicheKit 1.0.6 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
          le 16/12/2026 (15 h 22) : maquette Figma « Fiches kit · actuel et proposé (16/12) », section 6.
          - Sous la description, une ligne de compatibilité à la place du lien seul :
            véhicule connu et compatible : « Compatible avec votre Ford Transit Custom · Changer » ;
@@ -3703,6 +3703,7 @@
          - « Ajouter à mon devis » en pleine largeur, suivi de « Ajouté avec : véhicule · finition · housse ».
          - Sorties vers le configurateur (« Configurer mon kit ») : icône Phosphor ArrowUpRight, comme sur les
            landings.
+         - 1.0.6 (17/12, maquette « Version retenue » de Thomas) : « Ajouté avec » centré, en couleur secondaire (#61564b) ; encart atelier sous 480 px, « En savoir plus » passe sous la case puis la préparation du fourgon (ordre de la maquette mobile).
          - 1.0.5 (17/12) : le lien « Voir les véhicules compatibles » pointe vers /compatibilite (il pointait vers /configurateur dans le Designer) ; le clic ouvre toujours le volet « kit-compatible ».
          - 1.0.2 (lot 4 Pastel, 287) : remise de la finition Soft à côté du titre « Soft », lue dans l’offre du kit.
          - 1.0.4 (Pastel 319, 17/12) : sur téléphone et tablette (991 px et moins), la 3D qui suit en haut de l'écran
@@ -3761,12 +3762,13 @@
           '.kp-atelier-compact>.fiche-kit_lien .fiche-kit_lien_icone{display:none}' +
           '.kp-atelier-compact>.is-note{grid-column:1/-1;padding:0;font-size:12px}' +
           '.section_fiche-kit .fiche-kit_form-selec input[type="submit"]{display:block;width:100%}' +
-          '.kp-ajoute{margin:10px 0 0;font:400 12px/1.5 Geist,Arial,sans-serif;color:#57534e}' +
+          '.kp-ajoute{margin:10px 0 0;font:400 12px/1.5 Geist,Arial,sans-serif;color:#61564b;text-align:center}' +
           'a.button-primary.kp-sortie{display:inline-flex;align-items:center;gap:8px}' +
           '.kp-icone-sortie{width:16px;height:16px;flex:none;fill:currentColor}' +
           '@media (max-width:479px){.kp-vf_champs{grid-template-columns:minmax(0,40%) minmax(0,1fr)}' +
             '.fiche-kit_atelier.kp-atelier-compact{grid-template-columns:minmax(0,1fr)}' +
-            '.kp-atelier-compact>.fiche-kit_lien{grid-column:1;grid-row:auto;justify-self:start}}';
+            '.kp-atelier-compact>.fiche-kit_lien{grid-column:1;grid-row:2;justify-self:start}' +
+            '.kp-atelier-compact>.is-note{grid-row:3}}';
         D.head.appendChild(st);
 
         function lire(cle, json) { try { var v = sessionStorage.getItem(cle); return json ? (v ? JSON.parse(v) : null) : (v || ''); } catch (e) { return json ? null : ''; } }
