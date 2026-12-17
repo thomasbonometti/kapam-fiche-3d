@@ -12,8 +12,8 @@
    - les volets latéraux (composant modal_van-compatible) : Demander un devis, Mon devis (avec
      son panneau « Comment ça marche ? »), Véhicules compatibles avec ce kit (fiches kit),
      Compatibilité des kits par véhicule (landings), Comparez nos modèles (fiche van, landing) ;
-   - les fenêtres de question (modal-question) : Une question ?, Venir voir ce van, On l'installe
-     pour vous.
+   - les fenêtres de question (modal-question) : Une question ?, On l'installe pour vous. « Venir voir ce
+     van » (fiches de vans) est branchée sur les volets par KapamVoletVisite (f18) depuis le 17/12/2026.
    Ordinateur et tablette (768 px et plus) : volets latéraux flottants, à 16 px des bords haut, bas
    et droit, coins arrondis à 16 px, ombre douce ; Mon devis à 560 px comme Demander un devis, les
    autres gardent leur largeur ; barre de défilement fine aux couleurs des bordures des champs.

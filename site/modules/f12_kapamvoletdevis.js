@@ -38,15 +38,17 @@
   var NB = ' ';
   var s = D.createElement('style');
   s.id = 'kapam-volet-devis';
-  var G = '#devis-drawer .devis-drawer_groupe:has(>.kp-champ)';
+  // Le volet « Venir voir ce van » (#visite-van, f18) partage la mise en forme des champs et du défilement.
+  var DV = ':is(#devis-drawer,#visite-van)';
+  var G = DV + ' .devis-drawer_groupe:has(>.kp-champ)';
   s.textContent =
     '@media (min-width:768px){' +
-      '#devis-drawer .modal-compat_carte.is-devis{max-width:560px}' +
+      DV + ' .modal-compat_carte.is-devis{max-width:560px}' +
       G + '{display:grid;grid-template-columns:1fr 1fr;gap:14px}' +
       G + '>*{margin:0}' +
       G + '>:is(.devis-drawer_label,.kp-champ.is-large){grid-column:1/-1}' +
-      '#devis-drawer .modal-compat_scroll::-webkit-scrollbar-track{margin:16px 0}' +
-      '#devis-drawer .modal-compat_scroll{' +
+      DV + ' .modal-compat_scroll::-webkit-scrollbar-track{margin:16px 0}' +
+      DV + ' .modal-compat_scroll{' +
         'margin-right:-2rem;padding-right:calc(2rem - 12px);margin-bottom:-2rem;padding-bottom:56px;' +
         'scrollbar-gutter:stable;' +
         '-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent),linear-gradient(#000,#000);' +
@@ -57,15 +59,15 @@
     '}' +
     'input[type=radio]:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid #0c0a09;outline-offset:2px}' +
     /* Champs : libellé au-dessus, erreur dessous */
-    '#devis-drawer .kp-champ{display:flex;flex-direction:column;gap:6px;min-width:0}' +
-    '@media (max-width:767px){#devis-drawer .kp-champ{margin-bottom:12px}}' +
-    '#devis-drawer .kp-champ>input,#devis-drawer .kp-champ>select{margin:0;width:100%}' +
-    '#devis-drawer .kp-champ_label{display:block;margin:0;font-size:14px;line-height:1.3;font-weight:500;color:#44403c}' +
-    '#devis-drawer .kp-champ_label span{font-weight:400;color:#78716c}' +
-    '#devis-drawer .kp-erreur{margin:4px 0 0;font-size:13px;line-height:1.4;color:#b91c1c}' +
-    '#devis-drawer .kp-champ .kp-erreur{margin:0}' +
-    '#devis-drawer .kp-erreur[hidden]{display:none}' +
-    '#devis-drawer input[aria-invalid=true],#devis-drawer select[aria-invalid=true]{border-color:#b91c1c}' +
+    DV + ' .kp-champ{display:flex;flex-direction:column;gap:6px;min-width:0}' +
+    '@media (max-width:767px){' + DV + ' .kp-champ{margin-bottom:12px}}' +
+    DV + ' .kp-champ>input,' + DV + ' .kp-champ>select{margin:0;width:100%}' +
+    DV + ' .kp-champ_label{display:block;margin:0;font-size:14px;line-height:1.3;font-weight:500;color:#44403c}' +
+    DV + ' .kp-champ_label span{font-weight:400;color:#78716c}' +
+    DV + ' .kp-erreur{margin:4px 0 0;font-size:13px;line-height:1.4;color:#b91c1c}' +
+    DV + ' .kp-champ .kp-erreur{margin:0}' +
+    DV + ' .kp-erreur[hidden]{display:none}' +
+    DV + ' input[aria-invalid=true],' + DV + ' select[aria-invalid=true]{border-color:#b91c1c}' +
     /* Votre sélection */
     '#devis-drawer .kp-selection{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 20px;padding:12px 14px;border-radius:8px;background:#f5f3ee;font-size:14px;line-height:1.4;color:#44403c}' +
     '#devis-drawer .kp-selection[hidden]{display:none}' +
