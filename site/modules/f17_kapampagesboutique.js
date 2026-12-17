@@ -1,8 +1,9 @@
-/* KapamPagesBoutique 1.0.3 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
+/* KapamPagesBoutique 1.0.4 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
    219  : le texte de gauche de la FAQ reste collé (≥ 992 px), comme la colonne des questions.
    241, 242, 243 : /boutique/kits-amenagement, colonne de filtres repliée par défaut (ouverture au clic sur
         « Filtres et tri »), tri et filtre par budget masqués (pas supprimés), ≥ 992 px seulement.
    Cartes kit (1.0.3, 17/12, retour de Thomas) : /boutique/kits-amenagement, la carte entière (photo, nom) mène à /config-kits/<kit>. Les cartes Webflow n'ont pas de lien ; la vue filtrée par véhicule (parcours « pap » de la page) en copie les cartes et relaie le clic à l'original.
+   Pagination (1.0.4, 17/12, retour de Thomas) : au changement de page, la grille de produits (/boutique/accessoires, /pieces-et-electricite) et la liste de /realisations remontent en défilement doux, sous l'en-tête fixe, au même décalage que les ancres (hauteur de l'en-tête + 24 px). Le défilement vers la grille est fait par le code de la page (scrollIntoView) : le module pose le décalage (scroll-margin-top) sur la grille.
    264  : (1.0.2, 17/12) décalage de défilement de l'ancre = hauteur réelle de l'en-tête fixe + 24 px.
    320  : (1.0.1) l'état replié par défaut est posé par le CSS d'en-tête (module h07), plus par ce module après coup.
    258  : /boutique/pieces-et-electricite, « Tout effacer » ramène à la boutique complète.
@@ -23,6 +24,12 @@
     if (l && l.scrollTo) l.scrollTo(y, { duration: 0.9 });
     else W.scrollTo({ top: y, behavior: reduit ? 'auto' : 'smooth' });
   }
+
+  // Hauteur de l'en-tête fixe + 24 px (même décalage que les ancres)
+  function decalageEntete() { var h = $('.header-wr'); return Math.max(0, Math.round(h ? h.getBoundingClientRect().height : 0)) + 24; }
+  var poseDecalageGrille = function () { $$('.boutique_grille').forEach(function (g) { g.style.scrollMarginTop = decalageEntete() + 'px'; }); };
+  poseDecalageGrille();
+  W.addEventListener('resize', poseDecalageGrille);
 
   /* 219 */
   css.push('@media (min-width:992px){.faq_component>.faq_component_text-wr{position:sticky;top:120px;align-self:flex-start}}');
@@ -166,7 +173,7 @@
         for (var p = 1; p <= n; p++) h += '<button type="button" data-p="' + p + '" aria-label="Page ' + p + '"' + (p === page ? ' aria-current="page"' : '') + '>' + p + '</button>';
         h += '<button type="button" data-p="' + (page + 1) + '" aria-label="Page suivante"' + (page === n ? ' disabled' : '') + '>' + ico(CD) + '</button>';
         nav.innerHTML = h;
-        if (saut) defiler(Math.max(0, coll.getBoundingClientRect().top + W.scrollY - 140));
+        if (saut) defiler(Math.max(0, coll.getBoundingClientRect().top + W.scrollY - decalageEntete()));
       };
       nav.addEventListener('click', function (e) {
         var b = e.target.closest('button[data-p]');
