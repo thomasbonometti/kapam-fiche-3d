@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.13.9).
+/*! Kapam · script unique du site (KapamSite 1.13.10).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations, KapamKitsRail.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit, KapamPagesBoutique. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.13.9', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.13.10', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -55,7 +55,7 @@
     (function(){document.head.insertAdjacentHTML('beforeend','<style id="kmp">@media (max-width:767px){.swiper-mobile-element-wr .swiper-pagination{gap:0!important;height:2px!important;background:#e7e5e4!important;border-radius:2px}.swiper-mobile-element-wr .swiper-pagination-bullet{height:2px!important;margin:0!important;background:0 0!important;border-radius:2px!important}.swiper-mobile-element-wr .swiper-pagination-bullet-active{background:#0c0a09!important}.swiper-mobile-btn-wr{width:auto!important;gap:0!important}.swiper-mobile-element-wr :is(.swiper-button-prev,.swiper-button-next){border:0!important;background:0 0!important;width:40px!important;height:40px!important}.swiper-mobile-element-wr [class*=swiper-button] img{width:18px!important;height:18px!important}.swiper-mobile-element-wr .swiper-button-disabled{opacity:.3!important}}</style>')})();
   });
   lance('KapamAnimations', function () {
-    /* KapamAnimations 0.10.7 (en-tête). 0.10.7 (17/12) : « Élément retiré de votre devis. Annuler » flottant en bas à droite (bas, gauche et droite sur mobile), même cadre et même apparition que le toast d'ajout. Animations et survols du site : morphing des volets et du menu
+    /* KapamAnimations 0.10.8 (en-tête). 0.10.8 (17/12) : apparition robuste au défilement (filets : bas de page atteint, arrêt du défilement, 2,5 s après le chargement) pour que le texte du CTA final ne reste jamais à l'opacité 0 ; respecte « réduire les animations » (le module n'anime pas alors). 0.10.7 (17/12) : « Élément retiré de votre devis. Annuler » flottant en bas à droite (bas, gauche et droite sur mobile), même cadre et même apparition que le toast d'ajout. Animations et survols du site : morphing des volets et du menu
        mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
        sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
        (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -130,7 +130,7 @@
     (function () {
       'use strict';
 
-      var VERSION = '0.10.6';
+      var VERSION = '0.10.8';
 
       var CFG = {
         titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
@@ -636,6 +636,46 @@
             if (attente || !pending.length) return;
             attente = true; requestAnimationFrame(verifier);
           }, { passive: true });
+
+          // Apparition robuste (17/12, CTA final invisible chez Thomas) : un élément tout en bas
+          // de page peut ne jamais passer la ligne de déclenchement (fin de page atteinte avant),
+          // ou l'observateur peut manquer un saut brusque. Trois filets, sans effet sur le
+          // déroulé normal :
+          // 1. bas de page atteint : tout ce qui est dans la fenêtre est joué ;
+          // 2. à l'arrêt du défilement, même contrôle (bas de page ou élément au-dessus de la ligne) ;
+          // 3. 2,5 s après le chargement, tout ce qui est dans ou au-dessus de la fenêtre est joué,
+          //    puis 2 s plus tard révélé d'office s'il est encore en attente.
+          var dansFenetre = function (p) {
+            if (!p.el.isConnected) return false;
+            var r = p.el.getBoundingClientRect();
+            if (r.height === 0 && r.width === 0) return false;
+            return r.top < window.innerHeight;
+          };
+          var basAtteint = function () {
+            var se = document.scrollingElement || document.documentElement;
+            return window.innerHeight + (window.pageYOffset || se.scrollTop || 0) >= se.scrollHeight - 6;
+          };
+          var rattrape = function (force) {
+            var bas = basAtteint();
+            pending.slice().forEach(function (p) {
+              if (!dansFenetre(p)) return;
+              if (force === 'montrer') { try { p.show(); } catch (e) {} return; }
+              if (!p.joue && (force || bas)) { if (io) io.unobserve(p.el); jouer(p); }
+            });
+          };
+          var arret = null;
+          window.addEventListener('scroll', function () {
+            if (!pending.length) return;
+            clearTimeout(arret);
+            arret = setTimeout(function () { rattrape(false); verifier(); }, 150);
+          }, { passive: true });
+          var filet = function () {
+            setTimeout(function () {
+              rattrape(true);
+              setTimeout(function () { rattrape('montrer'); }, 2000);
+            }, 2500);
+          };
+          if (document.readyState === 'complete') filet(); else window.addEventListener('load', filet);
         }
 
         // Fonctions communes à toutes les pages (« Mon devis » existe aussi sur le configurateur)
@@ -3971,10 +4011,11 @@
       })();
     });
     lance('KapamPagesBoutique', function () {
-      /* KapamPagesBoutique 1.0.4 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
+      /* KapamPagesBoutique 1.0.5 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
          219  : le texte de gauche de la FAQ reste collé (≥ 992 px), comme la colonne des questions.
          241, 242, 243 : /boutique/kits-amenagement, colonne de filtres repliée par défaut (ouverture au clic sur
               « Filtres et tri »), tri et filtre par budget masqués (pas supprimés), ≥ 992 px seulement.
+         Vue filtrée par véhicule (1.0.5, 17/12, retour de Thomas) : les deux boutons « Configurer » et « Demander un devis » posés une seule fois sous la grille (bloc .pap-actions du parcours par véhicule, code de la page, pas de ce script) sont masqués en CSS (display:none, rien supprimé) ; la phrase « Votre modèle n'est pas listé ? » du rail reste.
          Cartes kit (1.0.3, 17/12, retour de Thomas) : /boutique/kits-amenagement, la carte entière (photo, nom) mène à /config-kits/<kit>. Les cartes Webflow n'ont pas de lien ; la vue filtrée par véhicule (parcours « pap » de la page) en copie les cartes et relaie le clic à l'original.
          Pagination (1.0.4, 17/12, retour de Thomas) : au changement de page, la grille de produits (/boutique/accessoires, /pieces-et-electricite) et la liste de /realisations remontent en défilement doux, sous l'en-tête fixe, au même décalage que les ancres (hauteur de l'en-tête + 24 px). Le défilement vers la grille est fait par le code de la page (scrollIntoView) : le module pose le décalage (scroll-margin-top) sur la grille.
          264  : (1.0.2, 17/12) décalage de défilement de l'ancre = hauteur réelle de l'en-tête fixe + 24 px.
@@ -4010,6 +4051,7 @@
         /* 241 à 243 */
         var kits = chemin === '/boutique/kits-amenagement';
         if (kits) {
+          css.push('[data-pap] .pap-kits~.pap-actions{display:none!important}');
           css.push('@media (min-width:992px){' +
             '[data-boutique="kits"] .c2-tri-wrap,[data-boutique="kits"] [data-groupe="budget"]{display:none!important}' +
             '.boutique_catalogue.k-rail-anim .boutique_grille>*{animation:kRailCartes .5s cubic-bezier(.32,.72,0,1) both}}' +

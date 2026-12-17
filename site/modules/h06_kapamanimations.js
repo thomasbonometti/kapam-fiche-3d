@@ -1,4 +1,4 @@
-/* KapamAnimations 0.10.7 (en-tête). 0.10.7 (17/12) : « Élément retiré de votre devis. Annuler » flottant en bas à droite (bas, gauche et droite sur mobile), même cadre et même apparition que le toast d'ajout. Animations et survols du site : morphing des volets et du menu
+/* KapamAnimations 0.10.8 (en-tête). 0.10.8 (17/12) : apparition robuste au défilement (filets : bas de page atteint, arrêt du défilement, 2,5 s après le chargement) pour que le texte du CTA final ne reste jamais à l'opacité 0 ; respecte « réduire les animations » (le module n'anime pas alors). 0.10.7 (17/12) : « Élément retiré de votre devis. Annuler » flottant en bas à droite (bas, gauche et droite sur mobile), même cadre et même apparition que le toast d'ajout. Animations et survols du site : morphing des volets et du menu
    mobile depuis le coin supérieur droit, défilement lisse (Lenis), apparitions des titres et des
    sections, CTA « Comment obtenir un devis » qui se déplie, survols validés par Thomas le 16/12/2026
    (boutons et liens : texte qui roule ; cartes van : flèche ronde en bas à droite, sans « Voir le van » ;
@@ -73,7 +73,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.10.6';
+  var VERSION = '0.10.8';
 
   var CFG = {
     titles: '.heading-style-h2, .ctaf_titre, .rea-v2_kit-nom, .rea-v2_autres-titre',
@@ -579,6 +579,46 @@
         if (attente || !pending.length) return;
         attente = true; requestAnimationFrame(verifier);
       }, { passive: true });
+
+      // Apparition robuste (17/12, CTA final invisible chez Thomas) : un élément tout en bas
+      // de page peut ne jamais passer la ligne de déclenchement (fin de page atteinte avant),
+      // ou l'observateur peut manquer un saut brusque. Trois filets, sans effet sur le
+      // déroulé normal :
+      // 1. bas de page atteint : tout ce qui est dans la fenêtre est joué ;
+      // 2. à l'arrêt du défilement, même contrôle (bas de page ou élément au-dessus de la ligne) ;
+      // 3. 2,5 s après le chargement, tout ce qui est dans ou au-dessus de la fenêtre est joué,
+      //    puis 2 s plus tard révélé d'office s'il est encore en attente.
+      var dansFenetre = function (p) {
+        if (!p.el.isConnected) return false;
+        var r = p.el.getBoundingClientRect();
+        if (r.height === 0 && r.width === 0) return false;
+        return r.top < window.innerHeight;
+      };
+      var basAtteint = function () {
+        var se = document.scrollingElement || document.documentElement;
+        return window.innerHeight + (window.pageYOffset || se.scrollTop || 0) >= se.scrollHeight - 6;
+      };
+      var rattrape = function (force) {
+        var bas = basAtteint();
+        pending.slice().forEach(function (p) {
+          if (!dansFenetre(p)) return;
+          if (force === 'montrer') { try { p.show(); } catch (e) {} return; }
+          if (!p.joue && (force || bas)) { if (io) io.unobserve(p.el); jouer(p); }
+        });
+      };
+      var arret = null;
+      window.addEventListener('scroll', function () {
+        if (!pending.length) return;
+        clearTimeout(arret);
+        arret = setTimeout(function () { rattrape(false); verifier(); }, 150);
+      }, { passive: true });
+      var filet = function () {
+        setTimeout(function () {
+          rattrape(true);
+          setTimeout(function () { rattrape('montrer'); }, 2000);
+        }, 2500);
+      };
+      if (document.readyState === 'complete') filet(); else window.addEventListener('load', filet);
     }
 
     // Fonctions communes à toutes les pages (« Mon devis » existe aussi sur le configurateur)

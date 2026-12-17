@@ -1,7 +1,8 @@
-/* KapamPagesBoutique 1.0.4 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
+/* KapamPagesBoutique 1.0.5 : retours de recette Pastel du 16/12 (lot 13), pages boutique, réalisations, FAQ.
    219  : le texte de gauche de la FAQ reste collé (≥ 992 px), comme la colonne des questions.
    241, 242, 243 : /boutique/kits-amenagement, colonne de filtres repliée par défaut (ouverture au clic sur
         « Filtres et tri »), tri et filtre par budget masqués (pas supprimés), ≥ 992 px seulement.
+   Vue filtrée par véhicule (1.0.5, 17/12, retour de Thomas) : les deux boutons « Configurer » et « Demander un devis » posés une seule fois sous la grille (bloc .pap-actions du parcours par véhicule, code de la page, pas de ce script) sont masqués en CSS (display:none, rien supprimé) ; la phrase « Votre modèle n'est pas listé ? » du rail reste.
    Cartes kit (1.0.3, 17/12, retour de Thomas) : /boutique/kits-amenagement, la carte entière (photo, nom) mène à /config-kits/<kit>. Les cartes Webflow n'ont pas de lien ; la vue filtrée par véhicule (parcours « pap » de la page) en copie les cartes et relaie le clic à l'original.
    Pagination (1.0.4, 17/12, retour de Thomas) : au changement de page, la grille de produits (/boutique/accessoires, /pieces-et-electricite) et la liste de /realisations remontent en défilement doux, sous l'en-tête fixe, au même décalage que les ancres (hauteur de l'en-tête + 24 px). Le défilement vers la grille est fait par le code de la page (scrollIntoView) : le module pose le décalage (scroll-margin-top) sur la grille.
    264  : (1.0.2, 17/12) décalage de défilement de l'ancre = hauteur réelle de l'en-tête fixe + 24 px.
@@ -37,6 +38,7 @@
   /* 241 à 243 */
   var kits = chemin === '/boutique/kits-amenagement';
   if (kits) {
+    css.push('[data-pap] .pap-kits~.pap-actions{display:none!important}');
     css.push('@media (min-width:992px){' +
       '[data-boutique="kits"] .c2-tri-wrap,[data-boutique="kits"] [data-groupe="budget"]{display:none!important}' +
       '.boutique_catalogue.k-rail-anim .boutique_grille>*{animation:kRailCartes .5s cubic-bezier(.32,.72,0,1) both}}' +
