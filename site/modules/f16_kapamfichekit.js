@@ -1,4 +1,4 @@
-/* KapamFicheKit 1.0.4 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
+/* KapamFicheKit 1.0.5 (pied de page). Fiches kit (/config-kits/<kit>), variante B validée par Thomas
    le 16/12/2026 (15 h 22) : maquette Figma « Fiches kit · actuel et proposé (16/12) », section 6.
    - Sous la description, une ligne de compatibilité à la place du lien seul :
      véhicule connu et compatible : « Compatible avec votre Ford Transit Custom · Changer » ;
@@ -19,6 +19,7 @@
    - « Ajouter à mon devis » en pleine largeur, suivi de « Ajouté avec : véhicule · finition · housse ».
    - Sorties vers le configurateur (« Configurer mon kit ») : icône Phosphor ArrowUpRight, comme sur les
      landings.
+   - 1.0.5 (17/12) : le lien « Voir les véhicules compatibles » pointe vers /compatibilite (il pointait vers /configurateur dans le Designer) ; le clic ouvre toujours le volet « kit-compatible ».
    - 1.0.2 (lot 4 Pastel, 287) : remise de la finition Soft à côté du titre « Soft », lue dans l’offre du kit.
    - 1.0.4 (Pastel 319, 17/12) : sur téléphone et tablette (991 px et moins), la 3D qui suit en haut de l'écran
      (.k3f-dock, posée par fiche-kit-3d) prend la hauteur du configurateur, clamp(150 px, 27 svh, 230 px), au lieu de 32 vh.
@@ -110,7 +111,12 @@
   var entete = fiche.querySelector('.fiche-kit_entete');
   var lienModal = entete && entete.querySelector('[data-modal="kit-compatible"]');
   var lienTexte = lienModal && lienModal.querySelector('a');
-  if (lienTexte) lienTexte.textContent = 'Voir les véhicules compatibles';
+  if (lienTexte) {
+    lienTexte.textContent = 'Voir les véhicules compatibles';
+    /* 1.0.5 : le lien du Designer pointait vers /configurateur. Le volet (data-modal="kit-compatible") s'ouvre au clic ;
+       sans lui (clic au clavier hors script, clic molette, script de page en retard), le lien mène à la liste de compatibilité. */
+    if (/^\/configurateur/.test(lienTexte.getAttribute('href') || '')) lienTexte.setAttribute('href', '/compatibilite');
+  }
   var ligne = el('p', 'kp-ligne-compat kp-masque');
   ligne.setAttribute('aria-live', 'polite');
   if (lienModal) lienModal.parentNode.insertBefore(ligne, lienModal.nextSibling);
