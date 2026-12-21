@@ -468,22 +468,28 @@ addEventListener("scroll", function(){ if(!rafDock) rafDock = requestAnimationFr
 addEventListener("resize", function(){ if(!rafDock) rafDock = requestAnimationFrame(placerDock); });
 
 /* ---------- Démarrage : nuanciers et sélecteurs tout de suite, la 3D après la page, quand le cadre approche ---------- */
-window.kapamFiche = { choix:choix, version:"1.2.2" };
+window.kapamFiche = { choix:choix, version:"1.2.4" };
 /* Coloris passés en « Retiré » dans le CMS (Config · Décors) : lus sur la page de données du site, à défaut sur le
    configurateur ; ils ne sont pas proposés ici (21/12/2026, Terracotta). Sans réponse en 2,5 s, on garde le fichier tel quel. */
 function colorisRetires(){
-  function lire(url){
-    return fetch(url, { credentials:"same-origin" }).then(function(r){ if(!r.ok) throw new Error(url); return r.text(); }).then(function(t){
-      var doc = new DOMParser().parseFromString(t, "text/html"), set = {}, n = 0;
+  function retires(doc, url){
+      var set = {}, n = 0;
       [].forEach.call(doc.querySelectorAll('[data-item="decors"]'), function(el){
         n++; var cle = el.getAttribute("data-cle-3d");
         if(cle && el.getAttribute("data-statut") === "Retiré") set[cle] = true;
       });
       if(!n) throw new Error("aucun décor : " + url);
       return set;
+  }
+  function lire(url){
+    return fetch(url, { credentials:"same-origin" }).then(function(r){ if(!r.ok) throw new Error(url); return r.text(); }).then(function(t){
+      return retires(new DOMParser().parseFromString(t, "text/html"), url);
     });
   }
-  var essai = lire("/donnees-catalogue").catch(function(){ return lire("/configurateur"); }).catch(function(){ return {}; });
+  // 1.2.4 (21/12) : la lecture de la page de données lancée par le pied de page (window.kapamDonneesCatalogue) est réutilisée.
+  var partagee = window.kapamDonneesCatalogue && typeof window.kapamDonneesCatalogue.then === "function"
+    ? window.kapamDonneesCatalogue.then(function(doc){ return retires(doc, "/donnees-catalogue"); }) : Promise.reject();
+  var essai = partagee.catch(function(){ return lire("/donnees-catalogue"); }).catch(function(){ return lire("/configurateur"); }).catch(function(){ return {}; });
   return Promise.race([essai, new Promise(function(ok){ setTimeout(function(){ ok({}); }, 2500); })]);
 }
 Promise.all([
