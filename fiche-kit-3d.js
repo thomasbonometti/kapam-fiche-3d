@@ -468,12 +468,33 @@ addEventListener("scroll", function(){ if(!rafDock) rafDock = requestAnimationFr
 addEventListener("resize", function(){ if(!rafDock) rafDock = requestAnimationFrame(placerDock); });
 
 /* ---------- Démarrage : nuanciers et sélecteurs tout de suite, la 3D après la page, quand le cadre approche ---------- */
-window.kapamFiche = { choix:choix, version:"1.2.1" };
+window.kapamFiche = { choix:choix, version:"1.2.2" };
+/* Coloris passés en « Retiré » dans le CMS (Config · Décors) : lus sur la page de données du site, à défaut sur le
+   configurateur ; ils ne sont pas proposés ici (21/12/2026, Terracotta). Sans réponse en 2,5 s, on garde le fichier tel quel. */
+function colorisRetires(){
+  function lire(url){
+    return fetch(url, { credentials:"same-origin" }).then(function(r){ if(!r.ok) throw new Error(url); return r.text(); }).then(function(t){
+      var doc = new DOMParser().parseFromString(t, "text/html"), set = {}, n = 0;
+      [].forEach.call(doc.querySelectorAll('[data-item="decors"]'), function(el){
+        n++; var cle = el.getAttribute("data-cle-3d");
+        if(cle && el.getAttribute("data-statut") === "Retiré") set[cle] = true;
+      });
+      if(!n) throw new Error("aucun décor : " + url);
+      return set;
+    });
+  }
+  var essai = lire("/donnees-catalogue").catch(function(){ return lire("/configurateur"); }).catch(function(){ return {}; });
+  return Promise.race([essai, new Promise(function(ok){ setTimeout(function(){ ok({}); }, 2500); })]);
+}
 Promise.all([
   fetch(BASE + "nuanciers.json").then(function(r){ return r.json(); }),
-  fetch(BASE + "options.json").then(function(r){ return r.json(); })
+  fetch(BASE + "options.json").then(function(r){ return r.json(); }),
+  colorisRetires()
 ]).then(function(res){
-  var nu = res[0];
+  var nu = res[0], retires = res[2] || {};
+  ["Stratifié", "Tissu"].forEach(function(k){
+    if(nu[k] && nu[k].decors) nu[k].decors = nu[k].decors.filter(function(d){ return !retires[d.id]; });
+  });
   NUANCIERS = { "Stratifié":nu["Stratifié"], "Tissu":nu["Tissu"] };
   window.C.options = res[1];
   var s = document.createElement("script"); s.type = "application/json"; s.id = "nuanciers"; s.textContent = JSON.stringify(nu); document.head.appendChild(s);
