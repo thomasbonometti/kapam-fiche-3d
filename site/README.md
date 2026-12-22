@@ -46,6 +46,10 @@ Les anciens scripts restent enregistrés dans Webflow (non appliqués) : on peut
 - Le code libre d'en-tête et de pied de page du site (Site settings > Custom code) n'est pas touché, ni `site.js` de Nathan.
 - Les vidéos de la CTA finale restent lues sur le commit `0b844ec` (`cta/`), écrit en dur dans `modules/f02_kapamctavideo.js`.
 
+## Carrousels bord à bord sur mobile (version 1.14.4, 22/12)
+
+`h09_kapambordabord.js` : sous 768 px, les carrousels et rails glissent jusqu'aux bords de l'écran (retour de Thomas sur iPhone).
+
 ## Recette du 21/12/2026, suite (versions 1.14.1 et 1.14.2, 22/12)
 
 `f20_kapamcorrections.js` : liens des cartes réalisation lus dans `data-rea-slug` (KAP-080, 081), vrai champ de recherche en 404 (073),
