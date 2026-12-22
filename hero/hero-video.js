@@ -27,9 +27,9 @@
 
   // Largeur de chaque version, de la plus légère à la plus lourde.
   var VERSIONS = [
-    { largeur: 1280, fichier: 'kapam-hero-accueil-720.mp4' },
-    { largeur: 1920, fichier: 'kapam-hero-accueil-1080.mp4' },
-    { largeur: 2560, fichier: 'kapam-hero-accueil-1440.mp4' }
+    { largeur: 1280, fichier: 'kapam-hero-accueil-720.mp4', av1: 'kapam-hero-accueil-720-av1.mp4' },
+    { largeur: 1920, fichier: 'kapam-hero-accueil-1080.mp4', av1: 'kapam-hero-accueil-1080-av1.mp4' },
+    { largeur: 2560, fichier: 'kapam-hero-accueil-1440.mp4', av1: 'kapam-hero-accueil-1440-av1.mp4' }
   ];
 
   function jouer(video) {
@@ -55,13 +55,25 @@
     var video = boite.querySelector('video');
     if (!video) return;
 
+    // KAP-111 (22/12) : « Réduire les animations » ou économiseur de données : l'image fixe suffit, aucune vidéo téléchargée.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) {
+      video.removeAttribute('autoplay');
+      video.preload = 'none';
+      Array.prototype.forEach.call(video.querySelectorAll('source'), function (s) { s.removeAttribute('src'); });
+      boite.setAttribute('data-hero-hd', 'fixe');
+      return;
+    }
+
     var version = choisir(boite);
+    // KAP-020 (22/12) : version AV1, 2,5 fois plus légère à qualité égale ; H.264 pour les autres navigateurs.
+    var av1 = video.canPlayType('video/mp4; codecs="av01.0.08M.08"') === 'probably';
     var sources = Array.prototype.slice.call(video.querySelectorAll('source'));
     var origine = sources.map(function (s) { return s.cloneNode(); });
     var secoursFait = false;
 
     function secours() {
       if (secoursFait) return;
+      if (av1) { av1 = false; video.src = BASE + version.fichier; video.load(); jouer(video); return; }
       secoursFait = true;
       video.removeEventListener('error', secours);
       video.removeAttribute('src');
@@ -76,8 +88,8 @@
     video.muted = true;
     video.loop = true;
     video.playsInline = true;
-    video.src = BASE + version.fichier;
-    boite.setAttribute('data-hero-hd', version.fichier);
+    video.src = BASE + (av1 ? version.av1 : version.fichier);
+    boite.setAttribute('data-hero-hd', av1 ? version.av1 : version.fichier);
     video.load();
     jouer(video);
   }

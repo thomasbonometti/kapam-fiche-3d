@@ -52,6 +52,8 @@ function ech(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(
 function nombre(n){ return Math.round(n).toLocaleString("fr-FR").replace(/\s/g, NBSP); }
 function euros(n){ return nombre(n) + NBSP + "€"; }
 function adresse(u){ return u && !/^(https?:|data:|blob:|\/)/.test(u) ? BASE + u : u; }
+/* KAP-118 (validé par Thomas le 22/12) : three.js demande Safari ou iOS 16.4 au moins. Avant, message clair et photo du kit. */
+function moteurOk(){ try { new Function("class A{static{}}"); return true; } catch(e){ return false; } }
 function chargerScript(src){ return new Promise(function(ok, ko){ var s = document.createElement("script"); s.src = src; s.async = true; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
 function api(){ return window[API]; }
 
@@ -138,6 +140,7 @@ css.textContent = [
 ".k3f-zoom button[aria-disabled=\"true\"]{color:var(--k3f-s300);cursor:default}",
 ".k3f-zoom button:not([aria-disabled=\"true\"]):hover,.k3f-recentrer:hover{background:color-mix(in srgb, var(--k3f-ink) 6%, transparent)}",
 ".k3f-recentrer{width:32px;height:32px;padding:0;justify-content:center}",
+"@media (pointer:coarse){.k3f-zoom{height:44px}.k3f-zoom button{width:44px}.k3f-recentrer{width:44px;height:44px}}",
 ".k3f-outils svg,.k3f-dock svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}",
 ".k3f-vignette{position:relative;padding:0;border:1px solid transparent;border-radius:8px;background:var(--k3f-fond);aspect-ratio:73 / 58;overflow:hidden;min-width:0}",
 ".k3f-vignette img{width:100%;height:100%;object-fit:contain;display:block;margin:0;max-width:none}",
@@ -178,7 +181,7 @@ css.textContent = [
 ".k3f-choix .k3f-prix-t{grid-column:3;grid-row:2;align-self:start;font:400 14px/1.5 var(--k3f-police);color:var(--k3f-s800)}",
 ".k3f-pastilles{display:flex;flex-wrap:wrap;gap:8px}",
 ".k3f-pastille{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1px solid var(--k3f-s200);border-radius:9999px;background:transparent;text-align:left}",
-".k3f-pastille[aria-pressed=\"true\"]{border-color:var(--k3f-ink);box-shadow:0 0 0 1px var(--k3f-ink)}",
+".k3f-pastille[aria-checked=\"true\"]{border-color:var(--k3f-ink);box-shadow:0 0 0 1px var(--k3f-ink)}",
 ".k3f-pastille .k3f-ech{width:26px;height:26px;border-radius:50%;border:1px solid var(--k3f-s200);background-size:cover;background-position:center;flex:none}",
 ".k3f-pastille .k3f-lib{font:500 13px/1.5 var(--k3f-police);white-space:nowrap}",
 ".k3f-pastille .k3f-sous{font:400 12px/1.5 var(--k3f-police);color:var(--k3f-s800);white-space:nowrap}",
@@ -316,7 +319,7 @@ function blocNuancier(o){
     var ex = N.decors.filter(function(d){ return d.gamme === g.v && d.image; })[0] || N.decors.filter(function(d){ return d.gamme === g.v; })[0];
     var fond = ex ? (ex.image ? "background-image:url(" + window.urlDecor(ex) + ")" : "background-color:" + ex.hex) : "";
     var note = (g.note || "").replace(/\s*par coloris/i, "").replace("+ ", "+" + NBSP);
-    return '<button type="button" class="k3f-pastille" role="radio" data-k3f-gamme="' + o.cle + '" data-valeur="' + ech(g.v) + '" aria-pressed="' + (gamme === g.v) + '" aria-checked="' + (gamme === g.v) + '" title="' + nGamme(g.v) + ' coloris">' +
+    return '<button type="button" class="k3f-pastille" role="radio" data-k3f-gamme="' + o.cle + '" data-valeur="' + ech(g.v) + '" aria-checked="' + (gamme === g.v) + '" title="' + nGamme(g.v) + ' coloris">' +
       '<span class="k3f-ech" style="' + ech(fond) + '"></span><span class="k3f-lib">' + ech(g.v) + '</span><span class="k3f-sous">' + ech(note) + '</span></button>';
   }).join("") + '</div>';
   var decors = N.decors.filter(function(d){ return d.gamme === gamme; });
@@ -445,7 +448,7 @@ cadre.addEventListener("pointerdown", function(){ if(!aideVue){ aideVue = true; 
 
 /* ---------- Téléphone : la 3D suit en haut de l'écran pendant les choix ---------- */
 var dock = document.createElement("div");
-dock.className = "k3f-dock"; dock.setAttribute("data-k3f", "dock"); dock.setAttribute("aria-hidden", "true");
+dock.className = "k3f-dock"; dock.setAttribute("data-k3f", "dock"); dock.setAttribute("aria-hidden", "true"); dock.inert = true;
 dock.innerHTML = '<button type="button" class="k3f-puce k3f-remonter" data-k3f-remonter>Voir en grand</button>';
 document.body.appendChild(dock);
 var dockOuvert = false, rafDock = 0;
@@ -460,8 +463,8 @@ function placerDock(){
   var veut = mobile && vueCourante < 0 && r.bottom < haut + hDock*0.6 && sel.top < innerHeight*0.8 && sel.bottom > haut + hDock + 40;
   if(veut === dockOuvert) return;
   dockOuvert = veut;
-  if(veut){ dock.insertBefore(sc, dock.firstChild); dock.classList.add("ouvert"); dock.setAttribute("aria-hidden", "false"); }
-  else { $("[data-vue3d]", cadre).appendChild(sc); dock.classList.remove("ouvert"); dock.setAttribute("aria-hidden", "true"); }
+  if(veut){ dock.insertBefore(sc, dock.firstChild); dock.classList.add("ouvert"); dock.setAttribute("aria-hidden", "false"); dock.inert = false; }
+  else { $("[data-vue3d]", cadre).appendChild(sc); dock.classList.remove("ouvert"); dock.setAttribute("aria-hidden", "true"); dock.inert = true; }
   if(api()){ api().recentrer(true); api().synchro(); }
 }
 addEventListener("scroll", function(){ if(!rafDock) rafDock = requestAnimationFrame(placerDock); }, { passive:true });
@@ -508,6 +511,7 @@ Promise.all([
   var lance = false;
   function go(){
     if(lance) return; lance = true;
+    if(!moteurOk()){ var m = $("[data-k3f-charge]", cadre); m.classList.remove("k3f-charge"); m.textContent = "La 3D demande un navigateur plus récent (iOS 16.4 ou plus)"; cadre.classList.add("attente"); return; }
     chargerScript(BASE + "vendor.min.js").then(function(){ return chargerScript(BASE + "vue3d-fiche.min.js"); }).then(function(){ maj3d(); })
       .catch(function(){ var c = $("[data-k3f-charge]", cadre); c.textContent = "La 3D n'a pas pu se charger."; });
   }

@@ -45,3 +45,10 @@ Les anciens scripts restent enregistrés dans Webflow (non appliqués) : on peut
 - Les scripts de page (boutique, offres, formules, réalisations, accueil) restent appliqués page par page.
 - Le code libre d'en-tête et de pied de page du site (Site settings > Custom code) n'est pas touché, ni `site.js` de Nathan.
 - Les vidéos de la CTA finale restent lues sur le commit `0b844ec` (`cta/`), écrit en dur dans `modules/f02_kapamctavideo.js`.
+
+## Recette du 21/12/2026 (version 1.14.0, 22/12)
+
+- `modules/h08_kapamrecette.js` : styles que le Designer ne sait pas faire (largeurs de 992 à 1 199 px, menus au toucher, focus clavier, sauts de page au chargement).
+- `modules/f19_kapamacces.js` : clavier et lecteurs d'écran (menus, recherche, burger, FAQ, accordéons), focus rendu à la fermeture des volets, libellés et saisie automatique des champs, logos défilants dans Safari.
+- `modules/h02` : la vidéo du méga-menu ne se charge qu'à la première approche de son menu.
+- Vidéos AV1 dans `hero/` et `cta/`, avec repli H.264.

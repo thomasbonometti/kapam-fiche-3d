@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.13.15).
+/*! Kapam · script unique du site (KapamSite 1.14.0).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
-   En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations, KapamKitsRail.
-   Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit, KapamPagesBoutique, KapamVoletVisite. */
+   En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations, KapamKitsRail, KapamRecette.
+   Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit, KapamPagesBoutique, KapamVoletVisite, KapamAcces. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.13.15', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.14.0', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -20,14 +20,16 @@
        Ancien script de site Webflow « kapamvideosmobile », chargé depuis :
        https://cdn.prod.website-files.com/6ac3519e411de703f70bb579%2F689e5ba67671442434f3ca35%2F6b20f4bba58bdeb14341cc2b%2Fkapamvideosmobile-1.1.0.js
     */
-    (()=>{var D=document,mm=matchMedia('(max-width: 991px)').matches,hp=location.pathname==='/',Q=[],H=null;
-    function bloque(v){if(v.__k)return;var w=v.closest('.nav_dropdown_config_link_bg-video,.home_config_video,.home_hero_video');if(!w)return;var menu=w.matches('.nav_dropdown_config_link_bg-video'),hero=w.matches('.home_hero_video');if(menu&&!mm)return;if(hero&&!hp)return;v.__k=1;v.removeAttribute('autoplay');v.autoplay=false;v.preload='none';[].forEach.call(v.querySelectorAll('source[src]'),function(s){s.dataset.ksrc=s.getAttribute('src');s.removeAttribute('src')});if(hero)H=v;else if(!menu)Q.push(v)}
+    (()=>{var D=document,mm=matchMedia('(max-width: 991px)').matches,hp=location.pathname==='/',Q=[],N=[],H=null,R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function bloque(v){if(v.__k)return;var w=v.closest('.nav_dropdown_config_link_bg-video,.home_config_video,.home_hero_video');if(!w)return;var menu=w.matches('.nav_dropdown_config_link_bg-video'),hero=w.matches('.home_hero_video');if(hero&&!hp)return;v.__k=1;v.removeAttribute('autoplay');v.autoplay=false;v.preload='none';[].forEach.call(v.querySelectorAll('source[src]'),function(s){s.dataset.ksrc=s.getAttribute('src');s.removeAttribute('src')});if(hero)H=v;else if(!menu)Q.push(v);else if(!mm)N.push(v)}
     function src(n){if(n.nodeType!==1)return;if(n.tagName==='SOURCE'&&n.parentNode&&n.parentNode.tagName==='VIDEO'){var v=n.parentNode;if(v.__k&&n.hasAttribute('src')){n.dataset.ksrc=n.getAttribute('src');n.removeAttribute('src')}else bloque(v)}else if(n.tagName==='VIDEO')bloque(n);else if(n.querySelectorAll)[].forEach.call(n.querySelectorAll('video'),bloque)}
     var mo=new MutationObserver(function(l){l.forEach(function(r){[].forEach.call(r.addedNodes,src)})});mo.observe(D,{childList:true,subtree:true});
     function joue(v){var p=v.play();p&&p.catch&&p.catch(function(){})}
     function relance(v){[].forEach.call(v.querySelectorAll('source[data-ksrc]'),function(s){s.setAttribute('src',s.dataset.ksrc)});v.load();joue(v)}
     D.addEventListener('DOMContentLoaded',function(){mo.disconnect();
-    if(H){new MutationObserver(function(){if(H.querySelector('source[data-ksrc]:not([src])'))relance(H)}).observe(H,{childList:true});addEventListener('load',function(){setTimeout(function(){if(!H.getAttribute('src')&&!H.currentSrc)relance(H)},2500)})}
+    /* KAP-075 (22/12) : sur ordinateur, la vidéo du méga-menu ne se charge qu'à la première approche de son menu. */
+    N.forEach(function(v){var d=v.closest('.nav_dropdown')||v.closest('.nav');if(!d||R)return;var go=function(){d.removeEventListener('pointerenter',go);d.removeEventListener('focusin',go);d.removeEventListener('click',go);relance(v)};d.addEventListener('pointerenter',go);d.addEventListener('focusin',go);d.addEventListener('click',go)});
+    if(H){new MutationObserver(function(){if(H.querySelector('source[data-ksrc]:not([src])'))relance(H)}).observe(H,{childList:true});if(!R)addEventListener('load',function(){setTimeout(function(){if(!H.getAttribute('src')&&!H.currentSrc)relance(H)},2500)})}
     if(!Q.length)return;if(!('IntersectionObserver'in window)){Q.forEach(relance);return}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);relance(e.target)}})},{rootMargin:'300px 0px'});Q.forEach(function(v){io.observe(v)})})})();
   });
   lance('KapamMobileRythme', function () {
@@ -1684,11 +1686,16 @@
         if (hw && ban) html.style.setProperty('--k-bandeau', ban.getBoundingClientRect().height + 'px');
 
         // 6 : le menu déroulant de la page en cours est souligné
-        $$('.nav_dropdown').forEach(function (dd) {
-          if (dd.querySelector('.nav_dropdown_list a.w--current')) {
-            var t = dd.querySelector('.nav_link.is-dropdown-toggle');
-            if (t) t.classList.add('k-actif');
-          }
+        // KAP-067 (22/12) : une seule rubrique soulignée. Les liens « En savoir plus » répétés dans plusieurs menus
+        // (Contact, FAQ, Réalisations…) en soulignaient deux ou trois à la fois.
+        var ici = location.pathname, RUBRIQUES = [
+          [/^\/(amenagement\/|kit-amenagement-|amenagement-van-)/, 'aménagements'],
+          [/^\/(boutique\/kits-amenagement|config-kits\/)/, 'nos kits'],
+          [/^\/(vehicules-a-vendre|vans-amenages-a-vendre\/|realisations)/, 'nos vans'],
+          [/^\/(boutique\/|config-options\/|offres-speciales\/)/, 'boutique']
+        ], rub = RUBRIQUES.filter(function (r) { return r[0].test(ici); })[0];
+        if (rub) $$('.nav_link.is-dropdown-toggle').forEach(function (t) {
+          if (t.textContent.trim().toLowerCase().indexOf(rub[1]) === 0) t.classList.add('k-actif');
         });
 
         // 8 : rang de chaque lien du menu mobile, pour la cascade
@@ -1798,7 +1805,8 @@
           // 261, 262, 264 : en descendant au-delà de 400 px l'en-tête se replie une fois arrivé.
           // On ne réserve alors plus sa hauteur, sinon une bande vide reste au-dessus de la cible.
           var descend = y0 > window.scrollY + 4 && y0 > 400;
-          if (descend) haut = 0;
+          // KAP-065 (22/12) : sur mobile l'en-tête ne se cache pas, sa hauteur reste réservée.
+          if (descend && matchMedia('(min-width:768px)').matches) haut = 0;
           var marge = 32;
           if (cible.tagName === 'SECTION') {
             // le contenu (le titre), pas le haut de la section, arrive à 32 px du bord
@@ -2457,6 +2465,60 @@
       D.head.appendChild(st);
     })();
   });
+  lance('KapamRecette', function () {
+    /* KapamRecette 1.0.0 (en-tête). Reprises de mise en page de la recette du 21/12/2026 (corrections du 22/12).
+       Ici, seulement ce que le Designer ne sait pas faire : largeurs entre 992 et 1 199 px, menus au toucher, focus clavier,
+       sélecteurs de parenté, sauts de page au chargement. Le reste est réglé dans les classes Webflow (nav_link, fiche-kit_grid,
+       fiche-van_hero_grid, rea-v2_kit, boutique_grille, landing_encart_video…). Posé en en-tête pour éviter tout saut. */
+    (function () {
+      var s = document.createElement('style');
+      s.id = 'kapam-recette';
+      s.textContent = [
+        ".k-evitement{position:fixed;left:16px;top:-80px;z-index:100001;padding:12px 18px;border-radius:8px;background:#0c0a09;color:#fff;font-size:16px;text-decoration:none}",
+        ".k-evitement:focus{top:12px;outline:2px solid #fff;outline-offset:-5px}",
+        ".nav_link:focus-visible,.nav_search_button:focus-visible,.nav_menu-btn:focus-visible,.faq_toggle:focus-visible,.tabs-component_toggle:focus-visible,.navbar_mobile-open_close:focus-visible,.nav-mobile-prev:focus-visible{outline:2px solid #0c0a09;outline-offset:2px;border-radius:6px}",
+        ".main-wrapper [id]{scroll-margin-top:110px}",
+        "@media (hover:none) and (min-width:768px){.nav_dropdown:hover:not(.is-open) .nav_dropdown_list{display:none}.nav_dropdown_list{max-height:calc(100dvh - 92px);overflow-y:auto}}",
+        "@media (max-width:767px){",
+        ".main-wrapper [id]{scroll-margin-top:80px}",
+        ".nav_content{visibility:hidden;transition:left .3s,visibility 0s .3s}.nav_content.is-open{visibility:visible;transition:left .3s,visibility 0s}",
+        ".nav_content .nav_dropdown_list{visibility:hidden;transition:left .3s,visibility 0s .3s}.nav_content .nav_dropdown_list.is-open{visibility:visible;transition:left .3s,visibility 0s}",
+        ".is-landing-offres>.formule_cms-item{flex:0 0 268px}.is-landing-offres>.formule_cms-item>.formule_card{flex:1 1 auto;width:100%}",
+        ".heading-style-h2 br{display:none}",
+        ".padding-global.is-recherche{padding-top:5.5rem}",
+        ".recherche_tag.is-badge{align-self:start;height:auto;min-height:0;padding-top:4px;padding-bottom:4px}",
+        ".button-group .button-primary{white-space:nowrap}",
+        ".home_hero .button-group{flex-wrap:wrap}.home_hero .button-group .button-primary{padding-left:14px;padding-right:14px}",
+        ".fiche-kit_infos .fiche-kit_lien,.fiche-kit_infos .kp-lien-btn{position:relative}.fiche-kit_infos .fiche-kit_lien::after,.fiche-kit_infos .kp-lien-btn::after{content:\"\";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}",
+        "}",
+        "@media (min-width:768px){",
+        ".is-about-text-wr>.width-58{flex:none;width:min(58rem,75%)}",
+        ".faq-page_wr>.width-45{flex:none;width:min(45rem,64%)}",
+        ".k-rail-court .rea-v2_rail-item{flex:1 1 auto}.k-rail-court .rea-v2_rail-img{width:100%}",
+        "}",
+        "@media (min-width:768px) and (max-width:991px){",
+        ".nav_devis-btn-wr.is-desktop>a{font-size:14px;padding-left:10px;padding-right:10px}",
+        ".rea-v2_autres-liste>.w-dyn-item:nth-child(4){display:block!important}",
+        "}",
+        "@media (min-width:768px) and (max-width:833px){.btn-devis-nav>div{font-size:0}.nav_devis-btn-wr.is-desktop .btn-devis-nav>div::after{content:\"Devis\";font-size:14px}}",
+        "@media (min-width:992px){.landing_encart-bg-gris .width-35{max-width:calc(43.5vw - 1rem)}.landing_encart-bg-gris.is-contained .width-35{max-width:46%}}",
+        "@media (max-width:991px){.landing_encart-bg-gris .width-35{width:100%;max-width:none}}",
+        "@media (min-width:992px) and (max-width:1199px){.fiche-kit_reassurance,.grid-4cols.is-fiche-van{grid-template-columns:1fr 1fr}}",
+        ".formule_card .tag{white-space:normal;max-width:100%}",
+        ".contact_segment_item{opacity:1}",
+        "@media (min-width:768px){.nav_dropdown.is-open .nav_dropdown_list{display:block;opacity:1;transform:translateY(0)}}",
+        "[data-k3f=\"vues\"]{display:none}",
+        ".about_hero_img{aspect-ratio:3/2;height:auto}",
+        ".section_recherche{min-height:100vh}",
+        "html:not(.devis-rempli) .nav_devis-btn-wr.is-desktop #btn-nav-devis-number{display:none}",
+        ".contact_segment_item .w-form-label,.contact_segment_item span{opacity:1}",
+        "@media (max-width:767px){[data-wf--kam-cta-final--variant=\"3-photo-plein-cadre\"] .ctaf_media{aspect-ratio:auto!important;height:calc((100vw - 40px)*.75)!important}}",
+        "@media (max-width:1199px){.fiche-kit_comp_header_prix-wr [data-prix-avant]{display:none}}"
+      ].join('\n');
+      if (/^\/installation\/?$/.test(location.pathname)) s.textContent += '\nsection>.padding-section-64:has(.ressources_col){padding-top:0}';
+      document.head.appendChild(s);
+    })();
+  });
 
   /* ---------- Pied de page : page lue en entier, avant les modules différés ---------- */
   function pied() {
@@ -2502,9 +2564,12 @@
         var RATIO = 16 / 9;
 
         var VERSIONS = [
-          { largeur: 1280, fichier: 'kapam-cta-van-720.mp4' },
-          { largeur: 1920, fichier: 'kapam-cta-van-1080.mp4' }
+          { largeur: 1280, fichier: 'kapam-cta-van-720.mp4', av1: 'kapam-cta-van-720-av1.mp4' },
+          { largeur: 1920, fichier: 'kapam-cta-van-1080.mp4', av1: 'kapam-cta-van-1080-av1.mp4' }
         ];
+
+        // KAP-020 (22/12) : version AV1, 40 à 55 % plus légère à qualité égale, pour les navigateurs qui la lisent.
+        var BASE_AV1 = 'https://cdn.jsdelivr.net/gh/thomasbonometti/kapam-fiche-3d@df8fa83d869828ecfeb20b806ed2027386b08299/cta/';
 
         // Cadrage : sur ordinateur, même bande que l'image fixe ; sur mobile, on
         // garde l'épingle et la route du van, à droite de l'image.
@@ -2582,7 +2647,15 @@
           function charger() {
             if (charge) return;
             charge = true;
-            video.src = BASE + choisir(boite).fichier;
+            var v = choisir(boite);
+            if (video.canPlayType('video/mp4; codecs="av01.0.08M.08"') === 'probably') {
+              video.src = BASE_AV1 + v.av1;
+              video.addEventListener('error', function secours(e) {
+                e.stopImmediatePropagation();
+                video.removeEventListener('error', secours, true);
+                video.src = BASE + v.fichier; video.load(); jouer(video);
+              }, true);
+            } else video.src = BASE + v.fichier;
             video.load();
           }
 
@@ -3048,7 +3121,7 @@
         }
 
         /* ---------- Libellés visibles et zones d'erreur ---------- */
-        var CHAMPS = [['Prenom', 'Prénom'], ['Nom', 'Nom', 1], ['Email', 'Adresse mail', 0, 1], ['Telephone', 'Téléphone'], ['Code-postal', 'Code postal'], ['Vehicule', 'Votre véhicule', 1, 1]];
+        var CHAMPS = [['Prenom', 'Prénom'], ['Nom', 'Nom'], ['Email', 'Adresse mail', 0, 1], ['Telephone', 'Téléphone'], ['Code-postal', 'Code postal'], ['Vehicule', 'Votre véhicule', 1, 1]];
         var erreurs = {};
         function zoneErreur(id, apres) {
           var p = el('p', 'kp-erreur'); p.id = id + '-erreur'; p.hidden = true; p.setAttribute('aria-live', 'polite');
@@ -3082,6 +3155,7 @@
           switch (nom) {
             case 'Projet': return radios.some(function (r) { return r.checked; }) ? '' : 'Choisissez une formule.';
             case 'Prenom': return v ? '' : 'Indiquez votre prénom.';
+            case 'Nom': return v ? '' : 'Indiquez votre nom.';
             case 'Email': return !v ? 'Indiquez votre adresse mail.' : (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Adresse mail incomplète.');
             case 'Telephone': var n = v.replace(/\D/g, '').length; return /^\+?[\d\s.\-()\/]+$/.test(v) && n >= 8 && n <= 15 ? '' : 'Indiquez un numéro de téléphone valide.';
             case 'Code-postal': return /^[A-Za-z0-9][A-Za-z0-9 \-]{2,8}[A-Za-z0-9]$/.test(v) ? '' : 'Indiquez votre code postal.';
@@ -3090,7 +3164,7 @@
           }
           return '';
         }
-        var NOMS = ['Projet', 'Prenom', 'Email', 'Telephone', 'Code-postal', 'Vehicule', 'Consentement'];
+        var NOMS = ['Projet', 'Prenom', 'Nom', 'Email', 'Telephone', 'Code-postal', 'Vehicule', 'Consentement'];
         function maj(nom) {
           var m = message(nom);
           (nom === 'Projet' ? radios : [$(nom)]).forEach(function (i) { if (i) i.setCustomValidity(m); });
@@ -3153,13 +3227,6 @@
         function cocher(slug) {
           var r = D.getElementById('devis-projet-' + slug);
           if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
-        }
-        function formuleDeLaPage() {
-          var p = location.pathname;
-          if (/^\/config-kits\//.test(p) || /formules-kit-a-monter/.test(p)) return 'kit-diy';
-          if (/formule-kit-pose-en-atelier/.test(p)) return 'atelier';
-          if (/formule-van-pret-a-partir/.test(p)) return 'cle-en-main';
-          return null;
         }
         function estKitFiche(l) { return l.type === 'element' && /^kit:/.test(l.id || ''); }
         function formuleDesLignes(lignes) {
@@ -3224,7 +3291,8 @@
           }
           majSelection(lignes);
           if (!radios.some(function (r) { return r.checked; })) {
-            var f = depuisRecap ? formuleDesLignes(lignes) : formuleDeLaPage();
+            // KAP-057 (Thomas, 22/12) : aucune formule cochée d'office d'après la page ; seulement celle du devis envoyé depuis « Mon devis ».
+            var f = depuisRecap ? formuleDesLignes(lignes) : null;
             if (f) cocher(f);
           }
           depuisRecap = false;
@@ -3597,7 +3665,7 @@
           '.kp-compat{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:0 0 32px;padding:14px 16px;border:1px solid #e2ded5;border-radius:12px;background:#fff;scroll-margin-top:120px}' +
           '.kp-compat_titre{margin:0 8px 0 0;font-family:Geist,Arial,sans-serif;font-size:18px;font-weight:500;line-height:1.3;color:#0c0a09}' +
           '.kp-compat_champs{display:flex;flex-wrap:wrap;gap:10px}' +
-          '.kp-compat_select{appearance:none;-webkit-appearance:none;min-width:200px;height:44px;margin:0;padding:0 40px 0 14px;border:1px solid #a8a29e;border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 256 256\' fill=\'%2344403c\'%3E%3Cpath d=\'M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z\'/%3E%3C/svg%3E") no-repeat right 14px center/14px;font-family:Geist,Arial,sans-serif;font-size:15px;color:#0c0a09;cursor:pointer}' +
+          '.kp-compat_select{appearance:none;-webkit-appearance:none;min-width:200px;height:44px;margin:0;padding:0 40px 0 14px;border:1px solid #a8a29e;border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 256 256\' fill=\'%2344403c\'%3E%3Cpath d=\'M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z\'/%3E%3C/svg%3E") no-repeat right 14px center/14px;font-family:Geist,Arial,sans-serif;font-size:16px;color:#0c0a09;cursor:pointer}' +
           '.kp-compat_select:disabled{border-color:#e2ded5;color:#78716c;cursor:default}' +
           '.kp-compat_select:focus-visible{outline:2px solid #0c0a09;outline-offset:2px}' +
           '.kp-compat_info{flex:1 1 220px;margin:0;font-size:14px;line-height:1.45;color:#57534e;text-wrap:pretty}' +
@@ -3737,7 +3805,7 @@
         var bouton = form && form.querySelector('input[type="submit"], button[type="submit"]');
         if (!form || !bouton) return;
         var slug = (fiche.getAttribute('data-slug') || location.pathname.replace(/\/$/, '').split('/').pop() || '').toLowerCase();
-        var NB = ' ';
+        var NB = '\u00a0';
         var KITS = { travel: 'Kit Travel', mado: 'Kit Mado', madel: 'Kit Madel', combi: 'Kit Combi' };
         var CLE_COMPAT = 'kapam.compat.vehicule', CLE_CHOIX = 'kapam.compat.choix', CLE_KITS = 'kapam.fiche.vehicules';
         var AUTRE = '__autre';
@@ -4188,7 +4256,13 @@
             }
 
             // 272 : pagination
-            var PAR = 12, page = 1;
+            // KAP-090 (22/12) : la page choisie est gardée dans l'adresse (?page=2), donc au retour depuis une fiche.
+            var PAR = 12, page = Math.max(1, parseInt(new URLSearchParams(location.search).get('page'), 10) || 1), premierRendu = true;
+            var noter = function () {
+              var u = new URL(location.href);
+              if (page > 1) u.searchParams.set('page', page); else u.searchParams.delete('page');
+              history.replaceState(history.state, '', u);
+            };
             var nav = D.createElement('nav');
             nav.className = 'k-pagination'; nav.setAttribute('aria-label', 'Pagination des réalisations'); nav.hidden = true;
             var emb = $('[data-rea-more]'); var apres = (emb && (emb.closest('.w-embed') || emb)) || coll.parentElement;
@@ -4212,14 +4286,16 @@
             nav.addEventListener('click', function (e) {
               var b = e.target.closest('button[data-p]');
               if (!b || b.disabled) return;
-              page = +b.getAttribute('data-p'); rendre(true);
+              page = +b.getAttribute('data-p'); rendre(true); noter();
             });
             // Un filtre change la liste visible : retour à la page 1
             var enAttente = null, signature = '';
             var surveille = function () {
               var s = items().map(function (i) { return masque(i) ? 0 : 1; }).join('');
               if (s === signature) return;
-              signature = s; page = 1;
+              signature = s;
+              if (!premierRendu) { page = 1; noter(); }
+              premierRendu = false;
               clearTimeout(enAttente); enAttente = setTimeout(function () { rendre(false); }, 30);
             };
             var mo = new MutationObserver(surveille);
@@ -4376,6 +4452,196 @@
           '#visite-van .contact_form-message_btn-wr{width:100%}' +
           '#visite-van .contact_form-message_btn-wr .button-primary{width:100%;text-align:center}';
         D.head.appendChild(s);
+      })();
+    });
+    lance('KapamAcces', function () {
+      /* KapamAcces 1.0.0 (pied de page). Clavier, lecteurs d'écran, menus au toucher et petites reprises de la recette
+         du 21/12/2026 (corrections du 22/12, KAP-004, 026, 029, 030, 031, 032, 066, 103, 113, 119, 120, 124).
+         Les déclencheurs du menu, de la recherche, de la FAQ et des accordéons sont des blocs Webflow (div) : ce module
+         leur donne le rôle, le focus et les touches Entrée, Espace et Échap, sans changer leur dessin ni leurs scripts. */
+      (function () {
+        var D = document, H = D.documentElement, W = window;
+        if (W.__kapamAcces) return;
+        W.__kapamAcces = '1.0.0';
+        function $(s, r) { return (r || D).querySelector(s); }
+        function $$(s, r) { return [].slice.call((r || D).querySelectorAll(s)); }
+        function mq(q) { return W.matchMedia(q).matches; }
+        var FOCUS = 'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])';
+
+        /* ---------- Bouton fait d'un bloc : rôle, focus, Entrée et Espace ---------- */
+        function bouton(el, nom) {
+          if (!el || el.hasAttribute('data-k-acces')) return;
+          el.setAttribute('data-k-acces', '');
+          if (!/^(A|BUTTON)$/.test(el.tagName)) {
+            if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+            if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+            el.addEventListener('keydown', function (e) {
+              if (e.target !== el || (e.key !== 'Enter' && e.key !== ' ')) return;
+              e.preventDefault();
+              el.click();
+            });
+          }
+          if (nom && !el.getAttribute('aria-label')) el.setAttribute('aria-label', nom);
+        }
+        function suivre(el, classe, cible) {
+          var maj = function () { cible.setAttribute('aria-expanded', String(el.classList.contains(classe))); };
+          new MutationObserver(maj).observe(el, { attributes: true, attributeFilter: ['class'] });
+          maj();
+        }
+
+        /* ---------- Lien d'évitement ---------- */
+        var contenu = $('.main-wrapper') || $('main');
+        if (contenu) {
+          if (!contenu.id) contenu.id = 'contenu';
+          contenu.setAttribute('tabindex', '-1');
+          contenu.style.outline = 'none';
+          var ev = D.createElement('a');
+          ev.className = 'k-evitement'; ev.href = '#' + contenu.id; ev.textContent = 'Aller au contenu';
+          ev.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); contenu.focus({ preventScroll: true }); W.scrollTo(0, 0); });
+          D.body.insertBefore(ev, D.body.firstChild);
+        }
+
+        /* ---------- Menu ---------- */
+        var menu = $('.nav_content'), burger = $('.nav_menu-btn');
+        bouton(burger, 'Ouvrir le menu');
+        $$('.navbar_mobile-open_close').forEach(function (b) { bouton(b, 'Fermer le menu'); });
+        $$('.nav-mobile-prev').forEach(function (b) { bouton(b); });
+        $$('#search-btn, #search-btn-mobile').forEach(function (b) { bouton(b, 'Rechercher'); });
+        $$('.nav_brand').forEach(function (a) { if (!a.getAttribute('aria-label')) a.setAttribute('aria-label', 'Kapam, accueil'); });
+        $$('.nav_dropdown_list_ul').forEach(function (u) { if (u.tagName !== 'UL' && !u.hasAttribute('role')) u.setAttribute('role', 'list'); });
+        if (menu && burger) suivre(menu, 'is-open', burger);
+
+        var tactile = W.matchMedia('(hover: none)');
+        function fermerMenus(sauf) { $$('.nav_dropdown.is-open').forEach(function (d) { if (d !== sauf) d.classList.remove('is-open'); }); }
+        $$('.nav_dropdown').forEach(function (d) {
+          var t = $('.is-dropdown-toggle', d); if (!t) return;
+          t.setAttribute('role', 'button'); t.setAttribute('tabindex', '0'); t.setAttribute('aria-haspopup', 'true');
+          suivre(d, 'is-open', t);
+          t.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowDown') return;
+            if (e.key === 'ArrowDown' && mq('(max-width:767px)')) return;
+            e.preventDefault();
+            if (mq('(max-width:767px)')) { t.click(); return; }
+            var ouvre = e.key === 'ArrowDown' || !d.classList.contains('is-open');
+            fermerMenus(d);
+            d.classList.toggle('is-open', ouvre);
+            if (e.key === 'ArrowDown') setTimeout(function () { var l = $$('.nav_dropdown_list a[href]', d).filter(function (a) { return a.getClientRects().length; })[0]; if (l) l.focus(); }, 60);
+          });
+          d.addEventListener('focusout', function (e) {
+            if (mq('(max-width:767px)') || !e.relatedTarget || d.contains(e.relatedTarget)) return;
+            d.classList.remove('is-open');
+          });
+        });
+        // Tablette en paysage et ordinateur tactile : le script du menu ne gère le toucher que jusqu'à 991 px (KAP-066).
+        D.addEventListener('click', function (e) {
+          if (!tactile.matches || !mq('(min-width:992px)')) return;
+          var t = e.target.closest('.is-dropdown-toggle'), d = t && t.closest('.nav_dropdown');
+          if (d) { var o = !d.classList.contains('is-open'); fermerMenus(d); d.classList.toggle('is-open', o); return; }
+          if (!e.target.closest('.nav_dropdown_list')) fermerMenus();
+        });
+        function fermerMobile() {
+          if (!menu || !menu.classList.contains('is-open')) return false;
+          menu.classList.remove('is-open');
+          $$('.nav_dropdown_list.is-open').forEach(function (l) { l.classList.remove('is-open'); });
+          return true;
+        }
+        D.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape') return;
+          var d = $('.nav_dropdown.is-open');
+          if (d) { d.classList.remove('is-open'); var t = $('.is-dropdown-toggle', d); if (t && d.contains(D.activeElement)) t.focus(); return; }
+          var l = $$('.nav_dropdown_list.is-open').pop();
+          if (l) { l.classList.remove('is-open'); var tt = $('.is-dropdown-toggle', l.closest('.nav_dropdown')); if (tt) tt.focus(); return; }
+          if (fermerMobile() && burger) burger.focus();
+        });
+        if (menu) new MutationObserver(function () {
+          if (!mq('(max-width:767px)')) return;
+          if (menu.classList.contains('is-open')) setTimeout(function () { var c = $('.navbar_mobile-open_close', menu); if (c && D.activeElement === burger) c.focus({ preventScroll: true }); }, 350);
+        }).observe(menu, { attributes: true, attributeFilter: ['class'] });
+
+        /* ---------- FAQ et accordéons ---------- */
+        function accordeons() {
+          $$('.faq_dropdown, .tabs-component_dropdown').forEach(function (d) {
+            var t = $('.faq_toggle, .tabs-component_toggle', d);
+            if (!t || t.hasAttribute('data-k-acces')) return;
+            bouton(t); suivre(d, 'is-open', t);
+          });
+        }
+        accordeons();
+        W.addEventListener('load', accordeons);
+
+        /* ---------- Focus rendu au bouton d'ouverture (volet de devis, fenêtre « Une question ? ») ---------- */
+        var dernier = null;
+        D.addEventListener('pointerdown', noter, true);
+        D.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') noter(e); }, true);
+        function noter(e) {
+          var b = e.target.closest && e.target.closest('a,button,[role="button"]');
+          if (b && !b.closest('#devis-drawer, #devis-recap, .modal-question')) dernier = b;
+        }
+        function rendre() {
+          setTimeout(function () {
+            var a = D.activeElement;
+            if (a && a !== D.body && a.getClientRects().length && !a.closest('.modal-question, #devis-drawer')) return;
+            if (dernier && D.contains(dernier) && dernier.getClientRects().length) dernier.focus({ preventScroll: true });
+          }, 30);
+        }
+        var voletOuvert = H.classList.contains('devis-drawer-ouvert');
+        new MutationObserver(function () {
+          var o = H.classList.contains('devis-drawer-ouvert');
+          if (o === voletOuvert) return;
+          voletOuvert = o;
+          if (o) fermerMobile(); else rendre();
+        }).observe(H, { attributes: true, attributeFilter: ['class'] });
+        $$('.modal-question').forEach(function (m) {
+          var vu = m.getClientRects().length > 0;
+          new MutationObserver(function () {
+            var o = m.getClientRects().length > 0;
+            if (o === vu) return;
+            vu = o; if (!o) rendre();
+          }).observe(m, { attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden'] });
+        });
+
+        /* ---------- Champs : libellés reliés, saisie automatique, textes d'exemple anglais ---------- */
+        function champs() {
+          $$('label').forEach(function (l) {
+            if (l.classList.contains('contact_segment_item') || l.querySelector('input,select,textarea')) return;
+            var f = l.getAttribute('for');
+            if (f && D.getElementById(f)) return;
+            var n = l.nextElementSibling, c = null;
+            if (n) c = n.matches('input:not([type=hidden]),select,textarea') ? n : n.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]),select,textarea');
+            if (!c && l.parentElement) { var cs = $$('input:not([type=hidden]):not([type=radio]):not([type=checkbox]),select,textarea', l.parentElement); if (cs.length === 1) c = cs[0]; }
+            if (c && c.id) l.htmlFor = c.id;
+          });
+          $$('input:not([autocomplete]), input[autocomplete=""]').forEach(function (i) {
+            var n = (i.name + ' ' + i.id).toLowerCase();
+            var v = i.type === 'email' ? 'email' : i.type === 'tel' ? 'tel' : /pr[eé]?-?nom/.test(n) ? 'given-name' : i.id === 'question-nom' ? 'name' : /(^|\W)nom(\W|$)/.test(n) ? 'family-name' : '';
+            if (v) i.setAttribute('autocomplete', v);
+          });
+          $$('[placeholder]').forEach(function (i) { if (/^example text$/i.test(i.getAttribute('placeholder'))) i.removeAttribute('placeholder'); });
+        }
+        champs();
+        W.addEventListener('load', function () { setTimeout(champs, 400); });
+
+        /* ---------- Bandeaux défilants : Safari ne charge jamais les images « lazy » de la 2e copie (KAP-124) ---------- */
+        $$('.logo-marquee img, .about_marquee_track img, [class*="marquee"] img').forEach(function (i) { i.loading = 'eager'; });
+
+        /* ---------- Carrousels : listes valides ; galeries défilantes au clavier ; rail sans vide ---------- */
+        function rails() {
+          $$('.swiper-wrapper[role="list"] > [role="group"]').forEach(function (s) { s.setAttribute('role', 'listitem'); });
+          $$('.formule-hero_galerie, .rea-v2_rail-wr, .rea-v2_rail').forEach(function (g) {
+            var s = getComputedStyle(g).overflowX;
+            if ((s !== 'auto' && s !== 'scroll') || g.scrollWidth <= g.clientWidth + 1) return;
+            if (!g.hasAttribute('tabindex')) g.setAttribute('tabindex', '0');
+            if (!g.hasAttribute('role')) g.setAttribute('role', 'region');
+            if (!g.getAttribute('aria-label')) g.setAttribute('aria-label', 'Galerie photos');
+          });
+          $$('.rea-v2_rail').forEach(function (r) {
+            var court = mq('(min-width:768px)') && $$('.rea-v2_rail-item', r).length > 1 && r.scrollWidth <= r.clientWidth + 1;
+            r.classList.toggle('k-rail-court', court);
+          });
+        }
+        W.addEventListener('load', function () { setTimeout(rails, 600); });
+        var tr = null;
+        W.addEventListener('resize', function () { clearTimeout(tr); tr = setTimeout(rails, 300); });
       })();
     });
   }

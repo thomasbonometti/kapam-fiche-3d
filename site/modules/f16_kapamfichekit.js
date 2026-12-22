@@ -36,7 +36,7 @@
   var bouton = form && form.querySelector('input[type="submit"], button[type="submit"]');
   if (!form || !bouton) return;
   var slug = (fiche.getAttribute('data-slug') || location.pathname.replace(/\/$/, '').split('/').pop() || '').toLowerCase();
-  var NB = ' ';
+  var NB = '\u00a0';
   var KITS = { travel: 'Kit Travel', mado: 'Kit Mado', madel: 'Kit Madel', combi: 'Kit Combi' };
   var CLE_COMPAT = 'kapam.compat.vehicule', CLE_CHOIX = 'kapam.compat.choix', CLE_KITS = 'kapam.fiche.vehicules';
   var AUTRE = '__autre';

@@ -12,6 +12,8 @@ var ID_TRAPPE = "3e370bd669cd81e594abef8c56ea6637", ID_BICOLORE = "3e370bd669cd8
 function $(s, r){ return (r || document).querySelector(s); }
 function $$(s, r){ return [].slice.call((r || document).querySelectorAll(s)); }
 function val(n){ var e = $('[data-rea="' + n + '"]'); return e && !e.classList.contains("w-dyn-bind-empty") ? e.textContent.trim() : ""; }
+/* KAP-118 (validé par Thomas le 22/12) : three.js demande Safari ou iOS 16.4 au moins. Avant, message clair et photo du kit. */
+function moteurOk(){ try { new Function("class A{static{}}"); return true; } catch(e){ return false; } }
 function chargerScript(src){ return new Promise(function(ok, ko){ var s = document.createElement("script"); s.src = src; s.async = true; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
 function norm(s){ return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
 var slug = window.KAPAM_REA_SLUG || location.pathname.replace(/\/+$/, "").split("/").pop();
@@ -142,6 +144,7 @@ Promise.all([
   var lance = false;
   function go(){
     if(lance) return; lance = true; puce.hidden = false;
+    if(!moteurOk()){ puce.classList.remove("is-charge"); puce.textContent = "La 3D demande un navigateur plus récent (iOS 16.4 ou plus)"; return; }
     chargerScript(BASE + "vendor.min.js").then(function(){ return chargerScript(BASE + "vue3d-fiche.min.js"); })
       .then(function(){ if(api()) api().synchro(); })
       .catch(function(){ puce.classList.remove("is-charge"); puce.textContent = "La 3D n'a pas pu se charger."; });

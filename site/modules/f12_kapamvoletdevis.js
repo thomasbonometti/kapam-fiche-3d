@@ -115,7 +115,7 @@
   }
 
   /* ---------- Libellés visibles et zones d'erreur ---------- */
-  var CHAMPS = [['Prenom', 'Prénom'], ['Nom', 'Nom', 1], ['Email', 'Adresse mail', 0, 1], ['Telephone', 'Téléphone'], ['Code-postal', 'Code postal'], ['Vehicule', 'Votre véhicule', 1, 1]];
+  var CHAMPS = [['Prenom', 'Prénom'], ['Nom', 'Nom'], ['Email', 'Adresse mail', 0, 1], ['Telephone', 'Téléphone'], ['Code-postal', 'Code postal'], ['Vehicule', 'Votre véhicule', 1, 1]];
   var erreurs = {};
   function zoneErreur(id, apres) {
     var p = el('p', 'kp-erreur'); p.id = id + '-erreur'; p.hidden = true; p.setAttribute('aria-live', 'polite');
@@ -149,6 +149,7 @@
     switch (nom) {
       case 'Projet': return radios.some(function (r) { return r.checked; }) ? '' : 'Choisissez une formule.';
       case 'Prenom': return v ? '' : 'Indiquez votre prénom.';
+      case 'Nom': return v ? '' : 'Indiquez votre nom.';
       case 'Email': return !v ? 'Indiquez votre adresse mail.' : (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Adresse mail incomplète.');
       case 'Telephone': var n = v.replace(/\D/g, '').length; return /^\+?[\d\s.\-()\/]+$/.test(v) && n >= 8 && n <= 15 ? '' : 'Indiquez un numéro de téléphone valide.';
       case 'Code-postal': return /^[A-Za-z0-9][A-Za-z0-9 \-]{2,8}[A-Za-z0-9]$/.test(v) ? '' : 'Indiquez votre code postal.';
@@ -157,7 +158,7 @@
     }
     return '';
   }
-  var NOMS = ['Projet', 'Prenom', 'Email', 'Telephone', 'Code-postal', 'Vehicule', 'Consentement'];
+  var NOMS = ['Projet', 'Prenom', 'Nom', 'Email', 'Telephone', 'Code-postal', 'Vehicule', 'Consentement'];
   function maj(nom) {
     var m = message(nom);
     (nom === 'Projet' ? radios : [$(nom)]).forEach(function (i) { if (i) i.setCustomValidity(m); });
@@ -220,13 +221,6 @@
   function cocher(slug) {
     var r = D.getElementById('devis-projet-' + slug);
     if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
-  }
-  function formuleDeLaPage() {
-    var p = location.pathname;
-    if (/^\/config-kits\//.test(p) || /formules-kit-a-monter/.test(p)) return 'kit-diy';
-    if (/formule-kit-pose-en-atelier/.test(p)) return 'atelier';
-    if (/formule-van-pret-a-partir/.test(p)) return 'cle-en-main';
-    return null;
   }
   function estKitFiche(l) { return l.type === 'element' && /^kit:/.test(l.id || ''); }
   function formuleDesLignes(lignes) {
@@ -291,7 +285,8 @@
     }
     majSelection(lignes);
     if (!radios.some(function (r) { return r.checked; })) {
-      var f = depuisRecap ? formuleDesLignes(lignes) : formuleDeLaPage();
+      // KAP-057 (Thomas, 22/12) : aucune formule cochée d'office d'après la page ; seulement celle du devis envoyé depuis « Mon devis ».
+      var f = depuisRecap ? formuleDesLignes(lignes) : null;
       if (f) cocher(f);
     }
     depuisRecap = false;

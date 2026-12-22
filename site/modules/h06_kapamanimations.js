@@ -1627,11 +1627,16 @@
     if (hw && ban) html.style.setProperty('--k-bandeau', ban.getBoundingClientRect().height + 'px');
 
     // 6 : le menu déroulant de la page en cours est souligné
-    $$('.nav_dropdown').forEach(function (dd) {
-      if (dd.querySelector('.nav_dropdown_list a.w--current')) {
-        var t = dd.querySelector('.nav_link.is-dropdown-toggle');
-        if (t) t.classList.add('k-actif');
-      }
+    // KAP-067 (22/12) : une seule rubrique soulignée. Les liens « En savoir plus » répétés dans plusieurs menus
+    // (Contact, FAQ, Réalisations…) en soulignaient deux ou trois à la fois.
+    var ici = location.pathname, RUBRIQUES = [
+      [/^\/(amenagement\/|kit-amenagement-|amenagement-van-)/, 'aménagements'],
+      [/^\/(boutique\/kits-amenagement|config-kits\/)/, 'nos kits'],
+      [/^\/(vehicules-a-vendre|vans-amenages-a-vendre\/|realisations)/, 'nos vans'],
+      [/^\/(boutique\/|config-options\/|offres-speciales\/)/, 'boutique']
+    ], rub = RUBRIQUES.filter(function (r) { return r[0].test(ici); })[0];
+    if (rub) $$('.nav_link.is-dropdown-toggle').forEach(function (t) {
+      if (t.textContent.trim().toLowerCase().indexOf(rub[1]) === 0) t.classList.add('k-actif');
     });
 
     // 8 : rang de chaque lien du menu mobile, pour la cascade
@@ -1741,7 +1746,8 @@
       // 261, 262, 264 : en descendant au-delà de 400 px l'en-tête se replie une fois arrivé.
       // On ne réserve alors plus sa hauteur, sinon une bande vide reste au-dessus de la cible.
       var descend = y0 > window.scrollY + 4 && y0 > 400;
-      if (descend) haut = 0;
+      // KAP-065 (22/12) : sur mobile l'en-tête ne se cache pas, sa hauteur reste réservée.
+      if (descend && matchMedia('(min-width:768px)').matches) haut = 0;
       var marge = 32;
       if (cible.tagName === 'SECTION') {
         // le contenu (le titre), pas le haut de la section, arrive à 32 px du bord

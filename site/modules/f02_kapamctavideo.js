@@ -32,9 +32,12 @@
   var RATIO = 16 / 9;
 
   var VERSIONS = [
-    { largeur: 1280, fichier: 'kapam-cta-van-720.mp4' },
-    { largeur: 1920, fichier: 'kapam-cta-van-1080.mp4' }
+    { largeur: 1280, fichier: 'kapam-cta-van-720.mp4', av1: 'kapam-cta-van-720-av1.mp4' },
+    { largeur: 1920, fichier: 'kapam-cta-van-1080.mp4', av1: 'kapam-cta-van-1080-av1.mp4' }
   ];
+
+  // KAP-020 (22/12) : version AV1, 40 à 55 % plus légère à qualité égale, pour les navigateurs qui la lisent.
+  var BASE_AV1 = 'https://cdn.jsdelivr.net/gh/thomasbonometti/kapam-fiche-3d@df8fa83d869828ecfeb20b806ed2027386b08299/cta/';
 
   // Cadrage : sur ordinateur, même bande que l'image fixe ; sur mobile, on
   // garde l'épingle et la route du van, à droite de l'image.
@@ -112,7 +115,15 @@
     function charger() {
       if (charge) return;
       charge = true;
-      video.src = BASE + choisir(boite).fichier;
+      var v = choisir(boite);
+      if (video.canPlayType('video/mp4; codecs="av01.0.08M.08"') === 'probably') {
+        video.src = BASE_AV1 + v.av1;
+        video.addEventListener('error', function secours(e) {
+          e.stopImmediatePropagation();
+          video.removeEventListener('error', secours, true);
+          video.src = BASE + v.fichier; video.load(); jouer(video);
+        }, true);
+      } else video.src = BASE + v.fichier;
       video.load();
     }
 

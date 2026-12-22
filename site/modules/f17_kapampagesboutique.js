@@ -156,7 +156,13 @@
       }
 
       // 272 : pagination
-      var PAR = 12, page = 1;
+      // KAP-090 (22/12) : la page choisie est gardée dans l'adresse (?page=2), donc au retour depuis une fiche.
+      var PAR = 12, page = Math.max(1, parseInt(new URLSearchParams(location.search).get('page'), 10) || 1), premierRendu = true;
+      var noter = function () {
+        var u = new URL(location.href);
+        if (page > 1) u.searchParams.set('page', page); else u.searchParams.delete('page');
+        history.replaceState(history.state, '', u);
+      };
       var nav = D.createElement('nav');
       nav.className = 'k-pagination'; nav.setAttribute('aria-label', 'Pagination des réalisations'); nav.hidden = true;
       var emb = $('[data-rea-more]'); var apres = (emb && (emb.closest('.w-embed') || emb)) || coll.parentElement;
@@ -180,14 +186,16 @@
       nav.addEventListener('click', function (e) {
         var b = e.target.closest('button[data-p]');
         if (!b || b.disabled) return;
-        page = +b.getAttribute('data-p'); rendre(true);
+        page = +b.getAttribute('data-p'); rendre(true); noter();
       });
       // Un filtre change la liste visible : retour à la page 1
       var enAttente = null, signature = '';
       var surveille = function () {
         var s = items().map(function (i) { return masque(i) ? 0 : 1; }).join('');
         if (s === signature) return;
-        signature = s; page = 1;
+        signature = s;
+        if (!premierRendu) { page = 1; noter(); }
+        premierRendu = false;
         clearTimeout(enAttente); enAttente = setTimeout(function () { rendre(false); }, 30);
       };
       var mo = new MutationObserver(surveille);

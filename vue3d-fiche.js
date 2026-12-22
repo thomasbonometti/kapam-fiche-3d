@@ -2500,6 +2500,10 @@ var avant = performance.now(), dernierStatut = "", ENPAUSE = false;
 var HORS_ECRAN = false;
 function enMouvement(){ return drag || S.t < 1 || Math.abs(thV - th) > 1e-4 || Math.abs(phV - ph) > 1e-4 || Math.abs(diV - di) > 1e-4 || cible.distanceToSquared(cibleV) > 1e-8; }
 if(FICHE && window.IntersectionObserver) new IntersectionObserver(function(es){ HORS_ECRAN = !es[0].isIntersecting; if(!HORS_ECRAN) reveiller(400); }).observe(cadre);
+// KAP-121 (22/12) : après une perte du contexte WebGL (mémoire, retour d'arrière-plan sur iPhone), on redessine la scène.
+cv.addEventListener("webglcontextrestored", function(){ setTimeout(function(){ reveiller(1500); }, 0); });
+addEventListener("pageshow", function(){ reveiller(400); });
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) reveiller(400); });
 function boucle(now){
   requestAnimationFrame(boucle);
   if(ENPAUSE) return;
