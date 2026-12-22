@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.14.1).
+/*! Kapam · script unique du site (KapamSite 1.14.2).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations, KapamKitsRail, KapamRecette.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit, KapamPagesBoutique, KapamVoletVisite, KapamAcces, KapamCorrections. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.14.1', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.14.2', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -4645,10 +4645,12 @@
       })();
     });
     lance('KapamCorrections', function () {
-      /* KapamCorrections 1.0.0 (pied de page). Recette du 21/12/2026, lots 2 et 5 (22/12) : ce que l'API de Webflow
+      /* KapamCorrections 1.1.0 (pied de page). Recette du 21/12/2026, lots 2 et 5 (22/12) : ce que l'API de Webflow
          ne permet pas de régler dans le Designer.
          - KAP-080, 081 : cartes réalisation sans lien de collection : l'adresse vient de l'attribut data-rea-slug (CMS).
          - KAP-073 : page 404, le faux champ de recherche devient un vrai formulaire vers /recherche.
+         - KAP-011 : demande de devis partie d'une fiche kit sans rien ajouter à « Mon devis » : le kit, la finition, les housses et le
+           prix affichés partent dans le champ Recapitulatif (déjà rempli : on n'y touche pas).
          - KAP-103 : placeholder « Example Text » de Webflow retiré ; message de succès répété masqué.
          - KAP-052, 053 : espaces insécables devant : ; ? ! % € et à l'intérieur des guillemets, « 48h » en « 48 h ». Le texte
            lui-même ne change pas. Rien n'est touché dans le configurateur, la boutique, les données CMS cachées et les champs. */
@@ -4687,6 +4689,20 @@
           var t = d.querySelector('.contact_form-message_title'), p = d.querySelector('.contact_form-message_text');
           if (t && p && t.textContent.trim() === p.textContent.trim()) p.style.display = 'none';
         });
+
+        if (/^\/config-kits\//.test(location.pathname)) {
+          var joindre = function () {
+            var champ = D.querySelector('#devis-drawer [name="Recapitulatif"]'), fiche = D.querySelector('[data-fiche="kit"]');
+            if (!champ || champ.value.trim() || !fiche) return;
+            var titre = fiche.querySelector('h1') || D.querySelector('h1'), choix = fiche.querySelector('.kp-ajoute');
+            var prix = fiche.querySelector('.fiche-kit_prix_montant');
+            var net = function (e) { return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+            champ.value = ['Fiche consultée : ' + net(titre), net(choix).replace(/^Ajouté avec\s*:\s*/, 'Choix : '), net(prix) && 'Prix affiché : à partir de ' + net(prix).replace(/\s*€$/, '') + NB + '€'].filter(Boolean).join('\n');
+          };
+          // Capture : avant le rappel de la demande (KapamVoletDevis) et l'envoi par Webflow.
+          window.addEventListener('submit', function (e) { if (e.target.closest && e.target.closest('#devis-drawer')) joindre(); }, true);
+          window.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#devis-drawer [type="submit"]')) joindre(); }, true);
+        }
 
         var HORS = 'script,style,noscript,textarea,select,code,svg,[contenteditable],[data-config],[data-boutique],[data-gabarits],[data-cms-donnees],[data-devis-donnees],[data-devis]';
         function typo() {
