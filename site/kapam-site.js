@@ -1,10 +1,10 @@
-/*! Kapam · script unique du site (KapamSite 1.14.2).
+/*! Kapam · script unique du site (KapamSite 1.14.3).
    Construit par site/build.py à partir de site/modules/ : ne pas modifier ce fichier à la main.
    En-tête : KapamVideosMobile, KapamMobileRythme, KapamMobileRetours, KapamMobilePagination, KapamAnimations, KapamKitsRail, KapamRecette.
    Pied de page : MasquerBlogSansArticle, KapamCtaVideo, KapamPrix, KapamBandeau, KapamDevisUnifie, KapamBandeauDefile, KapamCartesChiffres, KapamSurvols, KapamDevisMobile, KapamAuditMobile, KapamCartesFormule, KapamVoletDevis, KapamVolets, KapamGlisser, KapamLandings, KapamFicheKit, KapamPagesBoutique, KapamVoletVisite, KapamAcces, KapamCorrections. */
 (function () {
   if (window.__kapamSite) return;
-  var K = window.__kapamSite = { version: '1.14.2', modules: {}, erreurs: [] };
+  var K = window.__kapamSite = { version: '1.14.3', modules: {}, erreurs: [] };
   function lance(nom, fn) {
     try { fn(); K.modules[nom] = true; }
     catch (e) {
@@ -4645,10 +4645,12 @@
       })();
     });
     lance('KapamCorrections', function () {
-      /* KapamCorrections 1.1.0 (pied de page). Recette du 21/12/2026, lots 2 et 5 (22/12) : ce que l'API de Webflow
+      /* KapamCorrections 1.2.0 (pied de page). Recette du 21/12/2026, lots 2 et 5 (22/12) : ce que l'API de Webflow
          ne permet pas de régler dans le Designer.
          - KAP-080, 081 : cartes réalisation sans lien de collection : l'adresse vient de l'attribut data-rea-slug (CMS).
          - KAP-073 : page 404, le faux champ de recherche devient un vrai formulaire vers /recherche.
+         - KAP-015 : Webflow publie « radio » et « radio-2 » pour deux boutons du même groupe ; on leur rend le nom du groupe
+           (data-name), sans quoi « Par téléphone » se perd à l'envoi.
          - KAP-011 : demande de devis partie d'une fiche kit sans rien ajouter à « Mon devis » : le kit, la finition, les housses et le
            prix affichés partent dans le champ Recapitulatif (déjà rempli : on n'y touche pas).
          - KAP-103 : placeholder « Example Text » de Webflow retiré ; message de succès répété masqué.
@@ -4675,6 +4677,12 @@
           i.style.cssText = 'flex:1 1 auto;width:100%;min-width:0;margin:0;padding:0;border:0;background:none;font:inherit;font-size:16px;color:#0c0a09;text-overflow:ellipsis';
           f.appendChild(i);
           b.replaceWith(f);
+        });
+
+        $$('form input[type="radio"][data-name="Preference-contact"]').forEach(function (r) {
+          var coche = r.checked;
+          r.name = 'Preference-contact';
+          if (coche) r.checked = true;
         });
 
         function champs() {
